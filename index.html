@@ -107,7 +107,7 @@ html{scroll-padding-top:var(--nt,0px)}
 #nav #add span{width:44px;height:44px;border-radius:50%;background:var(--fill);color:#fff;display:grid;place-items:center}#nav #add svg{stroke-width:2.8}#nav #add[disabled]{opacity:.4}
 .rows{background:var(--card);border-radius:16px;overflow:hidden;margin-bottom:16px}
 .rows>*{display:flex;width:100%;justify-content:space-between;align-items:center;gap:12px;padding:14px 16px;min-height:54px;background:none;border-radius:0;text-align:left}.rows>*+*{border-top:1px solid var(--line)}
-.rows span{color:var(--mut)}.rows b{font-weight:700}
+.rows:empty{display:none}.rows span{color:var(--mut)}.rows b{font-weight:700}
 .box{background:var(--card);border-radius:16px;padding:16px;margin-bottom:16px}
 #me{position:relative}#whoname{font-size:20px;font-weight:700;overflow-wrap:anywhere;padding-right:44px}#s-pass{width:100%;margin-top:14px}
 #s-name{position:absolute;top:8px;right:8px;width:44px;height:44px;padding:0;display:grid;place-items:center;background:none;color:var(--link)}#s-name svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
@@ -917,14 +917,23 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&mode==='i
 let adm=null;
 async function admCheck(){const u=mode==='in'&&Cloud.user();if(!u){$('admrow').hidden=true;return}
  if(adm!==u.uid){$('admrow').hidden=true;if(!await Cloud.isAdmin()||Cloud.user()?.uid!==u.uid)return;adm=u.uid}$('admrow').hidden=false}
-async function admLoad(){say('admerr','');try{const L=await Cloud.stats(),day=864e5,now=Date.now(),row=(a,b)=>`<div><b>${a}</b><span>${b}</span></div>`;
+// постійне зʼєднання з базою на iPhone інколи зависає без помилки, тому паралельно питаємо звичайним запитом і беремо першу відповідь
+async function admRest(signal){const t=await Cloud.user().getIdToken(),L=[];let p='';
+ do{const r=await fetch('https://firestore.googleapis.com/v1/projects/avto-e3d1f/databases/(default)/documents/stats?pageSize=300'+(p&&'&pageToken='+encodeURIComponent(p)),{headers:{Authorization:'Bearer '+t},signal,cache:'no-store'});
+  if(!r.ok)throw Error(r.status);const j=await r.json(),num=v=>+(v?.integerValue??v?.doubleValue)||0;
+  for(const d of j.documents||[]){const f=d.fields||{};L.push({cars:num(f.cars),since:num(f.since),seen:Date.parse(f.seen?.timestampValue)||0})}p=j.nextPageToken||''}while(p);return L}
+async function admStats(){const a=new AbortController();let t;
+ try{return await Promise.race([Promise.any([admRest(a.signal),Cloud.stats()]),new Promise((_,no)=>t=setTimeout(()=>no(Error('timeout')),15000))])}finally{clearTimeout(t);a.abort()}}
+let admBusy=false;
+async function admLoad(){if(admBusy)return;admBusy=true;const btn=$('adm-re');btn.disabled=true;btn.textContent=_t('Завантажую…');say('admerr','');try{const L=await admStats(),day=864e5,now=Date.now(),row=(a,b)=>`<div><b>${a}</b><span>${b}</span></div>`;
   const cars=L.reduce((a,x)=>a+x.cars,0),act=d=>L.filter(x=>now-x.seen<d*day).length;
   $('admsum').innerHTML=row(_t('Користувачів'),fmt(L.length))+row(_t('Авто разом'),fmt(cars))+row(_t('Заходили за 7 днів'),fmt(act(7)))+row(_t('Заходили за 30 днів'),fmt(act(30)))+row(_t('Нових за 7 днів'),fmt(L.filter(x=>now-x.since<7*day).length));
   const by=new Map();L.forEach(x=>by.set(x.cars,(by.get(x.cars)||0)+1));
   $('admh').hidden=!L.length;$('admcars').innerHTML=[...by].sort((a,b)=>a[0]-b[0]).map(([n,k])=>row(n?n+_t(' авто'):_t('Без авто'),_t('Людей: ')+fmt(k))).join('')}
- catch(e){say('admerr',_t('Не вдалося завантажити. Перевір інтернет і спробуй ще раз'))}}
+ catch(e){say('admerr',_t('Не вдалося завантажити. Перевір інтернет і спробуй ще раз'))}
+ finally{admBusy=false;btn.disabled=false;btn.textContent=_t('Оновити')}}
 $('s-adm').onclick=()=>{go('admin');admLoad()};
-$('adm-re').onclick=e=>busy(e.target,admLoad);
+$('adm-re').onclick=admLoad;
 $('s-pass').onclick=needAcc(()=>busy($('s-pass'),()=>Cloud.reset(Cloud.user().email)).then(()=>toast(_t('Лист для зміни пароля надіслано на твою пошту')),x=>toast(why(x))));
 $('s-del').onclick=needAcc(()=>{$('p-pass').value='';say('derr','');$('dd').showModal()});
 $('p-out').onclick=e=>mode!=='in'?$('clear').onclick():busy(e.target,async()=>{say('perr','');
