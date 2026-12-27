@@ -6,22 +6,22 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<meta name="theme-color" content="#0e1116">
+<meta name="theme-color" content="#1c1c1e">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Авто">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:dark;--bg:#0e1116;--card:#212429;--ink:#f3f4f6;--mut:#adb2b9;--line:#33373d;--soft:#30343a;--acc:#ff7a1f;--hot:#ff9a6b;--link:#ffa05c;--st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px)}
+:root{color-scheme:dark;--bg:#1c1c1e;--card:#2c2c2e;--ink:#fff;--mut:#aeaeb2;--line:#444447;--soft:#3a3a3c;--acc:#409cff;--fill:#0a6fdc;--hot:#ff7b72;--link:#409cff;--st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px)}
 *{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Montserrat,system-ui,sans-serif;overflow-x:clip;padding-bottom:calc(112px + var(--sb))}
 .in{max-width:720px;margin:auto;padding:0 16px}
 h1,h2,p{margin:0}h2{font-size:22px;line-height:1.2;margin:32px 0 12px}
 button,input,select,textarea{font:inherit;color:inherit}
 button{min-height:44px;border:0;border-radius:10px;padding:8px 16px;background:var(--soft);font-weight:600;cursor:pointer}
-button.main{background:var(--acc);color:#14100c;font-weight:700}button.txt{background:none;color:var(--link);padding:8px 4px}
-:focus-visible{outline:3px solid #ff8a5c;outline-offset:2px}
+button.main{background:var(--fill);color:#fff;font-weight:700}button.txt{background:none;color:var(--link);padding:8px 4px}
+:focus-visible{outline:3px solid #8cc4ff;outline-offset:2px}
 small,.mut{color:var(--mut);font-size:14px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style></head><body data-mode="load">
@@ -42,7 +42,7 @@ body[data-mode=in]>#auth,body[data-mode=demo]>#auth{display:none}
 #odo span{margin-left:8px;font-size:22px;font-weight:600}
 .note{background:var(--card);border-radius:14px;padding:10px 10px 10px 14px;margin-bottom:16px;display:flex;gap:10px;align-items:center;justify-content:space-between}.note button{flex:none}
 main{padding-top:calc(20px + var(--st))!important}
-#cap{position:fixed;z-index:4;top:0;left:0;right:0;height:var(--st);background:#0e1116e6}
+#cap{position:fixed;z-index:4;top:0;left:0;right:0;height:var(--st);background:#1c1c1ee6}
 h1{font-size:32px;line-height:1.1;font-weight:700}
 .head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:16px}
 .pl{display:inline-block;background:#f2f5f8;color:#14202e;border-radius:5px;padding:1px 9px;font-weight:700;font-size:15px;border-left:7px solid #2f6fd0}
@@ -50,20 +50,20 @@ h1{font-size:32px;line-height:1.1;font-weight:700}
 .car svg{display:block;width:100%;height:132px;margin-top:14px}
 .car .d{display:block;padding:12px 16px 16px}.car .n{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:6px}
 .car .n b{font-size:21px;line-height:1.2;font-weight:700;overflow-wrap:anywhere}.car .n .pl{flex:none}
-.car .k{display:flex;justify-content:space-between;gap:12px;font-size:17px;font-weight:600}.car .w{display:block;margin-top:4px;font-size:15px}
-.ghost{width:100%;min-height:56px;background:none;border:2px dashed #4a4f57;border-radius:20px;color:var(--ink)}
+.car .k{display:flex;justify-content:space-between;gap:12px;font-size:17px;font-weight:600}.car .n b{color:var(--link)}.car .w{display:block;margin-top:4px;font-size:15px}
+.ghost{width:100%;min-height:56px;background:none;border:2px dashed #545458;border-radius:20px;color:var(--link)}
 .empty{padding:20px 0}
 /* шапка з обраним авто: прокручується разом зі сторінкою, меню внизу лишається */
-#now{display:grid;grid-template-columns:132px 1fr;gap:14px;align-items:center;width:calc(100% + 32px);margin:calc(-20px - var(--st)) -16px 18px;padding:calc(14px + var(--st)) 16px 14px;border-radius:0 0 22px 22px;background:linear-gradient(#2b2f35,#1c1f24);text-align:left;font-weight:400}
+#now{display:grid;grid-template-columns:132px 1fr;gap:14px;align-items:center;width:calc(100% + 32px);margin:calc(-20px - var(--st)) -16px 18px;padding:calc(14px + var(--st)) 16px 14px;border-radius:0 0 22px 22px;background:#2c2c2e;text-align:left;font-weight:400}
 #now svg{width:100%;display:block}#now b{display:block;font-size:22px;line-height:1.2;font-weight:700;overflow-wrap:anywhere;margin-bottom:5px}#now .mut{margin-left:8px;white-space:nowrap}#now .pl+.mut{display:inline-block}#now b+.mut{margin-left:0}
 .car,.rec,.next,.note,.rows,.box{border:1px solid #ffffff12}
 .car.on{box-shadow:inset 0 0 0 2px var(--acc)}
-#nav{position:fixed;z-index:3;left:16px;right:16px;bottom:calc(14px + var(--sb)*.6);max-width:380px;margin:auto;padding:5px;border-radius:40px;background:#3a3e45a6;-webkit-backdrop-filter:blur(16px) saturate(1.4);backdrop-filter:blur(16px) saturate(1.4);border:1px solid #ffffff24;box-shadow:0 8px 28px #0008}
+#nav{position:fixed;z-index:3;left:16px;right:16px;bottom:calc(14px + var(--sb)*.6);max-width:380px;margin:auto;padding:5px;border-radius:40px;background:#3a3a3ca6;-webkit-backdrop-filter:blur(16px) saturate(1.4);backdrop-filter:blur(16px) saturate(1.4);border:1px solid #ffffff24;box-shadow:0 8px 28px #0008}
 #nav div{display:grid;grid-template-columns:1fr 72px 1fr 1fr;align-items:center;justify-items:center}
 #nav button{width:100%;background:none;border-radius:34px;padding:4px;min-height:58px;display:grid;justify-items:center;align-content:center;gap:2px;color:#fff;font-size:13px}
 #nav svg{width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-#nav [aria-current]{color:var(--acc);background:#0e1116b8}
-#nav #add span{width:52px;height:52px;border-radius:50%;background:var(--acc);color:#14100c;display:grid;place-items:center}#nav #add svg{stroke-width:2.8}#nav #add[disabled]{opacity:.4}
+#nav [aria-current]{color:var(--acc);background:#1c1c1eb8}
+#nav #add span{width:52px;height:52px;border-radius:50%;background:var(--fill);color:#fff;display:grid;place-items:center}#nav #add svg{stroke-width:2.8}#nav #add[disabled]{opacity:.4}
 .rows{background:var(--card);border-radius:16px;overflow:hidden;margin-bottom:16px}
 .rows>*{display:flex;width:100%;justify-content:space-between;align-items:center;gap:12px;padding:14px 16px;min-height:54px;background:none;border-radius:0;text-align:left}.rows>*+*{border-top:1px solid var(--line)}
 .rows span{color:var(--mut)}.rows b{font-weight:600}
@@ -83,13 +83,13 @@ h1{font-size:32px;line-height:1.1;font-weight:700}
 .next{display:grid;grid-template-columns:1fr auto;gap:2px 12px;align-items:center;padding:14px 16px;background:var(--card);border-radius:20px;margin-bottom:12px}
 .next b{display:block;font-weight:500;font-size:17px;line-height:1.3}.late{color:var(--hot);font-weight:600}
 #find{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px}
-input,select.f,textarea{width:100%;min-height:46px;padding:9px 12px;border:1px solid var(--line);border-radius:10px;background:#191c21}
-.yr{display:flex;align-items:center;gap:12px;margin:22px 0 12px;font-weight:700;font-size:17px}.yr::before{content:"";order:1;flex:1;height:1px;background:#3b3f46}.yr span+span{order:2;font-weight:500;font-size:15px;color:var(--mut)}
+input,select.f,textarea{width:100%;min-height:46px;padding:9px 12px;border:1px solid var(--line);border-radius:10px;background:#2c2c2e}
+.yr{display:flex;align-items:center;gap:12px;margin:22px 0 12px;font-weight:700;font-size:17px}.yr::before{content:"";order:1;flex:1;height:1px;background:#444447}.yr span+span{order:2;font-weight:500;font-size:15px;color:var(--mut)}
 .rec{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 14px;width:100%;text-align:left;background:var(--card);border-radius:20px;padding:16px;margin-bottom:12px;font-weight:400;font-size:15px}
 .rec b{font-weight:500;font-size:17px;line-height:1.3;overflow-wrap:anywhere}.rec i{font-style:normal;text-align:right;white-space:nowrap}.rec .c{font-weight:600;color:var(--acc)}
 .bar{margin:10px 0}.bar p{display:flex;justify-content:space-between;gap:12px}.bar i{display:block;height:12px;border-radius:6px;background:var(--acc);min-width:3px}
 #sum{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px}#sum b{display:block;font-size:26px;line-height:1.2}
-#toast{position:fixed;left:16px;right:16px;bottom:calc(98px + var(--sb));z-index:5;max-width:480px;margin:auto;background:#3a3f46;color:#fff;border-radius:12px;padding:8px 8px 8px 16px;display:flex;justify-content:space-between;align-items:center;box-shadow:0 4px 16px #0005}#toast button{background:#ffffff26;color:#fff}
+#toast{position:fixed;left:16px;right:16px;bottom:calc(98px + var(--sb));z-index:5;max-width:480px;margin:auto;background:#48484a;color:#fff;border-radius:12px;padding:8px 8px 8px 16px;display:flex;justify-content:space-between;align-items:center;box-shadow:0 4px 16px #0005}#toast button{background:#ffffff26;color:#fff}
 </style>
 <main class="in">
 <button id="now" hidden></button>
@@ -153,11 +153,29 @@ input[type=date]{appearance:none;-webkit-appearance:none;text-align:left}
 </form></dialog>
 <dialog id="dc"><form id="fc" novalidate>
 <div class="top"><h2 id="fch">Автомобіль</h2><button type="button" data-x>Закрити</button></div>
-<label>Марка і модель<input id="c-name" autocomplete="off" placeholder="Наприклад, Skoda Octavia"></label>
+<div class="rows pickrows"><button type="button" id="c-brand"><b>Марка</b><span></span></button><button type="button" id="c-model"><b>Модель</b><span></span></button><button type="button" id="c-year"><b>Рік випуску</b><span></span></button></div>
 <div class="two"><label>Держномер<input id="c-plate" autocomplete="off"></label><label>Пробіг зараз, км<input id="c-km" inputmode="numeric" autocomplete="off"></label></div>
 <p id="cerr" class="err" role="alert" hidden></p>
 <button class="main">Зберегти</button><button type="button" id="delcar" class="txt">Видалити авто і всі його записи</button>
 </form></dialog>
+<style>
+.sheet input,.sheet select.f{background:#3a3a3c}
+.pickrows{margin:4px 0 0}.pickrows b{flex:none}.pickrows span{color:var(--link);text-align:right;overflow-wrap:anywhere}.pickrows span::after{content:" ›";color:var(--mut)}.pickrows .none span{color:var(--mut)}
+#dp{height:calc(100% - var(--st) - 20px);margin:auto auto 0;border-radius:28px 28px 0 0;overflow:hidden}#dp[open]{display:flex;flex-direction:column}
+@media(min-width:600px){#dp{height:80%;margin:auto;border-radius:28px}}
+#dp::before{content:"";flex:none;width:54px;height:4px;border-radius:2px;background:#6c6c70;margin:6px auto 0}
+.ptop{flex:none;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:10px 16px}.ptop h2{margin:0;font-size:18px}
+.ptop button{justify-self:start;border-radius:24px;color:var(--link);border:1px solid #ffffff1f}
+.psearch{flex:none;position:relative;margin:0 16px 14px}.psearch svg{position:absolute;left:15px;top:13px;width:21px;height:21px;fill:none;stroke:#fff;stroke-width:2.400;stroke-linecap:round;pointer-events:none}
+.psearch input{min-height:48px;border-radius:24px;padding-left:46px;font-size:16px;background:var(--soft);border-color:#ffffff1f}.psearch input::placeholder{color:var(--mut)}
+#plist{flex:1;overflow-y:auto;overscroll-behavior:contain;padding:0 16px calc(24px + var(--sb))}
+#plist div{background:var(--card);border-radius:24px;overflow:hidden}
+#plist button{display:flex;justify-content:space-between;gap:12px;align-items:center;width:calc(100% - 32px);margin:0 16px;padding:12px 0;min-height:52px;background:none;border-radius:0;text-align:left;font-weight:500;font-size:17px;color:var(--link);overflow-wrap:anywhere}
+#plist button+button{border-top:1px solid var(--line)}#plist button:focus-visible{outline-offset:-3px}
+</style>
+<dialog id="dp" aria-labelledby="ph"><div class="ptop"><button type="button" id="px">Скасувати</button><h2 id="ph"></h2><i></i></div>
+<div class="psearch"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="M15.500 15.500 21 21"/></svg><input id="pq" type="text" enterkeyhint="search" autocomplete="off" autocorrect="off" spellcheck="false" aria-label="Пошук або свій варіант"></div>
+<div id="plist"></div></dialog>
 <dialog id="dd" class="sheet"><form id="pa" novalidate><div class="top"><h2>Видалити акаунт</h2><button type="button" data-x>Закрити</button></div>
 <p class="mut">Зникнуть акаунт, усі авто й записи. Повернути їх буде неможливо.</p>
 <label>Пароль для підтвердження<input id="p-pass" type="password" autocomplete="current-password"></label>
@@ -168,6 +186,85 @@ input[type=date]{appearance:none;-webkit-appearance:none;text-align:left}
 {
 const $=i=>document.getElementById(i),K='svc1';
 const TYPES=['Планове ТО','Двигун','Гальма','Підвіска і кермо','Коробка передач','Електрика','Шини та диски','Кузов і салон','Інше'];
+const CARS=`
+Abarth:124 Spider|500|500e|595|600e|695|Grande Punto:Абарт
+Acura:ILX|Integra|MDX|NSX|RDX|RLX|TL|TLX|TSX|ZDX:Акура
+Alfa Romeo:145|146|147|155|156|159|164|166|Brera|Giulia|Giulietta|GT|GTV|Junior|MiTo|Spider|Stelvio|Tonale:Альфа Ромео
+Alpine:A110|A290|A390:Альпін
+Aston Martin:DB7|DB9|DB11|DB12|DBS|DBX|Rapide|Vanquish|Vantage:Астон Мартін
+Audi:80|90|100|200|A1|A2|A3|A4|A4 Allroad|A5|A6|A6 Allroad|A6 e-tron|A7|A8|e-tron|e-tron GT|Q2|Q3|Q4 e-tron|Q5|Q6 e-tron|Q7|Q8|Q8 e-tron|R8|RS3|RS4|RS5|RS6|RS7|S3|S4|S5|S6|S7|S8|SQ5|SQ7|SQ8|TT:Ауді
+Bentley:Arnage|Bentayga|Continental|Flying Spur|Mulsanne:Бентлі
+BMW:1 Series|2 Series|2 Series Active Tourer|3 Series|3 Series GT|4 Series|5 Series|5 Series GT|6 Series|7 Series|8 Series|i3|i4|i5|i7|i8|iX|iX1|iX2|iX3|M2|M3|M4|M5|M6|M8|X1|X2|X3|X4|X5|X6|X7|XM|Z3|Z4:БМВ
+Buick:Enclave|Encore|Encore GX|Envision|LaCrosse|Regal|Velite 6:Бюік
+BYD:Atto 3|Dolphin|e2|Han|Qin Plus|Seagull|Seal|Seal U|Sealion 7|Song L|Song Plus|Tang|Yuan Plus|Yuan Up:Бід
+Cadillac:ATS|CT4|CT5|CT6|CTS|Escalade|Lyriq|SRX|STS|XT4|XT5|XT6:Кадилак
+Chery:Amulet|Arrizo 3|Arrizo 5|Beat|E5|Eastar|Elara|Jaggi|Karry|Kimo|M11|QQ|Tiggo|Tiggo 2|Tiggo 3|Tiggo 4|Tiggo 5|Tiggo 7|Tiggo 8:Чері
+Chevrolet:Aveo|Blazer|Bolt EUV|Bolt EV|Camaro|Captiva|Cobalt|Corvette|Cruze|Epica|Equinox|Evanda|Impala|Lacetti|Malibu|Niva|Orlando|Silverado|Spark|Suburban|Tacuma|Tahoe|Tracker|Trailblazer|Traverse|Trax|Volt:Шевроле
+Chrysler:200|300C|300M|Crossfire|Grand Voyager|Neon|Pacifica|PT Cruiser|Sebring|Stratus|Town & Country|Voyager:Крайслер
+Citroën:Ami|Berlingo|BX|C-Crosser|C-Elysée|C1|C2|C3|C3 Aircross|C3 Picasso|C4|C4 Aircross|C4 Cactus|C4 Picasso|C4 SpaceTourer|C4 X|C5|C5 Aircross|C5 X|C6|C8|DS3|DS4|DS5|Evasion|Jumper|Jumpy|Nemo|Saxo|SpaceTourer|Xantia|XM|Xsara|Xsara Picasso|ZX:Сітроен|Ситроен
+Cupra:Ateca|Born|Formentor|Leon|Tavascan|Terramar:Купра
+Dacia:Dokker|Duster|Jogger|Lodgy|Logan|Logan MCV|Sandero|Spring|Bigster:Дачія|Дачия
+Daewoo:Espero|Gentra|Kalos|Lanos|Leganza|Matiz|Nexia|Nubira|Sens|Tacuma|Tico:Деу|Дэу
+Daihatsu:Charade|Copen|Cuore|Materia|Rocky|Sirion|Terios|YRV:Дайхатсу
+Dodge:Avenger|Caliber|Caravan|Challenger|Charger|Dart|Durango|Grand Caravan|Hornet|Journey|Magnum|Neon|Nitro|Stratus|Viper:Додж
+DS:DS 3|DS 4|DS 5|DS 7|DS 9|N°8:ДС
+Ferrari:296 GTB|458 Italia|488|812|California|F8 Tributo|Portofino|Purosangue|Roma|SF90:Феррарі
+Fiat:124 Spider|500|500e|500L|500X|600|Albea|Brava|Bravo|Croma|Doblo|Ducato|Fiorino|Freemont|Grande Panda|Grande Punto|Idea|Linea|Marea|Multipla|Panda|Punto|Qubo|Scudo|Sedici|Stilo|Talento|Tempra|Tipo|Ulysse|Uno:Фіат
+Ford:B-Max|Bronco|Bronco Sport|C-Max|EcoSport|Edge|Escape|Escort|Expedition|Explorer|F-150|Fiesta|Focus|Fusion|Galaxy|Grand C-Max|Ka|Kuga|Maverick|Mondeo|Mustang|Mustang Mach-E|Probe|Puma|Ranger|S-Max|Scorpio|Sierra|Taurus|Tourneo Connect|Tourneo Courier|Tourneo Custom|Transit|Transit Connect|Transit Courier|Transit Custom:Форд
+Geely:Atlas|CK|Coolray|Emgrand 7|Emgrand 8|Emgrand X7|EX5|Galaxy E5|GC6|Geometry C|LC|LC Cross|MK|MK Cross|Monjaro|Tugella:Джилі
+Genesis:G70|G80|G90|GV60|GV70|GV80:Дженезіс
+GMC:Acadia|Canyon|Envoy|Hummer EV|Savana|Sierra|Terrain|Yukon:ДжиЕмСі
+Great Wall:Haval H3|Haval H5|Haval H6|Hover|Poer|Safe|Voleex C10|Voleex C30|Wingle:Грейт Вол
+Haval:Dargo|F7|F7x|H2|H6|H9|Jolion|M6:Хавал
+Honda:Accord|Civic|City|Clarity|CR-V|CR-Z|Crosstour|e|eNS1|eNP1|Element|FR-V|HR-V|Insight|Jazz|Fit|Legend|M-NV|Odyssey|Passport|Pilot|Prelude|Ridgeline|S2000|Stream|ZR-V:Хонда
+Hummer:H1|H2|H3:Хаммер
+Hyundai:Accent|Atos|Bayon|Coupe|Creta|Elantra|Galloper|Genesis|Getz|Grandeur|H-1|H350|i10|i20|i30|i40|Inster|Ioniq|Ioniq 5|Ioniq 6|Ioniq 9|ix20|ix35|ix55|Kona|Lantra|Matrix|Palisade|Santa Cruz|Santa Fe|Sonata|Staria|Terracan|Trajet|Tucson|Veloster|Venue|Veracruz:Хюндай|Хендай|Хундай|Гюндай
+Infiniti:EX|FX|G|JX|M|Q30|Q50|Q60|Q70|QX30|QX50|QX55|QX56|QX60|QX70|QX80:Інфініті
+Isuzu:D-Max|MU-X|Rodeo|Trooper:Ісузу
+JAC:e-S2|iEV7S|J2|J3|J4|J5|J6|JS3|JS4|S2|S3|S5|T6|T8:Джак
+Jaguar:E-Pace|F-Pace|F-Type|I-Pace|S-Type|X-Type|XE|XF|XJ|XK:Ягуар
+Jeep:Avenger|Cherokee|Commander|Compass|Gladiator|Grand Cherokee|Liberty|Patriot|Renegade|Wagoneer|Wrangler:Джип
+Kia:Carens|Carnival|Ceed|Cerato|Clarus|EV3|EV4|EV5|EV6|EV9|Forte|K5|Magentis|Mohave|Niro|Opirus|Optima|Picanto|Pregio|ProCeed|Rio|Seltos|Sephia|Shuma|Sorento|Soul|Spectra|Sportage|Stinger|Stonic|Telluride|Venga|XCeed:Кіа|Кия
+Lamborghini:Aventador|Gallardo|Huracán|Murciélago|Revuelto|Temerario|Urus:Ламборгіні
+Lancia:Delta|Kappa|Lybra|Musa|Phedra|Thesis|Voyager|Ypsilon:Лянча
+Land Rover:Defender|Discovery|Discovery Sport|Freelander|Range Rover|Range Rover Evoque|Range Rover Sport|Range Rover Velar:Ленд Ровер|Рендж Ровер
+Lexus:CT|ES|GS|GX|HS|IS|LBX|LC|LM|LS|LX|NX|RC|RX|RZ|SC|TX|UX:Лексус
+Lincoln:Aviator|Continental|Corsair|MKC|MKS|MKT|MKX|MKZ|Nautilus|Navigator|Town Car:Лінкольн
+Maserati:Ghibli|GranCabrio|GranTurismo|Grecale|Levante|MC20|Quattroporte:Мазераті
+Mazda:2|3|5|6|121|323|626|BT-50|CX-3|CX-30|CX-5|CX-50|CX-60|CX-7|CX-80|CX-9|CX-90|Demio|MPV|MX-3|MX-30|MX-5|MX-6|Premacy|RX-7|RX-8|Tribute|Xedos 6|Xedos 9:Мазда
+Mercedes-Benz:190|A-Class|AMG GT|B-Class|C-Class|Citan|CL-Class|CLA|CLC|CLE|CLK|CLS|E-Class|EQA|EQB|EQC|EQE|EQE SUV|EQS|EQS SUV|EQV|G-Class|GL-Class|GLA|GLB|GLC|GLC Coupe|GLE|GLE Coupe|GLK|GLS|ML-Class|R-Class|S-Class|SL-Class|SLC|SLK|SLS AMG|Sprinter|T-Class|V-Class|Vaneo|Viano|Vito|W123|W124|X-Class:Mercedes|Мерседес
+MG:3|4|5|6|350|550|Cyberster|HS|Marvel R|ZS|ZS EV:МГ
+Mini:Aceman|Clubman|Convertible|Cooper|Countryman|Coupe|One|Paceman|Roadster:Міні
+Mitsubishi:ASX|Carisma|Colt|Eclipse|Eclipse Cross|Galant|Grandis|i-MiEV|L200|Lancer|Lancer Evolution|Mirage|Outlander|Outlander PHEV|Outlander Sport|Pajero|Pajero Pinin|Pajero Sport|Space Gear|Space Star|Space Wagon:Міцубісі|Мітсубіші
+Nissan:350Z|370Z|Almera|Almera Classic|Altima|Ariya|Armada|Cube|Frontier|GT-R|Interstar|Juke|Kicks|Leaf|Maxima|Micra|Murano|Navara|Note|NV200|NV300|NV400|Pathfinder|Patrol|Primastar|Primera|Pulsar|Qashqai|Qashqai+2|Quest|Rogue|Rogue Sport|Sentra|Serena|Sunny|Teana|Terrano|Tiida|Titan|Townstar|Versa|X-Trail:Нісан|Ніссан
+Opel:Adam|Agila|Ampera|Antara|Ascona|Astra|Calibra|Cascada|Combo|Corsa|Crossland|Frontera|Grandland|Insignia|Kadett|Karl|Meriva|Mokka|Monterey|Movano|Omega|Signum|Sintra|Tigra|Vectra|Vivaro|Zafira|Zafira Life:Опель
+Peugeot:1007|106|107|108|2008|205|206|207|208|3008|301|305|306|307|308|309|4007|4008|405|406|407|408|5008|508|605|607|806|807|Bipper|Boxer|Expert|Partner|RCZ|Rifter|Traveller:Пежо
+Polestar:1|2|3|4|5:Полестар
+Porsche:718 Boxster|718 Cayman|911|924|928|944|Boxster|Carrera GT|Cayenne|Cayman|Macan|Panamera|Taycan:Порше
+Ram:1500|2500|3500|Dakota|ProMaster|ProMaster City:Рам
+Renault:4 E-Tech|5 E-Tech|19|21|25|Arkana|Austral|Avantime|Captur|Clio|Duster|Espace|Express|Fluence|Grand Modus|Grand Scenic|Kadjar|Kangoo|Koleos|Laguna|Latitude|Logan|Lodgy|Master|Megane|Megane E-Tech|Modus|Rafale|Safrane|Sandero|Scenic|Symbioz|Symbol|Talisman|Trafic|Twingo|Twizy|Vel Satis|Wind|Zoe:Рено
+Rolls-Royce:Cullinan|Dawn|Ghost|Phantom|Spectre|Wraith:Роллс Ройс
+Rover:25|45|75|200|214|400|414|416|600|620|800:Ровер
+Saab:9-3|9-5|9-7X|900|9000:Сааб
+Seat:Alhambra|Altea|Arona|Arosa|Ateca|Cordoba|Exeo|Ibiza|Inca|Leon|Mii|Tarraco|Toledo:Сеат
+Skoda:Citigo|Elroq|Enyaq|Fabia|Favorit|Felicia|Forman|Kamiq|Karoq|Kodiaq|Octavia|Praktik|Rapid|Roomster|Scala|Superb|Yeti:Шкода
+Smart:#1|#3|#5|City-Coupe|Crossblade|Forfour|Fortwo|Roadster:Смарт
+SsangYong:Actyon|Actyon Sports|Korando|Kyron|Musso|Rexton|Rodius|Tivoli|Torres|XLV:Санг Йонг|KGM
+Subaru:Ascent|B9 Tribeca|BRZ|Crosstrek|Forester|Impreza|Justy|Legacy|Levorg|Outback|Solterra|Tribeca|WRX|WRX STI|XV:Субару
+Suzuki:Across|Alto|Baleno|Celerio|Grand Vitara|Ignis|Jimny|Kizashi|Liana|S-Cross|Samurai|Splash|Swace|Swift|SX4|Vitara|Wagon R+|XL7:Сузукі
+Tesla:Cybertruck|Model 3|Model S|Model X|Model Y|Roadster:Тесла
+Toyota:4Runner|Auris|Avalon|Avensis|Avensis Verso|Aygo|Aygo X|bZ3|bZ4X|C-HR|Camry|Carina|Celica|Corolla|Corolla Cross|Corolla Verso|Corona|FJ Cruiser|Fortuner|GR86|GR Yaris|GT86|Hiace|Highlander|Hilux|iQ|Land Cruiser|Land Cruiser Prado|Matrix|Mirai|MR2|Previa|Prius|Prius+|ProAce|ProAce City|RAV4|Sequoia|Sienna|Starlet|Supra|Tacoma|Tundra|Urban Cruiser|Venza|Verso|Yaris|Yaris Cross|Yaris Verso:Тойота
+Volkswagen:Amarok|Arteon|Atlas|Beetle|Bora|Caddy|California|Caravelle|CC|Corrado|Crafter|e-Golf|e-Up!|Eos|Fox|Golf|Golf Plus|Golf Sportsvan|ID. Buzz|ID.3|ID.4|ID.5|ID.6|ID.7|Jetta|LT|Lupo|Multivan|New Beetle|Passat|Passat Alltrack|Passat CC|Phaeton|Pointer|Polo|Scirocco|Sharan|T-Cross|T-Roc|Taigo|Tayron|Tiguan|Tiguan Allspace|Touareg|Touran|Transporter|Up!|Vento:VW|Фольксваген
+Volvo:240|340|440|460|740|760|850|940|960|C30|C40|C70|EX30|EX40|EX90|S40|S60|S70|S80|S90|V40|V40 Cross Country|V50|V60|V60 Cross Country|V70|V90|V90 Cross Country|XC40|XC60|XC70|XC90:Вольво
+Xiaomi:SU7|YU7:Сяомі
+Zeekr:001|007|009|7X|X:Зікр
+Богдан:2110|2111|2312:Bogdan
+ВАЗ / Lada:2101|2102|2103|2104|2105|2106|2107|2108|2109|21099|2110|2111|2112|2113|2114|2115|Granta|Kalina|Largus|Niva 2121|Oka|Priora|Samara|Vesta|XRAY:ВАЗ|Lada|Лада|Жигулі
+ГАЗ:21|24|31029|3102|3110|31105|Газель|Соболь:GAZ|Волга
+ЗАЗ:965|966|968|1102 Таврія|1103 Славута|1105 Дана|Forza|Lanos|Sens|Vida:ZAZ|Запорожець
+Москвич:403|407|408|412|2140|2141:АЗЛК|Moskvich
+УАЗ:469|3151|3303|3741|Hunter|Patriot|Pickup:UAZ
+`.trim().split('\n').map(l=>{const [b,m,a='']=l.split(':');return {b,a,m:m.split('|')}});
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
 const num=v=>Math.max(0,parseFloat(String(v).replace(/[^\d.,]/g,'').replace(',','.'))||0),int=v=>+String(v).replace(/\D/g,'')||0;
 const fmt=n=>Math.round(n).toLocaleString('uk-UA'),uah=n=>fmt(n)+' ₴';
@@ -176,7 +273,7 @@ const shift=n=>{const d=new Date();d.setDate(d.getDate()+n);return iso(d)};
 const MON=['січ','лют','бер','кві','тра','чер','лип','сер','вер','жов','лис','гру'],dmon=s=>{const [y,m,d]=s.split('-');return `${+d} ${MON[m-1]} ${y}`};
 const dmy=s=>s.split('-').reverse().join('.'),uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 const cost=r=>r.parts.reduce((a,p)=>a+p.price,0)+r.work;
-const demo=()=>({demo:true,cur:'c1',cars:[{id:'c1',name:'Skoda Octavia',plate:'AA 1234 BB',km:148620},{id:'c2',name:'Renault Kangoo',plate:'BC 5678 CB',km:212300}],recs:[
+const demo=()=>({demo:true,cur:'c1',cars:[{id:'c1',name:'Skoda Octavia',brand:'Skoda',model:'Octavia',year:2017,plate:'AA 1234 BB',km:148620},{id:'c2',name:'Renault Kangoo',brand:'Renault',model:'Kangoo',year:2012,plate:'BC 5678 CB',km:212300}],recs:[
 {id:'a',car:'c1',date:shift(-38),km:147300,type:TYPES[0],title:'Заміна мастила і фільтрів',parts:[{name:'Мастило 5W-30, 5 л',price:1850},{name:'Масляний фільтр',price:320},{name:'Повітряний фільтр',price:410}],work:700,shop:'СТО на Київській',nkm:157300,ndate:shift(327),note:''},
 {id:'b',car:'c1',date:shift(-120),km:143900,type:TYPES[2],title:'Передні гальмівні колодки',parts:[{name:'Колодки, комплект',price:1650}],work:600,shop:'СТО на Київській',nkm:0,ndate:'',note:'Диски ще в нормі'},
 {id:'c',car:'c1',date:shift(-300),km:138200,type:TYPES[5],title:'Новий акумулятор',parts:[{name:'Акумулятор 72 А·год',price:4200}],work:0,shop:'',nkm:0,ndate:'',note:'Гарантія 2 роки'},
@@ -191,6 +288,7 @@ const keepCur=()=>{if(mode==='in')try{localStorage.setItem('svc-cur',S.cur||'')}
 const save=()=>{if(mode!=='in')return;keepCur();
  Cloud.push(S).catch(()=>toast('Не вдалося зберегти в хмарі. Спробуй ще раз'))};
 const car=()=>S.cars.find(c=>c.id===S.cur)||S.cars[0],recsOf=c=>S.recs.filter(r=>r.car===c?.id),recs=()=>recsOf(car());
+const yk=c=>(c.year?c.year+' р., ':'')+fmt(kmOf(c))+' км';
 const kmOf=c=>Math.max(c?.km||0,...recsOf(c).map(r=>r.km)),kmNow=()=>kmOf(car());
 const sum=a=>a.reduce((s,r)=>s+cost(r),0),cnt=(n,a,b,c)=>n+' '+(n%10===1&&n%100!==11?a:n%10>1&&n%10<5&&(n%100<12||n%100>14)?b:c);
 // що й коли повторити: спершу прострочене, далі найближче
@@ -210,11 +308,11 @@ function draw(){
  document.querySelectorAll('[data-page]').forEach(x=>x.hidden=x.dataset.page!==view);
  document.querySelectorAll('[data-go]').forEach(b=>b.dataset.go===(view==='car'?'garage':view)?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
  $('add').disabled=wait;$('addcar').hidden=wait;$('demo').hidden=!S.demo||view!=='garage';
- $('cars').innerHTML=S.cars.map(x=>{const n=nexts(x)[0];return `<button class="car${x===c?' on':''}" data-c="${esc(x.id)}">${pic(paint(x.id))}<span class="d"><span class="n"><b>${esc(x.name)}</b>${x.plate?`<span class="pl">${esc(x.plate)}</span>`:''}</span><span class="k"><span>${fmt(kmOf(x))} км</span><span>${uah(sum(recsOf(x).filter(r=>r.date.startsWith(Y))))} за ${Y}</span></span><span class="w ${n?.late?'late':'mut'}">${n?esc(n.r.title)+': '+when(n):'Нагадувань немає'}</span></span></button>`}).join('')||`<p class="mut empty">${wait?'Завантажую, потрібен інтернет…':'Тут будуть твої авто. Додай перше, щоб почати вести записи.'}</p>`;
+ $('cars').innerHTML=S.cars.map(x=>{const n=nexts(x)[0];return `<button class="car${x===c?' on':''}" data-c="${esc(x.id)}">${pic(paint(x.id))}<span class="d"><span class="n"><b>${esc(x.name)}</b>${x.plate?`<span class="pl">${esc(x.plate)}</span>`:''}</span><span class="k"><span>${yk(x)}</span><span>${uah(sum(recsOf(x).filter(r=>r.date.startsWith(Y))))} за ${Y}</span></span><span class="w ${n?.late?'late':'mut'}">${n?esc(n.r.title)+': '+when(n):'Нагадувань немає'}</span></span></button>`}).join('')||`<p class="mut empty">${wait?'Завантажую, потрібен інтернет…':'Тут будуть твої авто. Додай перше, щоб почати вести записи.'}</p>`;
  const u=mode==='in'?Cloud.user():null;
  $('wholbl').hidden=!u;$('who').textContent=u?u.email:'Акаунта ще немає. Створи його, щоб записи зберігалися.';$('unver').hidden=!u||u.emailVerified;$('p-out').textContent=u?'Вийти':'Створити акаунт';
  $('stats').innerHTML=[['Авто в гаражі',S.cars.length],['Записів',S.recs.length],['Витрачено за '+Y,uah(sum(S.recs.filter(r=>r.date.startsWith(Y))))],['Витрачено за весь час',uah(sum(S.recs))]].map(([a,b])=>`<div><span>${a}</span><b>${b}</b></div>`).join('');
- $('now').hidden=!c||view==='garage';if(c)$('now').innerHTML=pic(paint(c.id))+`<span><b>${esc(c.name)}</b>${c.plate?`<span class="pl">${esc(c.plate)}</span>`:''}<span class="mut">${fmt(kmOf(c))} км</span></span>`;
+ $('now').hidden=!c||view==='garage';if(c)$('now').innerHTML=pic(paint(c.id))+`<span><b>${esc(c.name)}</b>${c.plate?`<span class="pl">${esc(c.plate)}</span>`:''}<span class="mut">${yk(c)}</span></span>`;
  if(view!=='car')return;
  const km=kmNow();$('odo').innerHTML=[...String(km).padStart(6,'0')].map(d=>`<b>${d}</b>`).join('')+'<span>км</span>';$('odo').setAttribute('aria-label',`Пробіг ${km} км`);
  const all=recs().sort((a,b)=>b.date.localeCompare(a.date)||b.km-a.km);
@@ -240,7 +338,32 @@ const total=()=>$('totv').textContent=uah(parts().reduce((a,p)=>a+p.price,0)+num
 const read=()=>({v:Object.fromEntries(F.map(k=>[k,$('r-'+k).value])),parts:parts(),edit});
 function openRec(d){edit=d.edit;$('r-car').innerHTML=S.cars.map(c=>`<option value="${esc(c.id)}">${esc(c.name)}</option>`).join('');$('r-car').value=d.v.car||car().id;$('carpick').hidden=S.cars.length<2;$('frh').textContent=edit?'Запис':'Сервісний запис';$('delrec').hidden=!edit;$('rerr').hidden=true;
  F.forEach(k=>$('r-'+k).value=d.v[k]||'');$('parts').innerHTML='';(d.parts.length?d.parts:[undefined]).forEach(p=>partRow(p));total();$('dr').showModal();$('dr').scrollTop=0}
-function openCar(c){ecar=c?.id||null;$('fch').textContent=c?'Автомобіль':'Нове авто';$('delcar').hidden=!c;$('cerr').hidden=true;$('c-name').value=c?.name||'';$('c-plate').value=c?.plate||'';$('c-km').value=c?kmOf(c):'';$('dc').showModal()}
+// вибір марки, моделі й року зі списку
+const norm=s=>String(s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[\s-]+/g,' ').trim();
+let P={brand:'',model:'',year:''},pk='',pit=[];
+// авто, додані до появи списків, мають лише назву: відокремлюємо від неї марку
+const split=c=>{if(c.brand)return {brand:c.brand,model:c.model||'',year:c.year||''};
+ const n=norm(c.name),w=c.name.trim().split(/\s+/),h=CARS.filter(x=>[x.b,...x.a.split('|')].some(a=>a&&(n+' ').startsWith(norm(a)+' '))).sort((a,b)=>b.b.length-a.b.length)[0];
+ if(!h)return {brand:c.name.trim(),model:'',year:c.year||''};
+ const a=[h.b,...h.a.split('|')].filter(a=>a&&(n+' ').startsWith(norm(a)+' ')).sort((a,b)=>b.length-a.length)[0];
+ return {brand:h.b,model:w.slice(norm(a).split(' ').length-(norm(w[0]).split(' ').length-1)).join(' '),year:c.year||''}};
+const showP=()=>{for(const k in P){const b=$('c-'+k);b.classList.toggle('none',!P[k]);b.lastChild.textContent=P[k]||(k==='model'&&!P.brand?'Спершу марка':'Обрати')}$('c-model').disabled=!P.brand};
+const PT={brand:'Марка',model:'Модель',year:'Рік випуску'},maxY=()=>new Date().getFullYear()+1;
+function pick(k){pk=k;$('ph').textContent=PT[k];$('pq').value='';$('pq').placeholder=k==='year'?'Пошук року':'Пошук або впишіть свій варіант';$('pq').inputMode=k==='year'?'numeric':'text';
+ pit=k==='brand'?CARS.map(x=>[x.b,x.a]):k==='model'?(CARS.find(x=>x.b===P.brand)?.m||[]).map(x=>[x,'']):Array.from({length:maxY()-1949},(_,i)=>[String(maxY()-i),'']);
+ drawP();$('dp').showModal();$('plist').scrollTop=0;
+ const on=$('plist').querySelector('[aria-current]');if(on)on.scrollIntoView({block:'center'})}
+function drawP(){const raw=$('pq').value.trim().replace(/\s+/g,' '),q=norm(raw),cur=String(P[pk]);
+ const L=pit.filter(([t,a])=>!q||norm(t).includes(q)||norm(a).includes(q)).sort((x,y)=>q?norm(y[0]).startsWith(q)-norm(x[0]).startsWith(q):0);
+ const own=raw&&!pit.some(([t])=>norm(t)===q)&&(pk!=='year'||(/^\d{4}$/.test(raw)&&+raw>=1900&&+raw<=maxY()));
+ const row=(v,t)=>`<button type="button" data-v="${esc(v)}"${v===cur?' aria-current="true"':''}><span>${esc(t)}</span>${v===cur?'<span>✓</span>':''}</button>`;
+ const h=L.map(([t])=>row(t,t)).join('')+(own?row(raw,`Додати «${raw}»`):'');
+ $('plist').innerHTML=h?`<div>${h}</div>`:`<p class="mut">${pk==='year'?'Такого року немає в списку.':'Цієї марки немає в списку моделей. Впиши модель у поле вище.'}</p>`}
+for(const k in PT)$('c-'+k).onclick=()=>pick(k);
+$('px').onclick=()=>$('dp').close();
+$('pq').oninput=()=>{drawP();$('plist').scrollTop=0};$('pq').onkeydown=e=>{if(e.key==='Enter')e.target.blur()};
+$('plist').onclick=e=>{const b=e.target.closest('[data-v]');if(!b)return;const v=b.dataset.v;if(pk==='brand'&&v!==P.brand)P.model='';P[pk]=pk==='year'?+v:v;$('cerr').hidden=true;showP();$('dp').close()};
+function openCar(c){ecar=c?.id||null;$('fch').textContent=c?'Автомобіль':'Нове авто';$('delcar').hidden=!c;$('cerr').hidden=true;P=c?split(c):{brand:'',model:'',year:''};showP();$('c-plate').value=c?.plate||'';$('c-km').value=c?kmOf(c):'';$('dc').showModal()}
 const fail=(e,t,f)=>{$(e).textContent=t;$(e).hidden=false;$(f).focus()};
 $('r-type').innerHTML=TYPES.map(t=>`<option>${t}</option>`).join('');$('ft').innerHTML='<option value="">Усі роботи</option>'+$('r-type').innerHTML;
 $('cars').onclick=e=>{const b=e.target.closest('[data-c]');if(b){S.cur=b.dataset.c;$('q').value=$('ft').value='';keepCur();go('car')}};
@@ -265,8 +388,8 @@ $('fr').onsubmit=e=>{e.preventDefault();const {v}=read();
  if(old&&old.ndone&&old.nkm===n.nkm&&old.ndate===n.ndate)n.ndone=true;
  S.recs=S.recs.filter(r=>r.id!==n.id).concat(n);S.cur=n.car;view='car';save();$('dr').close();draw();toast('Збережено')};
 $('delrec').onclick=()=>{const b=S.recs.filter(r=>r.id===edit);S.recs=S.recs.filter(r=>r.id!==edit);save();$('dr').close();draw();toast('Запис видалено',()=>S.recs=S.recs.concat(b))};
-$('fc').onsubmit=e=>{e.preventDefault();const name=$('c-name').value.trim();if(!name)return fail('cerr','Напиши марку і модель','c-name');
- const n={name,plate:$('c-plate').value.trim(),km:int($('c-km').value)};
+$('fc').onsubmit=e=>{e.preventDefault();if(!P.brand)return fail('cerr','Обери марку','c-brand');if(!P.model&&!ecar)return fail('cerr','Обери модель','c-model');
+ const n={name:(P.brand+' '+P.model).trim(),...P,plate:$('c-plate').value.trim(),km:int($('c-km').value)};
  if(ecar)Object.assign(S.cars.find(c=>c.id===ecar),n);else{n.id=uid();S.cars.push(n);S.cur=n.id;view='car'}
  save();$('dc').close();draw();toast('Збережено')};
 $('delcar').onclick=()=>{const oc=S.cars.filter(c=>c.id===ecar),or=S.recs.filter(r=>r.car===ecar);S.cars=S.cars.filter(c=>c.id!==ecar);S.recs=S.recs.filter(r=>r.car!==ecar);view='garage';save();$('dc').close();draw();toast('Авто видалено',()=>{S.cars=S.cars.concat(oc);S.recs=S.recs.concat(or);S.cur=oc[0]?.id})};
