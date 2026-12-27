@@ -41,7 +41,11 @@ window.Cloud={
   const list=s.docs.map(d=>({...d.data(),id:d.id}));known[k]=new Map(list.map(x=>[x.id,str(x)]));got(k,list,!s.metadata.fromCache);
   if(k==='cars'&&!s.metadata.fromCache&&!s.metadata.hasPendingWrites)report(list.length)},bad))},
  // правила Firestore дають читати stats лише власнику додатка
- isAdmin:()=>getDocsFromServer(query(collection(db,'stats'),limit(1))).then(()=>true,()=>false),
+ // після підтвердження пошти старий токен ще до години каже «не підтверджено», тому оновлюємо його й пробуємо вдруге
+ async isAdmin(){const u=auth.currentUser,ask=()=>getDocsFromServer(query(collection(db,'stats'),limit(1))).then(()=>true,()=>false);
+  if(await ask())return true;if(!u?.emailVerified)return false;
+  try{if((await u.getIdTokenResult()).claims.email_verified)return false;await u.getIdToken(true)}catch(e){return false}
+  return ask()},
  stats:async()=>(await getDocsFromServer(collection(db,'stats'))).docs.map(d=>{const x=d.data();return {cars:+x.cars||0,since:+x.since||0,seen:x.seen?.toMillis?.()||0}}),
  stop(){stops.forEach(f=>f());stops=[]},
  // надсилає лише те, що змінилося; без інтернету записи чекають у черзі на пристрої
