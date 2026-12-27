@@ -403,8 +403,10 @@ const cap=t=>t[0].toUpperCase()+t.slice(1);
 let view='garage';
 // технічні дані авто, які відкриває кнопка «…» у шапці
 let spec=false;
-const specs=c=>{const p=split(c),R=[['Марка',p.brand],['Модель',p.model],['Рік випуску',p.year],['Двигун',c.fuel]];if(c.fuel!=='Електро')R.push(['Обʼєм двигуна',c.vol?volText(c.vol)+' л':'']);R.push(['Пробіг',fmt(kmOf(c))+' км'],...tyres(c));
- return `<dl class="spec">${R.map(([a,b])=>`<div><dt>${a}</dt><dd${b?'':' class="no"'}>${b?esc(b):'Не вказано'}</dd></div>`).join('')}</dl>`};
+const specs=c=>{const p=split(c),R=[['Марка',p.brand],['Модель',p.model],['Рік випуску',p.year],['Двигун',c.fuel]];if(c.fuel!=='Електро')R.push(['Обʼєм двигуна',c.vol?volText(c.vol)+' л':'']);R.push(['Пробіг',fmt(kmOf(c))+' км']);
+ // різні шини стоять у правому стовпці одна під одною: передні, під ними задні
+ const T=tyres(c);if(T.length>1){const km=R.pop();if(R.length%2)R.push(T[0],km,T[1]);else R.push(km,T[0],T[1])}else R.push(...T);
+ return `<dl class="spec">${R.map(([a,b])=>`<div${a==='Шини ззаду'?' style="grid-column:2"':''}><dt>${a}</dt><dd${b?'':' class="no"'}>${b?esc(b):'Не вказано'}</dd></div>`).join('')}</dl>`};
 const room=()=>{const h=$('now').offsetHeight,d=document.documentElement.style;h?d.setProperty('--nt',h+18+'px'):d.removeProperty('--nt')};
 new ResizeObserver(room).observe($('now'));
 const go=v=>{if(v!=='car')spec=false;view=v;draw();scrollTo(0,0)};
