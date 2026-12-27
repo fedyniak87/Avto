@@ -195,9 +195,13 @@ input[type=date]{appearance:none;-webkit-appearance:none;text-align:left}
 <div id="tot"><span>Разом</span><span id="totv"></span></div>
 <fieldset><legend>Коли повторити (за бажанням)</legend><div class="two"><label class="mut">На пробігу, км<input id="r-nkm" inputmode="numeric" autocomplete="off"></label><label class="mut">До дати<input id="r-ndate" type="date"></label></div></fieldset>
 <label>Нотатка<textarea id="r-note" rows="2"></textarea></label>
+<fieldset><legend>Документи: чек, накладна</legend><div id="rfiles"></div><button type="button" id="addfile"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11.500l-8 8a5 5 0 0 1-7-7l8.500-8.500a3.300 3.300 0 0 1 4.700 4.700L9.800 17a1.700 1.700 0 0 1-2.400-2.400L15 7"/></svg>Прикріпити фото або PDF</button><small id="fwait" class="mut" role="status" hidden>Готую файл…</small></fieldset>
 <p id="rerr" class="err" role="alert" hidden></p>
 <button class="main">Зберегти</button><button type="button" id="delrec" class="txt">Видалити запис</button>
 </form></dialog>
+<dialog id="dw" aria-labelledby="wh"><div class="top"><h2 id="wh"></h2><button type="button" data-x>Закрити</button></div><div id="wbox"></div>
+<div class="two" id="wbtn" hidden><button type="button" id="wsave">Завантажити</button><button type="button" class="main" id="wshare">Поширити</button></div></dialog>
+<input id="ff" type="file" accept="image/*,application/pdf" multiple hidden>
 <dialog id="dc"><form id="fc" novalidate>
 <div class="top"><h2 id="fch">Автомобіль</h2><button type="button" data-x>Закрити</button></div>
 <p id="vintro" class="mut">Впиши VIN-код або відскануй його камерою, і ми самі заповнимо все, що вдасться знайти.</p>
@@ -215,6 +219,10 @@ input[type=date]{appearance:none;-webkit-appearance:none;text-align:left}
 <button class="main r2">Зберегти</button><button type="button" id="delcar" class="txt">Видалити авто і всі його записи</button>
 </form></dialog>
 <style>
+#rfiles{display:grid;gap:8px}#rfiles:not(:empty){margin-bottom:8px}.fl{display:grid;grid-template-columns:minmax(0,1fr) 44px;gap:6px}.fl button{padding:0}.fl .o{display:flex;align-items:center;gap:12px;text-align:left;padding:6px 12px 6px 6px;min-height:56px;font-weight:500;background:var(--card);border:1px solid var(--edge2)}
+.fl .o>i{flex:none;width:44px;height:44px;border-radius:7px;background:var(--soft) center/cover;display:grid;place-items:center;font:700 12px/1 Montserrat,sans-serif;color:var(--hot)}.fl .o span{min-width:0}.fl .o b{display:block;font-weight:500;font-size:15px;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.fl small{color:var(--mut)}
+#addfile{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:48px}#addfile svg,.rec .clip svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.rec .clip{color:var(--mut);white-space:nowrap;margin-left:6px;font-size:14px}.rec .clip svg{width:16px;height:16px;vertical-align:-2px}
+#dw{max-width:none}#dw .top{padding-left:16px;padding-right:16px;gap:12px}#dw .top h2{font-size:17px;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#dw .top button{flex:none}#dw[open]{display:flex;flex-direction:column}#wbox{flex:1;min-height:0;overflow:auto;display:flex;touch-action:pan-x pan-y}#wbox img{display:block;margin:auto;max-width:100%;max-height:100%;cursor:zoom-in}#wbox.z img{max-width:none;max-height:none;width:250%;cursor:zoom-out}#wbox p{margin:auto;padding:24px;text-align:center}#wbtn{flex:none;padding:12px 16px calc(14px + var(--sb))}#wbtn.one{grid-template-columns:1fr}
 #thint{display:grid;gap:8px;margin-top:4px}#topt{display:flex;flex-wrap:wrap;gap:8px}#topt:empty{display:none}#topt button{padding:8px 12px;color:var(--link);border:1px solid var(--edge2);font-size:15px}#topt [aria-pressed=true]{background:var(--fill);color:#fff}
 #tyres input{color:var(--ink)}#tyres input::placeholder{color:var(--mut)}#tyres .show{margin-top:6px;min-height:44px;align-items:center}#tyres:not(.diff) .two{grid-template-columns:1fr}
 .sheet input,.sheet select.f{background:var(--field2)}
@@ -437,7 +445,7 @@ function draw(){
  const L=all.filter(r=>(!ft||r.type===ft)&&(!q||[r.title,r.type,r.shop,r.note,...r.parts.map(p=>p.name)].join(' ').toLowerCase().includes(q)));
  let y='',h='';
  for(const r of L){const ry=r.date.slice(0,4);if(ry!==y){y=ry;h+=`<div class="yr"><span>${y}</span><span>${uah(L.filter(x=>x.date.startsWith(y)).reduce((a,x)=>a+cost(x),0))}</span></div>`}
-  h+=`<button class="rec" data-r="${esc(r.id)}"><b>${esc(r.title)}</b><i>${dmon(r.date)}</i><span class="mut">${esc(r.shop||r.type)}</span><i>${fmt(r.km)} км</i><span class="mut">${r.shop?esc(r.type):''}</span><i class="c">${uah(cost(r))}</i></button>`}
+  h+=`<button class="rec" data-r="${esc(r.id)}"><b>${esc(r.title)}${r.files?.length?`<span class="clip" role="img" aria-label="Документів: ${r.files.length}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11.500l-8 8a5 5 0 0 1-7-7l8.500-8.500a3.300 3.300 0 0 1 4.700 4.700L9.800 17a1.700 1.700 0 0 1-2.400-2.400L15 7"/></svg>${r.files.length>1?' '+r.files.length:''}</span>`:''}</b><i>${dmon(r.date)}</i><span class="mut">${esc(r.shop||r.type)}</span><i>${fmt(r.km)} км</i><span class="mut">${r.shop?esc(r.type):''}</span><i class="c">${uah(cost(r))}</i></button>`}
  $('list').innerHTML=h||`<p class="mut">${all.length?'Нічого не знайдено.':'Записів ще немає. Перший з’явиться тут, щойно ти його додаси.'}</p>`;
  $('find').hidden=!all.length;$('money').hidden=!all.length;
  const T=sum(all);
@@ -449,10 +457,11 @@ const F=['date','km','type','title','work','shop','nkm','ndate','note'];
 const partRow=(p={name:'',price:''})=>{const d=document.createElement('div');d.className='part';d.innerHTML='<input aria-label="Назва запчастини" placeholder="Назва"><input aria-label="Ціна" placeholder="Ціна" inputmode="decimal"><button type="button" aria-label="Прибрати запчастину">×</button>';const [a,b,x]=d.children;a.value=p.name;b.value=p.price||'';x.onclick=()=>{d.remove();total()};$('parts').append(d);return a};
 const parts=()=>[...$('parts').children].map(d=>({name:d.children[0].value.trim(),price:num(d.children[1].value)}));
 const total=()=>$('totv').textContent=uah(parts().reduce((a,p)=>a+p.price,0)+num($('r-work').value));
-const read=()=>({v:Object.fromEntries(F.map(k=>[k,$('r-'+k).value])),parts:parts(),edit});
+const read=()=>({v:Object.fromEntries(F.map(k=>[k,$('r-'+k).value])),parts:parts(),edit,files:att.slice()});
 // was0 = форма одразу після відкриття: так бачимо, чи людина щось змінила
+let att=[];
 let was0='';const recNow=()=>{const d=read();d.v.car=$('r-car').value;return d},snap=()=>JSON.stringify(recNow());
-function openRec(d){edit=d.edit;$('r-car').innerHTML=S.cars.map(c=>`<option value="${esc(c.id)}">${esc(c.name)}</option>`).join('');$('r-car').value=d.v.car||car().id;$('carpick').hidden=S.cars.length<2;$('frh').textContent=edit?'Запис':'Сервісний запис';$('delrec').hidden=!edit;$('rerr').hidden=true;
+function openRec(d){edit=d.edit;$('r-car').innerHTML=S.cars.map(c=>`<option value="${esc(c.id)}">${esc(c.name)}</option>`).join('');$('r-car').value=d.v.car||car().id;$('carpick').hidden=S.cars.length<2;$('frh').textContent=edit?'Запис':'Сервісний запис';$('delrec').hidden=!edit;$('rerr').hidden=true;att=(d.files||[]).slice();drawFiles();
  F.forEach(k=>$('r-'+k).value=d.v[k]||'');$('parts').innerHTML='';(d.parts.length?d.parts:[undefined]).forEach(p=>partRow(p));total();if(!$('dr').open)$('dr').showModal();$('dr').scrollTop=0;was0=snap()}
 // вибір марки, моделі й року зі списку
 const norm=s=>String(s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[\s-]+/g,' ').trim();
@@ -691,7 +700,7 @@ $('r-car').onchange=e=>{if(!edit)$('r-km').value=kmOf(S.cars.find(c=>c.id===e.ta
 $('addpart').onclick=()=>partRow().focus();
 $('fr').oninput=total;
 document.querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>b.closest('dialog').close());
-$('list').onclick=e=>{const b=e.target.closest('[data-r]');if(!b)return;const r=S.recs.find(x=>x.id===b.dataset.r);openRec({edit:r.id,parts:r.parts,v:r})};
+$('list').onclick=e=>{const b=e.target.closest('[data-r]');if(!b)return;const r=S.recs.find(x=>x.id===b.dataset.r);openRec({edit:r.id,parts:r.parts,v:r,files:r.files})};
 // страхування: дата і подія для календаря телефона (сайт сам не може нагадати, коли він закритий)
 const plusYear=s=>{const [y,m,d]=s.split('-').map(Number),x=new Date(y+1,m-1,d);if(x.getMonth()!==m-1)x.setDate(0);return iso(x)};
 let icar=null;
@@ -705,12 +714,56 @@ const insIcs=c=>{const [y,m,d]=c.ins.split('-').map(Number),day=iso(new Date(y,m
 const insCal=()=>{const c=car(),u=URL.createObjectURL(new Blob([insIcs(c)],{type:'text/calendar;charset=utf-8'})),a=document.createElement('a');a.href=u;a.download='strahuvannia.ics';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000);toast('Відкрий файл і додай подію в календар')};
 $('ins').onclick=e=>{if(e.target.closest('[data-ins]'))openIns();else if(e.target.closest('[data-cal]'))insCal()};
 $('next').onclick=e=>{const b=e.target.closest('[data-done]');if(!b)return;const r=S.recs.find(x=>x.id===b.dataset.done);r.ndone=true;save();draw();toast('Нагадування прибрано',()=>{const x=S.recs.find(x=>x.id===r.id);if(x)delete x.ndone})};
+// ---- документи до запису. att = список у відкритій формі, fmem = самі файли за цей сеанс, у запис іде лише опис
+const fmem=new Map(),FMAX=5e6,FCNT=10;let fbusy=0,recsOk=false;
+const fsize=n=>n<1e6?Math.max(1,Math.round(n/1000))+' КБ':(n/1e6).toFixed(1).replace('.',',')+' МБ';
+function drawFiles(){$('rfiles').innerHTML=att.map(f=>`<div class="fl"><button type="button" class="o" data-o="${esc(f.id)}"><i${f.t?` style="background-image:url('${esc(f.t)}')"`:''}>${f.t?'':'PDF'}</i><span><b>${esc(f.name)}</b><small>${fsize(f.size)}</small></span></button><button type="button" data-rm="${esc(f.id)}" aria-label="Прибрати ${esc(f.name)}">×</button></div>`).join('')}
+const shot=(i,max,q)=>{const k=Math.min(1,max/Math.max(i.naturalWidth,i.naturalHeight)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(i.naturalWidth*k));c.height=Math.max(1,Math.round(i.naturalHeight*k));const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.imageSmoothingQuality='high';x.drawImage(i,0,0,c.width,c.height);return c.toDataURL('image/jpeg',q)};
+const unb64=u=>Uint8Array.from(atob(u.slice(u.indexOf(',')+1)),c=>c.charCodeAt(0));
+// фото зменшуємо до 2000 пікселів, щоб текст чека читався, а файл лишався малим; PDF беремо як є
+async function addFile(f){const id=uid(),pdf=f.type==='application/pdf'||/\.pdf$/i.test(f.name);
+ if(pdf){if(f.size>FMAX)throw Error('PDF завеликий: можна до 5 МБ');const b=new Uint8Array(await f.arrayBuffer());if(!String.fromCharCode(...b.subarray(0,1024)).includes('%PDF'))throw Error('Не вдалося прочитати цей PDF');
+  fmem.set(id,new Blob([b],{type:'application/pdf'}));return {id,name:f.name.slice(0,120),type:'application/pdf',size:b.length,n:Cloud.parts(b.length)}}
+ const u=URL.createObjectURL(f);try{const i=new Image();i.src=u;try{await i.decode()}catch(e){throw Error('Не вдалося відкрити файл. Підійде фото або PDF')}
+  let max=2000,q=.8,d=shot(i,max,q);while(d.length>11e5&&max>900){q=.7;max-=250;d=shot(i,max,q)}
+  const b=unb64(d);fmem.set(id,new Blob([b],{type:'image/jpeg'}));
+  const nm=/^(image|img[_-]?\d*|photo|\d+)\.\w+$/i.test(f.name)?'Фото документа':f.name.replace(/\.\w+$/,'').slice(0,110);
+  return {id,name:nm+'.jpg',type:'image/jpeg',size:b.length,n:Cloud.parts(b.length),t:shot(i,120,.6)}}finally{URL.revokeObjectURL(u)}}
+$('addfile').onclick=()=>{if(att.length>=FCNT)return fail('rerr',`До одного запису можна додати ${FCNT} файлів`,'addfile');$('rerr').hidden=true;picking=true;$('ff').value='';$('ff').click()};
+$('ff').addEventListener('cancel',()=>picking=false);
+$('ff').onchange=async e=>{const L=[...e.target.files];picking=false;if(!L.length)return;const list=att,over=L.length>FCNT-att.length;$('rerr').hidden=true;fbusy++;$('fwait').hidden=false;let err=over?`До одного запису можна додати ${FCNT} файлів`:'';
+ for(const f of L.slice(0,FCNT-att.length))try{const m=await addFile(f);list.push(m);if(att===list)drawFiles()}catch(x){err=x.message||'Не вдалося додати файл'}
+ fbusy--;$('fwait').hidden=!fbusy;if(err&&att===list)fail('rerr',err,'addfile')};
+$('rfiles').onclick=e=>{const r=e.target.closest('[data-rm]'),o=e.target.closest('[data-o]');if(r){att.splice(att.findIndex(f=>f.id===r.dataset.rm),1);drawFiles()}else if(o)openFile(att.find(f=>f.id===o.dataset.o))};
+// нові файли надсилаємо разом із записом; якщо база відмовила, прибираємо файл із запису й кажемо про це
+const sent=new Set();
+function sendFiles(n,was){if(mode!=='in')return;const had=new Set((was||[]).map(f=>f.id));
+ for(const f of n.files||[])if(!sent.has(f.id)&&!had.has(f.id)&&fmem.has(f.id)){sent.add(f.id);fmem.get(f.id).arrayBuffer().then(b=>Cloud.putFile(f.id,new Uint8Array(b))).catch(e=>{sent.delete(f.id);
+  const r=S.recs.find(r=>r.files?.some(x=>x.id===f.id));if(r){r.files=r.files.filter(x=>x.id!==f.id);save();draw()}toast(e?.code==='permission-denied'?'База не дозволила зберегти документ. Запис збережено без нього':'Документ не зберігся. Додай його ще раз')})}}
+// прибрані файли стираємо не одразу, бо видалення можна скасувати: список чекає на пристрої
+const trash=v=>{try{if(v)localStorage.setItem('svc-trash',JSON.stringify(v));return JSON.parse(localStorage.getItem('svc-trash'))||[]}catch(e){return []}};
+function dropFiles(L){if(mode!=='in'||!L?.length)return;const u=Cloud.user().uid,live=new Set(S.recs.flatMap(r=>(r.files||[]).map(f=>f.id))),D=L.filter(f=>!live.has(f.id)).map(f=>({u,id:f.id,n:f.n,at:Date.now()}));if(D.length){trash(trash().concat(D));setTimeout(sweep,20000)}}
+function sweep(){const u=mode==='in'&&recsOk&&Cloud.user()?.uid;if(!u)return;const live=new Set(S.recs.flatMap(r=>(r.files||[]).map(f=>f.id))),keep=[];
+ for(const x of trash()){if(x.u!==u||Date.now()-x.at<15000){keep.push(x);continue}if(!live.has(x.id)){sent.delete(x.id);Cloud.dropFile(x.id,x.n).catch(()=>{})}}trash(keep)}
+// перегляд: фото одразу на екрані, дотик збільшує; PDF відкриває сам телефон
+let wf=null,wurl='',wrun=0;
+async function openFile(f){if(!f)return;const me=++wrun;wf=null;$('wh').textContent=f.name;$('wbtn').hidden=true;$('wbox').className='';$('wbox').innerHTML='<p class="mut">Відкриваю…</p>';$('dw').showModal();
+ try{let b=fmem.get(f.id);if(!b){b=new Blob(await Cloud.getFile(f.id,f.n),{type:f.type});fmem.set(f.id,b)}if(me!==wrun)return;
+  wf=new File([b],f.name,{type:f.type});if(wurl)URL.revokeObjectURL(wurl);wurl=URL.createObjectURL(b);
+  if(f.type==='image/jpeg'){const i=new Image();i.alt=f.name;i.src=wurl;$('wbox').replaceChildren(i)}else $('wbox').innerHTML=`<p>PDF, ${fsize(f.size)}<br><span class="mut">Натисни «Завантажити», щоб відкрити його</span></p>`;
+  let can=false;try{can=!!navigator.share&&navigator.canShare({files:[wf]})}catch(e){}$('wshare').hidden=!can;$('wbtn').classList.toggle('one',!can);$('wbtn').hidden=false}
+ catch(e){if(me===wrun)$('wbox').innerHTML=`<p class="mut">${e?.code==='gone'?'Файлу немає в хмарі. Можливо, його ще не надіслано з іншого пристрою.':'Не вдалося відкрити. Перевір інтернет і спробуй ще раз.'}</p>`}}
+$('wbox').onclick=e=>{if(e.target.tagName!=='IMG')return;const b=$('wbox'),r=e.target.getBoundingClientRect(),x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height;b.classList.toggle('z');if(b.classList.contains('z')){b.scrollLeft=x*b.scrollWidth-b.clientWidth/2;b.scrollTop=y*b.scrollHeight-b.clientHeight/2}};
+$('dw').addEventListener('close',()=>{wrun++;$('wbox').innerHTML='';if(wurl)URL.revokeObjectURL(wurl);wurl='';wf=null});
+$('wsave').onclick=()=>{if(!wf)return;const u=URL.createObjectURL(wf),a=document.createElement('a');a.href=u;a.download=wf.name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000)};
+$('wshare').onclick=()=>{if(wf)navigator.share({files:[wf]}).catch(()=>{})};
 $('fr').onsubmit=e=>{e.preventDefault();const {v}=read();
  if(!v.date)return fail('rerr','Вкажи дату','r-date');if(!int(v.km))return fail('rerr','Вкажи пробіг','r-km');if(!v.title.trim())return fail('rerr','Напиши, що зробили','r-title');
  const old=S.recs.find(r=>r.id===edit),n={id:edit||uid(),car:$('r-car').value,date:v.date,km:int(v.km),type:v.type,title:v.title.trim(),parts:parts().filter(p=>p.name||p.price).map(p=>({name:p.name||'Запчастина',price:p.price})),work:num(v.work),shop:v.shop.trim(),nkm:int(v.nkm),ndate:v.ndate,note:v.note.trim()};
+ if(fbusy)return fail('rerr','Зачекай, файл ще готується','addfile');if(att.length)n.files=att.slice();
  if(old&&old.ndone&&old.nkm===n.nkm&&old.ndate===n.ndate)n.ndone=true;
- S.recs=S.recs.filter(r=>r.id!==n.id).concat(n);S.cur=n.car;view='car';save();$('dr').close();draw();toast('Збережено')};
-$('delrec').onclick=()=>{const b=S.recs.filter(r=>r.id===edit);S.recs=S.recs.filter(r=>r.id!==edit);save();$('dr').close();draw();toast('Запис видалено',()=>S.recs=S.recs.concat(b))};
+ S.recs=S.recs.filter(r=>r.id!==n.id).concat(n);S.cur=n.car;view='car';sendFiles(n,old?.files);save();dropFiles(old?.files);$('dr').close();draw();toast('Збережено')};
+$('delrec').onclick=()=>{const b=S.recs.filter(r=>r.id===edit);S.recs=S.recs.filter(r=>r.id!==edit);save();dropFiles(b.flatMap(r=>r.files||[]));$('dr').close();draw();toast('Запис видалено',()=>S.recs=S.recs.concat(b))};
 $('fc').onsubmit=e=>{e.preventDefault();if($('fc').classList.contains('vstep'))return vfind();if(!P.brand)return fail('cerr','Обери марку','c-brand');if(!P.model&&!ecar)return fail('cerr','Обери модель','c-model');
  const pt=plateText($('c-plate').value),was=ecar?plateText(S.cars.find(c=>c.id===ecar)?.plate||''):'';
  if(pt&&pt!==was&&!PL.test(pt.replace(/ /g,'')))return fail('cerr','Номер має бути такого вигляду: AA 1111 AA','c-plate');
@@ -722,7 +775,7 @@ $('fc').onsubmit=e=>{e.preventDefault();if($('fc').classList.contains('vstep'))r
  const n={name:(P.brand+' '+P.model).trim(),tyre,tyre2,...P,fuel:$('c-fuel').value,vol,plate:pt,vin,km:int($('c-km').value)};
  if(ecar)Object.assign(S.cars.find(c=>c.id===ecar),n);else{n.id=uid();S.cars.push(n);S.cur=n.id;view='car'}
  save();$('dc').close();draw();toast('Збережено')};
-const delCar=id=>{const oc=S.cars.filter(c=>c.id===id),or=S.recs.filter(r=>r.car===id),cur=S.cur;S.cars=S.cars.filter(c=>c.id!==id);S.recs=S.recs.filter(r=>r.car!==id);view='garage';save();draw();toast('Авто видалено',()=>{S.cars=S.cars.concat(oc);S.recs=S.recs.concat(or);S.cur=cur})};
+const delCar=id=>{const oc=S.cars.filter(c=>c.id===id),or=S.recs.filter(r=>r.car===id),cur=S.cur;S.cars=S.cars.filter(c=>c.id!==id);S.recs=S.recs.filter(r=>r.car!==id);view='garage';save();dropFiles(or.flatMap(r=>r.files||[]));draw();toast('Авто видалено',()=>{S.cars=S.cars.concat(oc);S.recs=S.recs.concat(or);S.cur=cur})};
 $('delcar').onclick=()=>{$('dc').close();delCar(ecar)};
 // свайп картки в гаражі: вліво показує «Видалити», вправо або дотик деінде ховає
 {const G=$('cars'),MAX=98;let g=null,open=null,mute=false;
@@ -793,10 +846,10 @@ $('movego').onclick=e=>{const o=old();if(!o)return;const has=(k,x)=>S[k].some(y=
 if(!window.Cloud)$('ahint').textContent='Не вдалося завантажити додаток. Перевір інтернет і відкрий його ще раз';
 else Cloud.onUser(u=>{
  if(!u){Cloud.stop();ready=false;S={cars:[],recs:[]};if(mode!=='demo'){setMode('out');authView(false)}return}
- const got={};ready=false;S={cars:[],recs:[]};try{S.cur=localStorage.getItem('svc-cur')||undefined}catch(e){}
+ const got={};ready=recsOk=false;S={cars:[],recs:[]};try{S.cur=localStorage.getItem('svc-cur')||undefined}catch(e){}
  setMode('in');go('garage');
  // порожня відповідь із кешу ще не означає, що записів немає: чекаємо на сервер
- Cloud.watch((k,list,server)=>{S[k]=list;got[k]=got[k]||server||list.length>0;const was=ready;ready=ready||!!got.cars;draw();if(ready!==was)offer()},
+ Cloud.watch((k,list,server)=>{S[k]=list;got[k]=got[k]||server||list.length>0;if(k==='recs'&&server&&!recsOk){recsOk=true;setTimeout(sweep,4000)}const was=ready;ready=ready||!!got.cars;draw();if(ready!==was)offer()},
   ()=>toast('Немає доступу до записів. Вийди й увійди знову'));
 });
 // нова версія: перевіряємо щоразу, як додаток відкривають, і перезапускаємо, коли нічого не заповнюють
