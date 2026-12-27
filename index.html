@@ -18,6 +18,8 @@
 /* світла тема. Смужка під годинником (--cap) темна навмисно: у застосунку з початкового екрана iPhone завжди малює годинник білим */
 :root[data-theme=light]{color-scheme:light;--bg:#f1f3f7;--card:#fff;--ink:#1b1d22;--mut:#5d616b;--line:#d9dce3;--soft:#e2e5ec;--acc:#0a6fdc;--fill:#0a6fdc;--hot:#c4261d;--link:#0a62c4;--cap:#26303f;--head:#fff;--field:#fff;--field2:#f1f3f7;--edge:#1b1d2214;--edge2:#1b1d2224;--nav:#ffffffc7;--navon:#dfe8f5;--chip:#e9eef6;--pill:#ffffffd9;--dash:#a9afbb;--grab:#b9bdc7;--ring:#0a6fdc;--good:#187a42;--plr:#0003;--dim:#0007;--sh1:#26303f2b;--sh2:#26303f38;--dot:#9a9fab}
 *{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+/* iOS: на коротких сторінках додаток із головного екрана вкорочує екран на висоту рядка стану, і нижня панель підскакує; тому сторінка завжди трохи вища за екран */
+@media(display-mode:standalone){html{min-height:max(100vh,calc(100% + var(--st)))}}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Montserrat,system-ui,sans-serif;overflow-x:clip;padding-bottom:calc(112px + var(--sb))}
 .in{max-width:720px;margin:auto;padding:0 16px}
 h1,h2,p{margin:0}h2{font-size:22px;line-height:1.2;margin:32px 0 12px}
