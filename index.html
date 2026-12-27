@@ -47,7 +47,9 @@ h1{font-size:32px;line-height:1.1;font-weight:700}
 .head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:16px}
 .pl{display:inline-block;background:#f2f5f8;color:#14202e;border-radius:5px;padding:1px 9px;font-weight:700;font-size:15px;border-left:7px solid #2f6fd0}
 .car{display:block;position:relative;width:100%;text-align:left;font-weight:400;background:var(--card);border-radius:20px;padding:0;margin-bottom:14px;overflow:hidden}
-.car svg{display:block;width:100%;height:132px;margin-top:14px}
+.cbox{position:relative}.car .ph{display:block;width:100%;height:210px;object-fit:cover}
+.em{display:grid;place-items:center;height:148px}.em i{display:grid;place-items:center;width:104px;height:104px;border-radius:28px;background:#3a3a3c;border:1px solid #ffffff24;font-style:normal;font-weight:700;font-size:40px;line-height:1;color:#fff}
+.plus{position:absolute;top:12px;right:12px;width:44px;height:44px;padding:0;border-radius:50%;display:grid;place-items:center;background:#1c1c1ecc;color:var(--link);border:1px solid #ffffff2e}.plus svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.400;stroke-linecap:round;stroke-linejoin:round}
 .car .d{display:block;padding:12px 16px 16px}.car .n{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:6px}
 .car .n b{font-size:21px;line-height:1.2;font-weight:700;overflow-wrap:anywhere}.car .n .pl{flex:none}
 .car .k{display:flex;justify-content:space-between;gap:12px;font-size:17px;font-weight:600}.car .n b{color:var(--link)}.car .w{display:block;margin-top:4px;font-size:15px}
@@ -55,7 +57,7 @@ h1{font-size:32px;line-height:1.1;font-weight:700}
 .empty{padding:20px 0}
 /* шапка з обраним авто: прокручується разом зі сторінкою, меню внизу лишається */
 #now{display:grid;grid-template-columns:132px 1fr;gap:14px;align-items:center;width:calc(100% + 32px);margin:calc(-20px - var(--st)) -16px 18px;padding:calc(14px + var(--st)) 16px 14px;border-radius:0 0 22px 22px;background:#2c2c2e;text-align:left;font-weight:400}
-#now svg{width:100%;display:block}#now b{display:block;font-size:22px;line-height:1.2;font-weight:700;overflow-wrap:anywhere;margin-bottom:5px}#now .mut{margin-left:8px;white-space:nowrap}#now .pl+.mut{display:inline-block}#now b+.mut{margin-left:0}
+#now .ph{width:132px;height:84px;object-fit:cover;border-radius:14px;display:block}#now .em{height:84px}#now .em i{width:76px;height:76px;border-radius:20px;font-size:28px}#now b{display:block;font-size:22px;line-height:1.2;font-weight:700;overflow-wrap:anywhere;margin-bottom:5px}#now .mut{margin-left:8px;white-space:nowrap}#now .pl+.mut{display:inline-block}#now b+.mut{margin-left:0}
 .car,.rec,.next,.note,.rows,.box{border:1px solid #ffffff12}
 .car.on{box-shadow:inset 0 0 0 2px var(--acc)}
 #nav{position:fixed;z-index:3;left:16px;right:16px;bottom:calc(14px + var(--sb)*.6);max-width:380px;margin:auto;padding:5px;border-radius:40px;background:#3a3a3ca6;-webkit-backdrop-filter:blur(16px) saturate(1.4);backdrop-filter:blur(16px) saturate(1.4);border:1px solid #ffffff24;box-shadow:0 8px 28px #0008}
@@ -125,7 +127,7 @@ input,select.f,textarea{width:100%;min-height:46px;padding:9px 12px;border:1px s
 dialog{border:0;padding:0;width:100%;max-width:560px;max-height:100%;height:100%;margin:auto;background:var(--bg);color:var(--ink)}
 @media(min-width:600px){dialog{height:auto;max-height:92%;border-radius:16px}}
 dialog::backdrop{background:#000a}
-dialog.sheet{height:auto;margin:auto auto 0;border-radius:22px 22px 0 0;background:var(--card);padding:16px 16px calc(20px + var(--sb))}.sheet .top{background:none;border:0;padding:0 0 12px}.sheet form{padding:0}
+dialog.sheet{height:fit-content;margin:auto auto 0;border-radius:22px 22px 0 0;background:var(--card);padding:16px 16px calc(20px + var(--sb))}.sheet .top{background:none;border:0;padding:0 0 12px}.sheet form{padding:0}
 @media(min-width:600px){dialog .top{padding-top:12px}dialog.sheet{margin:auto;border-radius:22px}}
 form{padding:0 16px 24px;display:grid;gap:14px}
 .top{position:sticky;top:0;z-index:1;background:var(--bg);display:flex;justify-content:space-between;align-items:center;padding:calc(12px + var(--st)) 0 12px;border-bottom:1px solid var(--line)}.top h2{margin:0}
@@ -176,6 +178,9 @@ input[type=date]{appearance:none;-webkit-appearance:none;text-align:left}
 <dialog id="dp" aria-labelledby="ph"><div class="ptop"><button type="button" id="px">Скасувати</button><h2 id="ph"></h2><i></i></div>
 <div class="psearch"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="M15.500 15.500 21 21"/></svg><input id="pq" type="text" enterkeyhint="search" autocomplete="off" autocorrect="off" spellcheck="false" aria-label="Пошук або свій варіант"></div>
 <div id="plist"></div></dialog>
+<input id="pf" type="file" accept="image/*" hidden>
+<dialog id="df" class="sheet"><div class="top"><h2>Фото авто</h2><button type="button" data-x>Закрити</button></div>
+<div class="rows" style="background:var(--soft);margin:0"><button type="button" id="f-new"><b>Вибрати інше фото</b></button><button type="button" id="f-del"><b style="color:var(--hot)">Прибрати фото</b></button></div></dialog>
 <dialog id="dd" class="sheet"><form id="pa" novalidate><div class="top"><h2>Видалити акаунт</h2><button type="button" data-x>Закрити</button></div>
 <p class="mut">Зникнуть акаунт, усі авто й записи. Повернути їх буде неможливо.</p>
 <label>Пароль для підтвердження<input id="p-pass" type="password" autocomplete="current-password"></label>
@@ -296,8 +301,9 @@ const nexts=c=>{const km=kmOf(c),today=iso(new Date());return recsOf(c).filter(r
 // сторінки: garage, car (одне авто), profile, settings
 let view='garage';
 const go=v=>{view=v;draw();scrollTo(0,0)};
-const PAINT=['#e8641b','#4c86c6','#b9c2cc','#b8343c','#3f8f7f','#d9b23c'],paint=id=>PAINT[S.cars.findIndex(c=>c.id===id)%PAINT.length];
-const pic=c=>`<svg viewBox="0 0 320 110" aria-hidden="true"><ellipse cx="160" cy="97" rx="142" ry="6" fill="#0a0e13"/><path fill="${c}" d="M22 84c-5-2-7-8-6-17 1-10 6-15 16-17l45-7c18-14 36-26 58-29 24-3 52-2 70 5 15 6 27 15 38 25 22 2 42 7 52 14 8 6 10 14 9 21-1 4-4 6-9 6z"/><path fill="#0a0e13" opacity=".22" d="M17 67h286c1 5 1 9 0 12-1 4-4 6-9 6H22c-5-2-7-8-5-18z"/><path fill="#16202b" d="M92 43c14-11 27-18 45-20l13-1v21zM158 22c20-1 36 1 47 6 9 4 17 9 24 15h-71z"/><path fill="#fff" opacity=".14" d="M104 43c12-10 22-16 34-19l-14 19zM172 43l10-21 14 2-9 19z"/><path stroke="#0a0e13" stroke-opacity=".45" stroke-width="1.500" fill="none" d="M154 22v60M94 45c-3 14-2 26 4 37M232 45c3 10 1 18-5 24"/><path fill="#fff3d0" d="M285 57c9 2 15 6 17 11h-13c-4-2-6-6-4-11z"/><path fill="#ff5a4d" d="M18 58c2-4 6-6 12-7l-1 11H17z"/><path stroke="#fff" stroke-opacity=".5" stroke-width="3" stroke-linecap="round" d="M136 52h10M206 52h10"/>${[74,246].map(x=>`<circle cx="${x}" cy="82" r="20" fill="#0a0e13"/><circle cx="${x}" cy="82" r="16" fill="#252d36"/><circle cx="${x}" cy="82" r="10" fill="#c3ccd5"/><circle cx="${x}" cy="82" r="3.500" fill="#4a5561"/>`).join('')}</svg>`;
+// замість фото: нейтральний значок із літерами марки
+const mono=c=>{const b=split(c).brand.split(' / ')[0].trim(),w=b.split(/[\s-]+/);return b.length<4?b.toUpperCase():w.length>1&&w[1]?(w[0][0]+w[1][0]).toUpperCase():b[0].toUpperCase()};
+const pic=c=>c.photo?`<img class="ph" src="${esc(c.photo)}" alt="">`:`<span class="em" aria-hidden="true"><i>${esc(mono(c))}</i></span>`;
 const when=({r,left})=>[r.nkm?(left>0?`через ${fmt(left)} км`:`пора: пробіг ${fmt(r.nkm)} км уже минув`):'',r.ndate?(r.ndate<=iso(new Date())?'термін минув ':'до ')+dmy(r.ndate):''].filter(Boolean).join(', ');
 function toast(t,u){back=u||null;$('toast').firstChild.textContent=t;$('undo').hidden=!u;$('toast').hidden=false;clearTimeout(tm);tm=setTimeout(()=>$('toast').hidden=true,7000)}
 function draw(){
@@ -308,11 +314,11 @@ function draw(){
  document.querySelectorAll('[data-page]').forEach(x=>x.hidden=x.dataset.page!==view);
  document.querySelectorAll('[data-go]').forEach(b=>b.dataset.go===(view==='car'?'garage':view)?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
  $('add').disabled=wait;$('addcar').hidden=wait;$('demo').hidden=!S.demo||view!=='garage';
- $('cars').innerHTML=S.cars.map(x=>{const n=nexts(x)[0];return `<button class="car${x===c?' on':''}" data-c="${esc(x.id)}">${pic(paint(x.id))}<span class="d"><span class="n"><b>${esc(x.name)}</b>${x.plate?`<span class="pl">${esc(x.plate)}</span>`:''}</span><span class="k"><span>${yk(x)}</span><span>${uah(sum(recsOf(x).filter(r=>r.date.startsWith(Y))))} за ${Y}</span></span><span class="w ${n?.late?'late':'mut'}">${n?esc(n.r.title)+': '+when(n):'Нагадувань немає'}</span></span></button>`}).join('')||`<p class="mut empty">${wait?'Завантажую, потрібен інтернет…':'Тут будуть твої авто. Додай перше, щоб почати вести записи.'}</p>`;
+ $('cars').innerHTML=S.cars.map(x=>{const n=nexts(x)[0];return `<div class="cbox"><button class="car${x===c?' on':''}" data-c="${esc(x.id)}">${pic(x)}<span class="d"><span class="n"><b>${esc(x.name)}</b>${x.plate?`<span class="pl">${esc(x.plate)}</span>`:''}</span><span class="k"><span>${yk(x)}</span><span>${uah(sum(recsOf(x).filter(r=>r.date.startsWith(Y))))} за ${Y}</span></span><span class="w ${n?.late?'late':'mut'}">${n?esc(n.r.title)+': '+when(n):'Нагадувань немає'}</span></span></button><button class="plus" data-ph="${esc(x.id)}" aria-label="${x.photo?'Змінити':'Додати'} фото: ${esc(x.name)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${x.photo?'M4 20l1-4.500L16 4.500l3.500 3.500L8.500 19z':'M12 5v14M5 12h14'}"/></svg></button></div>`}).join('')||`<p class="mut empty">${wait?'Завантажую, потрібен інтернет…':'Тут будуть твої авто. Додай перше, щоб почати вести записи.'}</p>`;
  const u=mode==='in'?Cloud.user():null;
  $('wholbl').hidden=!u;$('who').textContent=u?u.email:'Акаунта ще немає. Створи його, щоб записи зберігалися.';$('unver').hidden=!u||u.emailVerified;$('p-out').textContent=u?'Вийти':'Створити акаунт';
  $('stats').innerHTML=[['Авто в гаражі',S.cars.length],['Записів',S.recs.length],['Витрачено за '+Y,uah(sum(S.recs.filter(r=>r.date.startsWith(Y))))],['Витрачено за весь час',uah(sum(S.recs))]].map(([a,b])=>`<div><span>${a}</span><b>${b}</b></div>`).join('');
- $('now').hidden=!c||view==='garage';if(c)$('now').innerHTML=pic(paint(c.id))+`<span><b>${esc(c.name)}</b>${c.plate?`<span class="pl">${esc(c.plate)}</span>`:''}<span class="mut">${yk(c)}</span></span>`;
+ $('now').hidden=!c||view==='garage';if(c)$('now').innerHTML=pic(c)+`<span><b>${esc(c.name)}</b>${c.plate?`<span class="pl">${esc(c.plate)}</span>`:''}<span class="mut">${yk(c)}</span></span>`;
  if(view!=='car')return;
  const km=kmNow();$('odo').innerHTML=[...String(km).padStart(6,'0')].map(d=>`<b>${d}</b>`).join('')+'<span>км</span>';$('odo').setAttribute('aria-label',`Пробіг ${km} км`);
  const all=recs().sort((a,b)=>b.date.localeCompare(a.date)||b.km-a.km);
@@ -366,7 +372,19 @@ $('plist').onclick=e=>{const b=e.target.closest('[data-v]');if(!b)return;const v
 function openCar(c){ecar=c?.id||null;$('fch').textContent=c?'Автомобіль':'Нове авто';$('delcar').hidden=!c;$('cerr').hidden=true;P=c?split(c):{brand:'',model:'',year:''};showP();$('c-plate').value=c?.plate||'';$('c-km').value=c?kmOf(c):'';$('dc').showModal()}
 const fail=(e,t,f)=>{$(e).textContent=t;$(e).hidden=false;$(f).focus()};
 $('r-type').innerHTML=TYPES.map(t=>`<option>${t}</option>`).join('');$('ft').innerHTML='<option value="">Усі роботи</option>'+$('r-type').innerHTML;
-$('cars').onclick=e=>{const b=e.target.closest('[data-c]');if(b){S.cur=b.dataset.c;$('q').value=$('ft').value='';keepCur();go('car')}};
+// фото авто: зменшуємо на пристрої, щоб займало мало місця, і зберігаємо разом з авто
+let pcar=null,picking=false;
+const choose=()=>{picking=true;$('pf').value='';$('pf').click()};
+const shrink=f=>new Promise((ok,no)=>{const u=URL.createObjectURL(f),i=new Image();i.onerror=()=>{URL.revokeObjectURL(u);no()};
+ i.onload=()=>{try{let m=1000,d;do{const k=Math.min(1,m/Math.max(i.naturalWidth,i.naturalHeight)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(i.naturalWidth*k));c.height=Math.max(1,Math.round(i.naturalHeight*k));
+  const x=c.getContext('2d');x.fillStyle='#2c2c2e';x.fillRect(0,0,c.width,c.height);x.drawImage(i,0,0,c.width,c.height);d=c.toDataURL('image/jpeg',.78);m*=.8}while(d.length>300000&&m>200);ok(d)}catch(e){no(e)}finally{URL.revokeObjectURL(u)}};i.src=u});
+$('pf').addEventListener('cancel',()=>picking=false);
+$('pf').onchange=async e=>{const f=e.target.files[0],id=pcar;if(!f){picking=false;return}
+ try{const d=await shrink(f),c=S.cars.find(c=>c.id===id);if(c){const was=c.photo;c.photo=d;save();draw();toast(was?'Фото змінено':'Фото додано')}}catch(x){toast('Не вдалося відкрити це фото. Спробуй інше')}finally{picking=false}};
+$('f-new').onclick=()=>{choose();$('df').close()};
+$('f-del').onclick=()=>{const id=pcar,c=S.cars.find(c=>c.id===id),was=c?.photo;$('df').close();if(!was)return;delete c.photo;save();draw();toast('Фото прибрано',()=>{const c=S.cars.find(c=>c.id===id);if(c)c.photo=was})};
+$('cars').onclick=e=>{const pb=e.target.closest('[data-ph]');if(pb){pcar=pb.dataset.ph;S.cars.find(c=>c.id===pcar)?.photo?$('df').showModal():choose();return}
+ const b=e.target.closest('[data-c]');if(b){S.cur=b.dataset.c;$('q').value=$('ft').value='';keepCur();go('car')}};
 document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{say('perr','');say('pok','');go(b.dataset.go);const u=mode==='in'&&Cloud.user();if(view==='profile'&&u&&!u.emailVerified)u.reload().then(draw).catch(()=>{})});
 $('now').onclick=()=>go('car');
 $('toback').onclick=()=>go('garage');
@@ -442,7 +460,7 @@ else Cloud.onUser(u=>{
 });
 // нова версія: перевіряємо щоразу, як додаток відкривають, і перезапускаємо, коли нічого не заповнюють
 if('serviceWorker' in navigator){const w=navigator.serviceWorker;let had=!!w.controller,fresh2=false;
- const again=()=>{if(fresh2&&!document.querySelector('dialog[open]')&&!$('a-mail').value&&!$('a-pass').value){fresh2=false;location.reload()}};
+ const again=()=>{if(fresh2&&!picking&&!document.querySelector('dialog[open]')&&!$('a-mail').value&&!$('a-pass').value){fresh2=false;location.reload()}};
  w.addEventListener('controllerchange',()=>{if(had){fresh2=true;again()}had=true});
  document.querySelectorAll('dialog').forEach(d=>d.addEventListener('close',()=>setTimeout(again,1500)));
  w.register('sw.js',{updateViaCache:'none'}).then(r=>document.addEventListener('visibilitychange',()=>{if(!document.hidden){again();r.update().catch(()=>{})}})).catch(()=>{})}
