@@ -209,11 +209,13 @@ input[type=date]{appearance:none;-webkit-appearance:none;text-align:left}
 <div class="rows pickrows r2"><button type="button" id="c-brand"><b>Марка</b><span></span></button><button type="button" id="c-model"><b>Модель</b><span></span></button><button type="button" id="c-year"><b>Рік випуску</b><span></span></button><label id="c-fuelrow"><b>Двигун</b><span></span><select id="c-fuel" aria-label="Двигун"></select></label><label id="c-volrow" hidden><b>Обʼєм двигуна, л</b><input id="c-vol" inputmode="decimal" autocomplete="off" maxlength="6" placeholder="2,0"></label></div>
 <div class="two r2"><label>Держномер<span class="plin"><span class="ua">UA</span><input id="c-plate" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" placeholder="AA 1111 AA"></span></label><label>Пробіг зараз, км<input id="c-km" inputmode="numeric" autocomplete="off"></label></div>
 <fieldset class="r2" id="tyres"><legend>Розмір шин (за бажанням)</legend><div class="two"><label class="mut"><span id="t1l">Усі колеса</span><input id="c-tyre" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" maxlength="20" placeholder="205/55 R16"></label><label class="mut" id="t2" hidden>Задні<input id="c-tyre2" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" maxlength="20" placeholder="225/50 R16"></label></div>
-<label class="show"><span><input id="c-diff" type="checkbox"> Спереду і ззаду різні</span></label></fieldset>
+<label class="show"><span><input id="c-diff" type="checkbox"> Спереду і ззаду різні</span></label>
+<div id="thint" hidden><small id="tnote"></small><div id="topt"></div></div></fieldset>
 <p id="cerr" class="err" role="alert" hidden></p>
 <button class="main r2">Зберегти</button><button type="button" id="delcar" class="txt">Видалити авто і всі його записи</button>
 </form></dialog>
 <style>
+#thint{display:grid;gap:8px;margin-top:4px}#topt{display:flex;flex-wrap:wrap;gap:8px}#topt:empty{display:none}#topt button{padding:8px 12px;color:var(--link);border:1px solid var(--edge2);font-size:15px}#topt [aria-pressed=true]{background:var(--fill);color:#fff}
 #tyres input{color:var(--ink)}#tyres input::placeholder{color:var(--mut)}#tyres .show{margin-top:6px;min-height:44px;align-items:center}#tyres:not(.diff) .two{grid-template-columns:1fr}
 .sheet input,.sheet select.f{background:var(--field2)}
 .pickrows{margin:4px 0 0}#c-fuelrow{position:relative;font-size:16px;cursor:pointer}#c-fuelrow select{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}#c-fuelrow select option{color:#000;background:#fff}#c-volrow{font-size:16px;padding-top:4px;padding-bottom:4px}#c-volrow[hidden]{display:none}#c-volrow input{width:96px;min-height:44px;text-align:right}#c-fuelrow:focus-within{outline:3px solid var(--ring);outline-offset:-3px}.pickrows b{flex:none}.pickrows span{color:var(--link);text-align:right;overflow-wrap:anywhere}.pickrows span::after{content:" ›";color:var(--mut)}.pickrows .none span{color:var(--mut)}
@@ -271,6 +273,7 @@ input[type=date]{appearance:none;-webkit-appearance:none;text-align:left}
 <label>Пароль для підтвердження<input id="p-pass" type="password" autocomplete="current-password"></label>
 <p id="derr" class="err" role="alert" hidden></p>
 <button type="button" id="p-del" style="color:var(--hot)">Видалити акаунт назавжди</button></form></dialog>
+<script src="tyres.js"></script>
 <script src="cloud.js"></script>
 <script>
 {
@@ -460,7 +463,7 @@ const split=c=>{if(c.brand)return {brand:c.brand,model:c.model||'',year:c.year||
  if(!h)return {brand:c.name.trim(),model:'',year:c.year||''};
  const a=[h.b,...h.a.split('|')].filter(a=>a&&(n+' ').startsWith(norm(a)+' ')).sort((a,b)=>b.length-a.length)[0];
  return {brand:h.b,model:w.slice(norm(a).split(' ').length-(norm(w[0]).split(' ').length-1)).join(' '),year:c.year||''}};
-const showP=()=>{for(const k in P){const b=$('c-'+k);b.classList.toggle('none',!P[k]);b.lastChild.textContent=P[k]||(k==='model'&&!P.brand?'Спершу марка':'Обрати')}$('c-model').disabled=!P.brand};
+const showP=()=>{for(const k in P){const b=$('c-'+k);b.classList.toggle('none',!P[k]);b.lastChild.textContent=P[k]||(k==='model'&&!P.brand?'Спершу марка':'Обрати')}$('c-model').disabled=!P.brand;tyreHint()};
 const PT={brand:'Марка',model:'Модель',year:'Рік випуску'},maxY=()=>new Date().getFullYear()+1;
 function pick(k){pk=k;$('ph').textContent=PT[k];$('pq').value='';$('pq').placeholder=k==='year'?'Пошук року':'Пошук або впишіть свій варіант';$('pq').inputMode=k==='year'?'numeric':'text';
  pit=k==='brand'?CARS.map(x=>[x.b,x.a]):k==='model'?(CARS.find(x=>x.b===P.brand)?.m||[]).map(x=>[x,'']):Array.from({length:maxY()-1949},(_,i)=>[String(maxY()-i),'']);
@@ -543,8 +546,14 @@ const tyreOf=v=>{const t=String(v).toUpperCase().replace(/[СХ]/g,x=>x==='С'?'
  m=t.match(/^(\d{2}\s*[X*]\s*\d{1,2}(?:\.\d{1,2})?|\d{3})\s*\/?\s*R\s*(\d{2})\s*(C?)$/);return m?`${m[1].replace(/\s/g,'').replace(/[X*]/,'x')} R${m[2]}${m[3]}`:null};
 const tyres=c=>c.tyre2?[['Шини спереду',c.tyre],['Шини ззаду',c.tyre2]]:[['Шини',c.tyre]];
 const showDiff=()=>{const d=$('c-diff').checked;$('t2').hidden=!d;$('tyres').classList.toggle('diff',d);$('t1l').textContent=d?'Передні':'Усі колеса'};
-$('c-diff').onchange=()=>{showDiff();$('cerr').hidden=true;if($('c-diff').checked)$('c-tyre'+($('c-tyre').value?'2':'')).focus()};
-for(const k of ['c-tyre','c-tyre2']){$(k).oninput=()=>$('cerr').hidden=true;$(k).onblur=e=>{const t=tyreOf(e.target.value);if(t)e.target.value=t}}
+// типові розміри для обраних марки, моделі й року (таблиця в tyres.js). На межі поколінь показуємо обидва
+const tyreList=()=>{const o=new Set();for(const x of window.TYRES||[])if(x.b===P.brand&&x.m.includes(P.model))for(const y of x.y)if(P.year>=y.f&&P.year<=y.t)y.z.forEach(z=>o.add(z));return [...o]};
+function tyreHint(){$('thint').hidden=!P.brand||!P.model;const L=P.year?tyreList():[],now=[tyreOf($('c-tyre').value),$('c-diff').checked?tyreOf($('c-tyre2').value):''].filter(Boolean).join('+');
+ $('tnote').textContent=!P.year?'Обери рік випуску, і покажемо типові розміри.':L.length?`Типові для ${P.brand} ${P.model} ${P.year} року. Торкнись свого, але спершу звір із написом на шині.`:'Для цього авто підказок ще немає. Розмір написано на боці шини.';
+ $('topt').innerHTML=L.map(z=>{const t=z.split('+').map(tyreOf);return `<button type="button" data-t="${z}" aria-pressed="${t.join('+')===now}">${t.length>1?`${t[0]} спереду, ${t[1]} ззаду`:t[0]}</button>`}).join('')}
+$('topt').onclick=e=>{const b=e.target.closest('[data-t]');if(!b)return;const [a,z]=b.dataset.t.split('+').map(tyreOf);$('c-tyre').value=a;$('c-tyre2').value=z||'';$('c-diff').checked=!!z;$('cerr').hidden=true;showDiff();tyreHint()};
+$('c-diff').onchange=()=>{showDiff();tyreHint();$('cerr').hidden=true;if($('c-diff').checked)$('c-tyre'+($('c-tyre').value?'2':'')).focus()};
+for(const k of ['c-tyre','c-tyre2']){$(k).oninput=()=>{$('cerr').hidden=true;tyreHint()};$(k).onblur=e=>{const t=tyreOf(e.target.value);if(t)e.target.value=t}}
 function openCar(c){$('c-tyre').value=c?.tyre||'';$('c-tyre2').value=c?.tyre2||'';$('c-diff').checked=!!c?.tyre2;showDiff();vquit();vauto={};$('fc').classList.toggle('vstep',!c);$('c-fuel').value=c?.fuel||'';$('c-vol').value=volText(c?.vol);showFuel();ecar=c?.id||null;$('fch').textContent=c?'Автомобіль':'Нове авто';$('delcar').hidden=!c;$('cerr').hidden=true;P=c?split(c):{brand:'',model:'',year:''};showP();$('c-plate').value=plateText(c?.plate||'');$('c-vin').value=c?.vin||'';vinCount();$('c-km').value=c?kmOf(c):'';$('dc').showModal()}
 // ---- дані за VIN: частину розшифровуємо самі, решту питаємо у відкритій базі NHTSA (добре знає авто для США, європейські погано)
 const WMI=`Audi:WAU WA1 WUA TRU|Volkswagen:WVW WVG WV1 WV2 WV3 1VW 3VW|Skoda:TMB|Seat:VSS|Porsche:WP0 WP1|BMW:WBA WBS WBY WBX 5UX 5YM 4US|Mini:WMW|Mercedes-Benz:WDB WDD WDC WDF W1K W1N W1V WMX 4JG 55S VSA|Smart:WME|Ford:WF0 NM0 X9F|Opel:W0L W0V|Renault:VF1 X7L|Dacia:UU1|Peugeot:VF3 VR3|Citroën:VF7 VR7|DS:VR1|Fiat:ZFA|Alfa Romeo:ZAR|Lancia:ZLA|Ferrari:ZFF|Lamborghini:ZHW|Maserati:ZAM|Volvo:YV1 YV4 LYV|Saab:YS3|Land Rover:SAL|Jaguar:SAJ|Nissan:SJN VSK JN1 JN8|Infiniti:JNK|Toyota:SB1 VNK NMT JTD JTE JTM JTN JTB|Lexus:JTH JTJ|Honda:SHH SHS JHM JHL|Hyundai:NLH TMA KMH|Kia:U5Y U6Y KNA KNE KNC KND|Chevrolet:KL1|SsangYong:KPT KPB|Mazda:JMZ JM1|Mitsubishi:JMB JA3 JA4|Subaru:JF1 JF2|Suzuki:JSA TSM|Tesla:5YJ 7SA XP7 LRW|MG:LSJ SDP|BYD:LGX LC0|Chery:LVV|ВАЗ / Lada:XTA`.split('|').map(x=>{const [b,w]=x.split(':');return [b,w.split(' ')]});
