@@ -81,7 +81,7 @@ html{scroll-padding-top:var(--nt,0px)}
 /* фото справа, лівий край зникає у фоні, як на картці в гаражі */
 #now .hd{position:relative}#now .ph{position:absolute;z-index:-1;top:-14px;right:-16px;width:calc(48% + 16px);height:calc(100% + 28px);object-fit:cover;border-radius:0 0 22px 0;-webkit-mask-image:linear-gradient(90deg,#0000,#0003 14%,#000b 32%,#000 48%);mask-image:linear-gradient(90deg,#0000,#0003 14%,#000b 32%,#000 48%)}#now .hd>span{display:block;padding-bottom:20px}#now:not(.np) .hd>span{width:58%}#now.open .ph{border-radius:0}
 /* «…» розгортає технічні дані */
-#now .more{position:absolute;z-index:1;left:50%;bottom:-14px;width:56px;min-height:36px;margin-left:-28px;padding:0;background:none;display:grid;place-items:center}#now .more span{display:flex;gap:4px;padding:7px 9px;border-radius:12px;background:var(--pill);box-shadow:0 0 0 1px var(--edge2)}#now .more i{width:5px;height:5px;border-radius:50%;background:var(--ink)}#now.open .more i{background:var(--acc)}
+#now .more{position:absolute;z-index:1;left:50%;bottom:-14px;width:56px;min-height:36px;margin-left:-28px;padding:0;background:none;display:grid;place-items:center}#now .more span{display:grid;padding:3px 11px;border-radius:12px;background:var(--pill);box-shadow:0 0 0 1px var(--edge2)}#now .more svg{display:block;width:24px;height:16px;fill:none;stroke:var(--ink);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}#now.open .more svg{stroke:var(--acc)}
 #now .spec{display:grid;grid-template-columns:1fr 1fr;gap:12px 16px;margin:14px -16px 0;padding:14px 16px 4px;border-top:1px solid var(--line);max-height:calc(100vh - 340px);overflow:auto}#now .spec div{min-width:0}#now .spec dt{font-size:14px;color:var(--mut)}#now .spec dd{margin:0;font-weight:600;overflow-wrap:anywhere}#now .spec .no{color:var(--mut);font-weight:400}
 @media(max-width:339px){#now .more{left:57%}}#now b{display:block;font-size:22px;line-height:1.2;font-weight:700;overflow-wrap:anywhere;margin-bottom:5px}
 @media(max-width:379px){#now .vin{font-size:16px;gap:6px;letter-spacing:0}}
@@ -389,7 +389,7 @@ function draw(){
  const u=mode==='in'?Cloud.user():null;
  $('wholbl').hidden=!u;$('who').textContent=u?u.email:'Акаунта ще немає. Створи його, щоб записи зберігалися.';$('unver').hidden=!u||u.emailVerified;$('p-out').textContent=u?'Вийти':'Створити акаунт';
  $('stats').innerHTML=[['Авто в гаражі',S.cars.length],['Записів',S.recs.length],['Витрачено за '+Y,uah(sum(S.recs.filter(r=>r.date.startsWith(Y))))],['Витрачено за весь час',uah(sum(S.recs))]].map(([a,b])=>`<div><span>${a}</span><b>${b}</b></div>`).join('');
- $('now').hidden=!c||view!=='car';$('now').classList.toggle('np',!c?.photo);$('now').classList.toggle('open',spec);if(c)$('now').innerHTML=`<div class="hd">${pic(c)}<span><button class="nm"><b>${esc(c.name)}</b></button>${c.plate?plate(c.plate):''}${vinRow(c)}</span><button class="more" aria-label="Технічні дані" aria-expanded="${spec}"><span><i></i><i></i><i></i></span></button></div>${spec?specs(c):''}`;
+ $('now').hidden=!c||view!=='car';$('now').classList.toggle('np',!c?.photo);$('now').classList.toggle('open',spec);if(c)$('now').innerHTML=`<div class="hd">${pic(c)}<span><button class="nm"><b>${esc(c.name)}</b></button>${c.plate?plate(c.plate):''}${vinRow(c)}</span><button class="more" aria-label="Технічні дані" aria-expanded="${spec}"><span><svg viewBox="0 0 24 16" aria-hidden="true"><path d="${spec?'M4 12l8-8 8 8':'M4 4l8 8 8-8'}"/></svg></span></button></div>${spec?specs(c):''}`;
  room();
  $('dots').hidden=true;
  if(view!=='car')return;
