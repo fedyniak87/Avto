@@ -186,13 +186,16 @@ input[type=date]{appearance:none;-webkit-appearance:none;text-align:left}
 </form></dialog>
 <dialog id="dc"><form id="fc" novalidate>
 <div class="top"><h2 id="fch">Автомобіль</h2><button type="button" data-x>Закрити</button></div>
-<div class="rows pickrows"><button type="button" id="c-brand"><b>Марка</b><span></span></button><button type="button" id="c-model"><b>Модель</b><span></span></button><button type="button" id="c-year"><b>Рік випуску</b><span></span></button><label id="c-fuelrow"><b>Двигун</b><span></span><select id="c-fuel" aria-label="Двигун"></select></label><label id="c-volrow" hidden><b>Обʼєм двигуна, л</b><input id="c-vol" inputmode="decimal" autocomplete="off" maxlength="6" placeholder="2,0"></label></div>
-<div class="two"><label>Держномер<span class="plin"><span class="ua">UA</span><input id="c-plate" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" placeholder="AA 1111 AA"></span></label><label>Пробіг зараз, км<input id="c-km" inputmode="numeric" autocomplete="off"></label></div>
+<p id="vintro" class="mut">Впиши VIN-код або відскануй його камерою, і ми самі заповнимо все, що вдасться знайти.</p>
 <label for="c-vin">VIN-код</label>
 <div class="vinrow"><input id="c-vin" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" placeholder="17 символів"><button type="button" id="vscan" aria-label="Сканувати VIN камерою"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8V5a2 2 0 0 1 2-2h3M16 3h3a2 2 0 0 1 2 2v3M21 16v3a2 2 0 0 1-2 2h-3M8 21H5a2 2 0 0 1-2-2v-3M7 9v6M10.500 9v6M13.500 9v6M17 9v6"/></svg></button></div>
 <small id="vcnt" aria-live="polite"></small>
+<p id="vnote" class="mut" role="status" hidden></p><div id="vopt" hidden></div>
+<button type="button" id="vgo">Знайти дані за VIN</button><button type="button" id="vskip" class="txt">Заповнити вручну</button>
+<div class="rows pickrows r2"><button type="button" id="c-brand"><b>Марка</b><span></span></button><button type="button" id="c-model"><b>Модель</b><span></span></button><button type="button" id="c-year"><b>Рік випуску</b><span></span></button><label id="c-fuelrow"><b>Двигун</b><span></span><select id="c-fuel" aria-label="Двигун"></select></label><label id="c-volrow" hidden><b>Обʼєм двигуна, л</b><input id="c-vol" inputmode="decimal" autocomplete="off" maxlength="6" placeholder="2,0"></label></div>
+<div class="two r2"><label>Держномер<span class="plin"><span class="ua">UA</span><input id="c-plate" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" placeholder="AA 1111 AA"></span></label><label>Пробіг зараз, км<input id="c-km" inputmode="numeric" autocomplete="off"></label></div>
 <p id="cerr" class="err" role="alert" hidden></p>
-<button class="main">Зберегти</button><button type="button" id="delcar" class="txt">Видалити авто і всі його записи</button>
+<button class="main r2">Зберегти</button><button type="button" id="delcar" class="txt">Видалити авто і всі його записи</button>
 </form></dialog>
 <style>
 .sheet input,.sheet select.f{background:var(--field2)}
@@ -214,7 +217,7 @@ input[type=date]{appearance:none;-webkit-appearance:none;text-align:left}
 <div id="plist"></div></dialog>
 <style>
 .vinrow{display:grid;grid-template-columns:1fr 52px;gap:8px;margin-top:-10px}.vinrow input{font-size:17px;letter-spacing:.03em}.vinrow button{padding:0;display:grid;place-items:center;color:var(--link)}.vinrow svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-#vcnt{margin-top:-8px}#vcnt:empty{display:none}
+#fc.vstep .r2,#fc:not(.vstep) #vintro,#fc:not(.vstep) #vskip{display:none}#fc.vstep #vgo{background:var(--fill);color:#fff;font-weight:700}#vgo[disabled]{opacity:.6}#vnote{font-size:15px}#vopt{display:flex;flex-wrap:wrap;gap:8px}#vopt button{color:var(--link)}#vcnt{margin-top:-8px}#vcnt:empty{display:none}
 #dv .ptop{padding:4px 0 14px}
 #vs{position:relative;aspect-ratio:4/3;overflow:hidden;border-radius:16px;background:#000}#vs video{width:100%;height:100%;object-fit:cover;display:block}
 #vs i{position:absolute;left:4%;right:4%;top:41%;height:18%;border:2px solid var(--acc);border-radius:10px;box-shadow:0 0 0 999px #0008}
@@ -441,8 +444,8 @@ function drawP(){const raw=$('pq').value.trim().replace(/\s+/g,' '),q=norm(raw),
 for(const k in PT)$('c-'+k).onclick=()=>pick(k);
 // VIN: 17 символів без I, O, Q (їх плутають з 1 і 0)
 const vinText=v=>latin(v).replace(/[OQ]/g,'0').replace(/I/g,'1').replace(/[^A-Z0-9]/g,'').slice(0,17);
-const vinCount=()=>{const n=$('c-vin').value.length;$('vcnt').textContent=n?n===17?'17 із 17':`Введено ${n} із 17`:''};
-$('c-vin').oninput=e=>{const i=e.target;if(e.isComposing)return;const at=vinText(i.value.slice(0,i.selectionStart)).length,v=vinText(i.value);if(v!==i.value){i.value=v;i.setSelectionRange(at,at)}$('cerr').hidden=true;vinCount()};
+const vinCount=()=>{const n=$('c-vin').value.length;$('vgo').hidden=n!==17&&!$('fc').classList.contains('vstep');$('vcnt').textContent=n?n===17?'17 із 17':`Введено ${n} із 17`:''};
+$('c-vin').oninput=e=>{const i=e.target;if(e.isComposing)return;const at=vinText(i.value.slice(0,i.selectionStart)).length,v=vinText(i.value);if(v!==i.value){i.value=v;i.setSelectionRange(at,at)}$('cerr').hidden=true;vinCount();vquit()};
 // контрольна цифра (9-й символ): є не в усіх марок, тому лише додає впевненості
 const vinOk=v=>{const T='0123456789.ABCDEFGH..JKLMN.P.R..STUVWXYZ',W=[8,7,6,5,4,3,2,10,0,9,8,7,6,5,4,3,2];let n=0;for(let i=0;i<17;i++)n+=T.indexOf(v[i])%10*W[i];return v[8]===('0123456789X'[n%11])};
 // шукаємо VIN у розпізнаному рядку; останні 4 символи завжди цифри
@@ -486,7 +489,7 @@ async function vscan(){vstop();const me=vrun;$('vlive').hidden=false;$('vres').h
   else if(Date.now()-t0>20000)vsay('Поки не виходить. Протри скло, прибери відблиски, піднеси ближче або впиши VIN вручну');else vsay(hint);
   await new Promise(r=>setTimeout(r,60))}}
 $('vscan').onclick=$('vagain').onclick=vscan;$('vx').onclick=()=>$('dv').close();$('dv').addEventListener('close',vstop);
-$('vuse').onclick=()=>{$('c-vin').value=$('vgot').textContent;vinCount();$('cerr').hidden=true;$('dv').close()};
+$('vuse').onclick=()=>{$('c-vin').value=$('vgot').textContent;$('cerr').hidden=true;vquit();vinCount();$('dv').close();if($('fc').classList.contains('vstep'))vfind()};
 // під час набору пропускаємо лише те, що підходить на це місце; правки всередині номера не чіпаємо
 $('c-plate').oninput=e=>{const i=e.target;$('cerr').hidden=true;if(e.isComposing||i.selectionEnd<i.value.length)return;let o='';for(const ch of latin(i.value))if(o.length<8&&(o.length<2||o.length>5?/[A-Z]/:/\d/).test(ch))o+=ch;i.value=gap(o)};
 $('c-plate').onblur=e=>e.target.value=plateText(e.target.value);
@@ -503,7 +506,61 @@ const volOf=v=>{v=String(v).trim().replace(',','.');if(!v)return '';let n=/^\d+(
 const volText=n=>n?n.toFixed(1).replace('.',','):'';
 $('c-vol').oninput=()=>$('cerr').hidden=true;
 $('c-vol').onblur=e=>{const n=volOf(e.target.value);if(n)e.target.value=volText(n)};
-function openCar(c){$('c-fuel').value=c?.fuel||'';$('c-vol').value=volText(c?.vol);showFuel();ecar=c?.id||null;$('fch').textContent=c?'Автомобіль':'Нове авто';$('delcar').hidden=!c;$('cerr').hidden=true;P=c?split(c):{brand:'',model:'',year:''};showP();$('c-plate').value=plateText(c?.plate||'');$('c-vin').value=c?.vin||'';vinCount();$('c-km').value=c?kmOf(c):'';$('dc').showModal()}
+function openCar(c){vquit();vauto={};$('fc').classList.toggle('vstep',!c);$('c-fuel').value=c?.fuel||'';$('c-vol').value=volText(c?.vol);showFuel();ecar=c?.id||null;$('fch').textContent=c?'Автомобіль':'Нове авто';$('delcar').hidden=!c;$('cerr').hidden=true;P=c?split(c):{brand:'',model:'',year:''};showP();$('c-plate').value=plateText(c?.plate||'');$('c-vin').value=c?.vin||'';vinCount();$('c-km').value=c?kmOf(c):'';$('dc').showModal()}
+// ---- дані за VIN: частину розшифровуємо самі, решту питаємо у відкритій базі NHTSA (добре знає авто для США, європейські погано)
+const WMI=`Audi:WAU WA1 WUA TRU|Volkswagen:WVW WVG WV1 WV2 WV3 1VW 3VW|Skoda:TMB|Seat:VSS|Porsche:WP0 WP1|BMW:WBA WBS WBY WBX 5UX 5YM 4US|Mini:WMW|Mercedes-Benz:WDB WDD WDC WDF W1K W1N W1V WMX 4JG 55S VSA|Smart:WME|Ford:WF0 NM0 X9F|Opel:W0L W0V|Renault:VF1 X7L|Dacia:UU1|Peugeot:VF3 VR3|Citroën:VF7 VR7|DS:VR1|Fiat:ZFA|Alfa Romeo:ZAR|Lancia:ZLA|Ferrari:ZFF|Lamborghini:ZHW|Maserati:ZAM|Volvo:YV1 YV4 LYV|Saab:YS3|Land Rover:SAL|Jaguar:SAJ|Nissan:SJN VSK JN1 JN8|Infiniti:JNK|Toyota:SB1 VNK NMT JTD JTE JTM JTN JTB|Lexus:JTH JTJ|Honda:SHH SHS JHM JHL|Hyundai:NLH TMA KMH|Kia:U5Y U6Y KNA KNE KNC KND|Chevrolet:KL1|SsangYong:KPT KPB|Mazda:JMZ JM1|Mitsubishi:JMB JA3 JA4|Subaru:JF1 JF2|Suzuki:JSA TSM|Tesla:5YJ 7SA XP7 LRW|MG:LSJ SDP|BYD:LGX LC0|Chery:LVV|ВАЗ / Lada:XTA`.split('|').map(x=>{const [b,w]=x.split(':');return [b,w.split(' ')]});
+// група VW: символи 7 і 8 це код моделі; де код спільний, пропонуємо варіанти
+const VAG=Object.fromEntries(Object.entries({
+ Skoda:'6Y Fabia,5J Fabia/Roomster,NJ Fabia,PJ Fabia,1U Octavia,1Z Octavia,5E Octavia,NE Octavia,NX Octavia,3U Superb,3T Superb,3V Superb,NP Superb,5L Yeti,NH Rapid,NU Karoq,NS Kodiaq,NW Scala/Kamiq,NY Enyaq,NF Citigo',
+ Volkswagen:'1H Golf/Vento,1J Golf/Bora,1K Golf/Jetta,5K Golf,AU Golf,CD Golf,16 Jetta,3A Passat,31 Passat,3B Passat,3C Passat/Passat CC,5N Tiguan,AD Tiguan,7L Touareg,7P Touareg,CR Touareg,1T Touran,5T Touran,7M Sharan,7N Sharan,6N Polo,9N Polo,6R Polo,6C Polo,AW Polo,2K Caddy,SA Caddy,SB Caddy,70 Transporter/Caravelle/Multivan,7H Transporter/Caravelle/Multivan,7E Transporter/Caravelle/Multivan,2D LT,2E Crafter,SY Crafter,1F Eos,13 Scirocco,3D Phaeton,3H Arteon,A1 T-Roc,C1 T-Cross,1C New Beetle,9C New Beetle,AA Up!,2H Amarok,6X Lupo,E1 ID.3,E2 ID.4/ID.5',
+ Audi:'8L A3,8P A3,8V A3,GY A3,8D A4,8E A4,8K A4,F4 A4,8T A5,8F A5,F5 A5,4A A6/100,4B A6,4F A6,4G A6/A7,F2 A6/A7,4D A8,4E A8,4H A8,F8 A8,8Z A2,8X A1,GB A1,8N TT,8J TT,FV TT,8U Q3,F3 Q3,8R Q5,FY Q5,4L Q7,4M Q7,F1 Q8,GA Q2,GE e-tron,8C 80,42 R8',
+ Seat:'6L Ibiza,6J Ibiza,KJ Ibiza/Arona,6K Ibiza/Cordoba,1M Leon/Toledo,1P Leon,5F Leon,KL Leon,5P Altea/Toledo,7M Alhambra,71 Alhambra,KH Ateca,KN Tarraco'}).map(([b,t])=>[b,Object.fromEntries(t.split(',').map(x=>[x.slice(0,2),x.slice(3).split('/')]))]));
+// код року повторюється кожні 30 років (S = 1995 або 2025). Коли певності немає, рік не вгадуємо
+const V90=/^(1H|3A|31|6N|70|7M|2D|8A|8C|8D|4A|4D|8L|6K)$/,YC='ABCDEFGHJKLMNPRSTVWXY123456789';
+function vinYear(v,b){const at=b==='Ford'&&v.startsWith('WF0')?10:9,i=YC.indexOf(v[at]),now=new Date().getFullYear();if(i<0)return '';
+ if(!(VAG[b]||at===10||/^[1-5L]/.test(v)||/^(Porsche|Opel|Volvo|Saab|Hyundai|Kia|Tesla|Land Rover|Jaguar|Chevrolet|MG|ВАЗ)/.test(b)))return '';
+ let y=1980+i;while(y+30<=now)y+=30;
+ if(VAG[b]){if(V90.test(v.slice(6,8)))return y>2009?y-30:y;return y<1998?'':y}
+ if(/^[1-5]/.test(v))return /\d/.test(v[6])?(y>2009?y-30:y):(y<2010?'':y);
+ if(/^(Tesla|MG|BYD|Chery)/.test(b))return y<2001?'':y;
+ return y>=2022||y<1997?'':y}
+function vinLocal(v){const b=WMI.find(x=>x[1].includes(v.slice(0,3)))?.[0]||'',m=VAG[b]?.[v.slice(6,8)]||[];
+ return {brand:b,model:m.length===1?m[0]:'',opts:m.length>1?m:[],year:vinYear(v,b),fuel:b==='Tesla'?FUEL[2]:'',vol:''}}
+const strip=s=>norm(s).replace(/ /g,'');
+function vinNet(d){const mk=strip(d.Make||''),B=mk&&CARS.find(x=>[x.b,...x.a.split('|'),...x.b.split(' / ')].some(a=>a&&strip(a)===mk)),o={brand:B?B.b:'',model:'',year:'',fuel:'',vol:''},raw=(d.Model||'').trim();
+ if(!o.brand||!raw)return o;
+ const has=t=>t&&B.m.find(m=>strip(m)===strip(t));
+ o.model=has(raw)||has(d.Series)||has(raw.replace(/[ -]class$/i,''))||(B.b==='BMW'&&/^[1-8]\d\d/.test(raw)&&has(raw[0]+' Series'))||[...B.m].sort((a,b)=>b.length-a.length).find(m=>(norm(raw)+' ').startsWith(norm(m)+' '))||raw;
+ const y=+d.ModelYear;if(y>=1950&&y<=maxY())o.year=y;
+ const f=d.FuelTypePrimary||'',e=d.ElectrificationLevel||'';
+ o.fuel=/BEV/.test(e)||(/^Electric/.test(f)&&!d.FuelTypeSecondary)?FUEL[2]:/PHEV|Strong HEV|^HEV/.test(e)||/^Electric/.test(f)||/^Electric/.test(d.FuelTypeSecondary||'')?FUEL[3]:/Diesel/.test(f)?FUEL[1]:/Gasoline|E85/.test(f)?FUEL[0]:/CNG|LPG|Natural|Propane/.test(f)?FUEL[4]:'';
+ if(o.fuel!==FUEL[2])o.vol=volOf(d.DisplacementL||'')||'';return o}
+// надсилаємо лише перші 11 символів: серійний номер саме цього авто базі не потрібен
+async function vinAsk(v){const a=new AbortController(),t=setTimeout(()=>a.abort(),9000);
+ try{const r=await fetch(`https://vpic.nhtsa.dot.gov/api/vehicles/DecodeVinValues/${v.slice(0,11)}?format=json`,{signal:a.signal,referrerPolicy:'no-referrer'});if(!r.ok)throw Error(r.status);return vinNet((await r.json()).Results?.[0]||{})}finally{clearTimeout(t)}}
+let vask=0,vauto={};
+function vquit(){vask++;$('vgo').disabled=false;$('vgo').textContent='Знайти дані за VIN';$('vnote').hidden=$('vopt').hidden=true}
+const vfull=()=>{$('fc').classList.remove('vstep');vinCount();$('dc').scrollTop=0};
+async function vfind(){const v=vinText($('c-vin').value);if(v.length!==17)return fail('cerr',v?`У VIN-коді має бути 17 символів, а зараз ${v.length}`:'Впиши VIN-код або натисни «Заповнити вручну»','c-vin');
+ vquit();const me=vask,L=vinLocal(v);$('cerr').hidden=true;$('vgo').disabled=true;$('vgo').textContent='Шукаю…';
+ let N={},off=false;try{N=await vinAsk(v)}catch(e){off=true}
+ if(me!==vask||!$('dc').open)return;vquit();
+ const usa=/^[1-57]/.test(v),D={},same=!N.brand||!L.brand||N.brand===L.brand;
+ D.brand=(usa&&N.brand)||L.brand||N.brand||'';const n=same||usa?N:{};
+ D.model=L.model||n.model||'';D.year=(L.model&&L.year)||n.year||L.year||'';D.fuel=n.fuel||L.fuel||'';D.vol=n.vol||'';
+ const opts=D.model?[]:L.opts,cur={...P,fuel:$('c-fuel').value,vol:volOf($('c-vol').value)||''},got=[];
+ // вписане людиною не чіпаємо: міняємо порожнє або те, що самі заповнили раніше
+ const put=k=>{const free=!cur[k]||cur[k]===vauto[k];if(free){cur[k]=D[k];vauto[k]=D[k]}return free};
+ const b0=cur.brand;put('brand');if(cur.brand!==b0&&b0)cur.model='';
+ if(D.brand&&cur.brand===D.brand)['model','year','fuel','vol'].forEach(put);
+ if(cur.fuel===FUEL[2])cur.vol='';
+ P={brand:cur.brand,model:cur.model,year:cur.year};showP();$('c-fuel').value=cur.fuel;$('c-vol').value=volText(cur.vol);showFuel();
+ for(const [k,t] of [['brand','марка'],['model','модель'],['year','рік'],['fuel','двигун'],['vol','обʼєм']])if(D[k]&&cur[k]===D[k])got.push(t);
+ vfull();$('vnote').hidden=false;
+ $('vnote').textContent=(got.length?`Знайдено: ${got.join(', ')}. Звір із техпаспортом${got.length<5&&D.fuel!==FUEL[2]?' і допиши решту':''}.`:'За цим VIN нічого не знайшлося. Заповни дані вручну.')+(off?' База в інтернеті не відповіла, можна спробувати ще раз.':'');
+ if(opts.length&&!P.model){$('vopt').hidden=false;$('vopt').innerHTML=opts.map(m=>`<button type="button" data-m="${esc(m)}">${esc(m)}</button>`).join('');$('vnote').textContent+=' Яка це модель?'}}
+$('vgo').onclick=vfind;$('vskip').onclick=()=>{vquit();$('cerr').hidden=true;vfull()};
+$('vopt').onclick=e=>{const b=e.target.closest('[data-m]');if(!b)return;P.model=vauto.model=b.dataset.m;showP();$('vopt').hidden=true;$('vnote').textContent=$('vnote').textContent.replace(' Яка це модель?','')};
 const fail=(e,t,f)=>{$(e).textContent=t;$(e).hidden=false;$(f).focus()};
 $('r-type').innerHTML=TYPES.map(t=>`<option>${t}</option>`).join('');$('ft').innerHTML='<option value="">Усі роботи</option>'+$('r-type').innerHTML;
 // фото авто: обрізаємо й зменшуємо на пристрої, щоб займало мало місця, і зберігаємо разом з авто
@@ -572,7 +629,7 @@ $('fr').onsubmit=e=>{e.preventDefault();const {v}=read();
  if(old&&old.ndone&&old.nkm===n.nkm&&old.ndate===n.ndate)n.ndone=true;
  S.recs=S.recs.filter(r=>r.id!==n.id).concat(n);S.cur=n.car;view='car';save();$('dr').close();draw();toast('Збережено')};
 $('delrec').onclick=()=>{const b=S.recs.filter(r=>r.id===edit);S.recs=S.recs.filter(r=>r.id!==edit);save();$('dr').close();draw();toast('Запис видалено',()=>S.recs=S.recs.concat(b))};
-$('fc').onsubmit=e=>{e.preventDefault();if(!P.brand)return fail('cerr','Обери марку','c-brand');if(!P.model&&!ecar)return fail('cerr','Обери модель','c-model');
+$('fc').onsubmit=e=>{e.preventDefault();if($('fc').classList.contains('vstep'))return vfind();if(!P.brand)return fail('cerr','Обери марку','c-brand');if(!P.model&&!ecar)return fail('cerr','Обери модель','c-model');
  const pt=plateText($('c-plate').value),was=ecar?plateText(S.cars.find(c=>c.id===ecar)?.plate||''):'';
  if(pt&&pt!==was&&!PL.test(pt.replace(/ /g,'')))return fail('cerr','Номер має бути такого вигляду: AA 1111 AA','c-plate');
  const vin=vinText($('c-vin').value);if(vin&&vin.length!==17&&!(P.year&&P.year<1981))return fail('cerr',`У VIN-коді має бути 17 символів, а зараз ${vin.length}`,'c-vin');
