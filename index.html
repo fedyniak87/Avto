@@ -119,6 +119,8 @@ input,select.f,textarea{width:100%;min-height:46px;padding:9px 12px;border:1px s
 .rec b{font-weight:500;font-size:17px;line-height:1.3;overflow-wrap:anywhere}.rec i{font-style:normal;text-align:right;white-space:nowrap}.rec .c{font-weight:600;color:var(--acc)}
 .bar{margin:10px 0}.bar p{display:flex;justify-content:space-between;gap:12px}.bar i{display:block;height:12px;border-radius:6px;background:var(--acc);min-width:3px}
 #sum{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px}#sum b{display:block;font-size:26px;line-height:1.2}
+#report{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:54px;margin-top:28px;border-radius:16px;background:var(--fill);color:#fff;font-weight:700}#report svg,#dpdf .two svg{flex:none;width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#dpdf .two button{display:flex;align-items:center;justify-content:center;gap:8px;min-height:52px;padding:8px}#dpdf .two.one{grid-template-columns:1fr}#gname{font-weight:600;overflow-wrap:anywhere}#dpdf .two{margin-top:16px}
 #toast{position:fixed;left:16px;right:16px;bottom:calc(98px + var(--sb));z-index:5;max-width:480px;margin:auto;background:#48484a;color:#fff;border-radius:12px;padding:8px 8px 8px 16px;display:flex;justify-content:space-between;align-items:center;box-shadow:0 4px 16px #0005}#toast button{background:#ffffff26;color:#fff}
 </style>
 <main class="in">
@@ -134,6 +136,7 @@ input,select.f,textarea{width:100%;min-height:46px;padding:9px 12px;border:1px s
 <div id="find"><input id="q" type="search" placeholder="Пошук" aria-label="Пошук"><select id="ft" class="f" aria-label="Вид робіт"></select></div>
 <div id="list"></div>
 <div id="money"><h2>Витрати</h2><div id="sum"></div><div id="bars"></div></div>
+<button type="button" id="report"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8zM14 3v5h5M8.500 13h7M8.500 17h5"/></svg>Звіт у PDF</button>
 </section>
 <section data-page="profile" hidden><div class="head"><h1>Профіль</h1></div>
 <div class="box"><small id="wholbl">Пошта</small><p id="who"></p>
@@ -239,6 +242,10 @@ input[type=date]{appearance:none;-webkit-appearance:none;text-align:left}
 <div id="ks" tabindex="0" role="group" aria-label="Фото в рамці, посунь стрілками"><img id="ki" alt=""></div>
 <label style="margin-top:14px">Збільшення<input id="kz" type="range" min="1" max="5" step="0.01"></label>
 <p class="mut" style="text-align:center">Посунь фото пальцем, збільш двома пальцями або повзунком</p></dialog>
+<dialog id="dpdf" class="sheet" aria-labelledby="gh"><div class="top"><h2 id="gh">Звіт у PDF</h2><button type="button" data-x>Закрити</button></div>
+<p id="gname"></p><p id="gmsg" class="mut" role="status"></p>
+<div class="two" id="gbtn" hidden><button type="button" id="gsave"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10.500l5 5 5-5M5 20h14"/></svg>Завантажити</button><button type="button" class="main" id="gshare"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V4M7.500 8L12 3.500 16.500 8M6 12H5v8.500h14V12h-1"/></svg>Поширити</button></div>
+<button type="button" id="gagain" class="main" style="width:100%;margin-top:16px" hidden>Спробувати ще раз</button></dialog>
 <dialog id="df" class="sheet"><div class="top"><h2>Фото авто</h2><button type="button" data-x>Закрити</button></div>
 <div class="rows" style="background:var(--soft);margin:0"><button type="button" id="f-new"><b>Вибрати інше фото</b></button><button type="button" id="f-del"><b style="color:var(--hot)">Прибрати фото</b></button></div></dialog>
 <dialog id="dd" class="sheet"><form id="pa" novalidate><div class="top"><h2>Видалити акаунт</h2><button type="button" data-x>Закрити</button></div>
@@ -611,6 +618,28 @@ function flip(d){const n=S.cars.length;if(n<2)return;S.cur=S.cars[(S.cars.indexO
  m.addEventListener('touchend',e=>{if(!t0)return;const t=e.changedTouches[0],x=t.clientX-t0[0],y=t.clientY-t0[1],ms=Date.now()-t0[2];t0=null;if(Math.abs(x)>50&&Math.abs(x)>2*Math.abs(y)&&ms<800)flip(x<0?1:-1)})}
 {const p=[];for(let i=0;i<8;i++)for(const [a,q] of [[-14,7.2],[-9,9.8],[9,9.8],[14,7.2]]){const t=(i*45+a)*Math.PI/180;p.push((12+q*Math.sin(t)).toFixed(2)+' '+(12-q*Math.cos(t)).toFixed(2))}$('gear').setAttribute('d','M'+p.join('L')+'z')}
 $('q').oninput=$('ft').onchange=draw;
+// звіт у PDF: бібліотеку й шрифти вантажимо лише тоді, коли звіт справді потрібен. Поширення вимагає окремого натискання, тому спершу готуємо файл
+let gfile=null,grun=0,glib=null;
+const script=src=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=()=>{s.remove();no(Error('net'))};document.head.append(s)});
+const b64=async u=>{const r=await fetch(u);if(!r.ok)throw Error('net');const b=new Uint8Array(await r.arrayBuffer());let t='';for(let i=0;i<b.length;i+=8192)t+=String.fromCharCode(...b.subarray(i,i+8192));return btoa(t)};
+const pdfLib=()=>glib||(glib=Promise.all([script('pdf/jspdf.min.js'),script('pdf/report.js'),b64('pdf/regular.ttf'),b64('pdf/bold.ttf')]).then(([,,normal,bold])=>({normal,bold})).catch(e=>{glib=null;throw e}));
+// у звіт ідуть усі записи авто, незалежно від пошуку й фільтра на сторінці
+const reportData=c=>{const all=recsOf(c).sort((a,b)=>b.date.localeCompare(a.date)||b.km-a.km),Y=iso(new Date()).slice(0,4),p=split(c),sp=[['Марка',p.brand],['Модель',p.model],['Рік випуску',p.year],['Двигун',c.fuel]];
+ if(c.fuel!=='Електро')sp.push(['Обʼєм двигуна',c.vol?volText(c.vol)+' л':'']);sp.push(['Пробіг',fmt(kmOf(c))+' км']);
+ return {name:c.name,plate:c.plate?plateText(c.plate):'',vin:c.vin||'',photo:c.photo||'',made:dmy(iso(new Date())),specs:sp,
+  totals:[['Записів',fmt(all.length)],[`За ${Y} рік`,uah(sum(all.filter(r=>r.date.startsWith(Y))))],['За весь час',uah(sum(all))]],
+  next:nexts(c).map(x=>({title:x.r.title,when:when(x),late:x.late})),
+  types:TYPES.map(t=>({name:t,sum:sum(all.filter(r=>r.type===t))})).filter(x=>x.sum).sort((a,b)=>b.sum-a.sum).map(x=>({...x,text:uah(x.sum)})),
+  years:[...new Set(all.map(r=>r.date.slice(0,4)))].map(y=>{const g=all.filter(r=>r.date.startsWith(y));return {year:y,sum:uah(sum(g)),recs:g.map(r=>({title:r.title,sub:[r.type,r.shop].filter(Boolean).join(' · '),date:dmy(r.date),km:fmt(r.km)+' км',cost:uah(cost(r)),note:r.note||'',lines:[...r.parts.map(p=>[p.name,p.price?uah(p.price):'']),...(r.work?[['Робота',uah(r.work)]]:[])]}))}})}};
+async function report(){const c=car();if(!c)return;const me=++grun;gfile=null;$('gname').textContent=c.name;$('gmsg').textContent='Готую звіт…';$('gbtn').hidden=$('gagain').hidden=true;if(!$('dpdf').open)$('dpdf').showModal();
+ try{const f=await pdfLib();if(me!==grun)return;const {blob,pages}=carReport(reportData(c),f);
+  const n=['Звіт',c.name,c.plate?plateText(c.plate).replace(/ /g,''):'',iso(new Date())].join(' ').replace(/[^\p{L}\p{N} .-]+/gu,' ').replace(/\s+/g,' ').trim()+'.pdf';
+  gfile=new File([blob],n,{type:'application/pdf'});let can=false;try{can=!!navigator.share&&navigator.canShare({files:[gfile]})}catch(e){}
+  $('gname').textContent=n;$('gmsg').textContent='Звіт готовий, '+cnt(pages,'сторінка','сторінки','сторінок');$('gshare').hidden=!can;$('gsave').classList.toggle('main',!can);$('gbtn').classList.toggle('one',!can);$('gbtn').hidden=false}
+ catch(e){if(me!==grun)return;$('gmsg').textContent=e.message==='net'||e instanceof TypeError&&!window.carReport?'Не вдалося завантажити потрібне для звіту. Перевір інтернет.':'Не вдалося створити звіт.';$('gagain').hidden=false}}
+$('report').onclick=$('gagain').onclick=report;$('dpdf').addEventListener('close',()=>{grun++;gfile=null});
+$('gsave').onclick=()=>{if(!gfile)return;const u=URL.createObjectURL(gfile),a=document.createElement('a');a.href=u;a.download=gfile.name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000)};
+$('gshare').onclick=()=>{if(gfile)navigator.share({files:[gfile]}).catch(e=>{if(e.name!=='AbortError')$('gmsg').textContent='Не вдалося поширити. Натисни «Завантажити».'})};
 $('addcar').onclick=()=>openCar();$('editcar').onclick=()=>openCar(car());
 const newRec=()=>{const c=car();openRec({edit:null,parts:[],v:{car:c.id,date:iso(new Date()),km:kmOf(c)||'',type:TYPES[0]}})};
 // «+» завжди новий сервісний запис; без авто спершу просимо додати авто
