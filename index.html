@@ -14,13 +14,13 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&family=Roboto+Condensed:wght@600&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:dark;--bg:#1c1c1e;--card:#2c2c2e;--ink:#fff;--mut:#aeaeb2;--line:#444447;--soft:#3a3a3c;--acc:#409cff;--fill:#0a6fdc;--hot:#ff7b72;--link:#409cff;--head:#2c2c2e;--field:#2c2c2e;--field2:#3a3a3c;--edge:#ffffff12;--edge2:#ffffff24;--nav:#3a3a3ca6;--navon:#1c1c1eb8;--chip:#1c1c1ecc;--pill:#1c1c1e99;--dash:#545458;--grab:#6c6c70;--ring:#8cc4ff;--good:#6fd39a;--plr:#ffffff59;--dim:#000a;--sh1:#0006;--sh2:#0008;--dot:#8e8e93;--st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px)}
+:root{color-scheme:dark;--bg:#1c1c1e;--card:#2c2c2e;--ink:#fff;--mut:#aeaeb2;--line:#444447;--soft:#3a3a3c;--acc:#409cff;--fill:#0a6fdc;--hot:#ff7b72;--link:#409cff;--head:#2c2c2e;--field:#2c2c2e;--field2:#3a3a3c;--edge:#ffffff12;--edge2:#ffffff24;--nav:#3a3a3c73;--navon:#1c1c1e8c;--chip:#1c1c1ecc;--pill:#1c1c1e99;--dash:#545458;--grab:#6c6c70;--ring:#8cc4ff;--good:#6fd39a;--plr:#ffffff59;--dim:#000a;--sh1:#0006;--sh2:#0008;--dot:#8e8e93;--st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px)}
 /* світла тема. Смуги під годинником немає навмисно: сторінка прокручується аж за край екрана */
-:root[data-theme=light]{color-scheme:light;--bg:#f1f3f7;--card:#fff;--ink:#1b1d22;--mut:#5d616b;--line:#d9dce3;--soft:#e2e5ec;--acc:#0a6fdc;--fill:#0a6fdc;--hot:#c4261d;--link:#0a62c4;--head:#fff;--field:#fff;--field2:#f1f3f7;--edge:#1b1d2214;--edge2:#1b1d2224;--nav:#ffffffc7;--navon:#dfe8f5;--chip:#e9eef6;--pill:#ffffffd9;--dash:#a9afbb;--grab:#b9bdc7;--ring:#0a6fdc;--good:#187a42;--plr:#0003;--dim:#0007;--sh1:#26303f2b;--sh2:#26303f38;--dot:#9a9fab}
+:root[data-theme=light]{color-scheme:light;--bg:#f1f3f7;--card:#fff;--ink:#1b1d22;--mut:#5d616b;--line:#d9dce3;--soft:#e2e5ec;--acc:#0a6fdc;--fill:#0a6fdc;--hot:#c4261d;--link:#0a62c4;--head:#fff;--field:#fff;--field2:#f1f3f7;--edge:#1b1d2214;--edge2:#1b1d2224;--nav:#ffffff8c;--navon:#dfe8f5b3;--chip:#e9eef6;--pill:#ffffffd9;--dash:#a9afbb;--grab:#b9bdc7;--ring:#0a6fdc;--good:#187a42;--plr:#0003;--dim:#0007;--sh1:#26303f2b;--sh2:#26303f38;--dot:#9a9fab}
 *{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
 /* iOS: на коротких сторінках додаток із головного екрана вкорочує екран на висоту рядка стану, і нижня панель підскакує; тому сторінка завжди трохи вища за екран */
 @media(display-mode:standalone){html{min-height:max(100vh,calc(100% + var(--st)))}}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Montserrat,system-ui,sans-serif;overflow-x:clip;padding-bottom:calc(112px + var(--sb))}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Montserrat,system-ui,sans-serif;overflow-x:clip;padding-bottom:calc(100px + var(--sb))}
 .in{max-width:720px;margin:auto;padding:0 16px}
 h1,h2,p{margin:0}h2{font-size:22px;line-height:1.2;margin:32px 0 12px}
 button,input,select,textarea{font:inherit;color:inherit}
@@ -88,12 +88,12 @@ html{scroll-padding-top:var(--nt,0px)}
 @media(max-width:339px){#now .vin{font-size:15px}}
 .car,.rec,.next,.note,.rows,.box{border:1px solid var(--edge)}
 .car.on::after{content:"";position:absolute;inset:0;border-radius:19px;box-shadow:inset 0 0 0 2px var(--acc);pointer-events:none}
-#nav{position:fixed;z-index:3;left:16px;right:16px;bottom:calc(14px + var(--sb)*.6);max-width:380px;margin:auto;padding:5px;border-radius:40px;background:var(--nav);-webkit-backdrop-filter:blur(16px) saturate(1.4);backdrop-filter:blur(16px) saturate(1.4);border:1px solid var(--edge2);box-shadow:0 8px 28px var(--sh2)}
+#nav{position:fixed;z-index:3;left:16px;right:16px;bottom:calc(14px + var(--sb)*.6);max-width:380px;margin:auto;padding:4px;border-radius:40px;background:var(--nav);-webkit-backdrop-filter:blur(18px) saturate(1.5);backdrop-filter:blur(18px) saturate(1.5);border:1px solid var(--edge2);box-shadow:0 8px 28px var(--sh2)}
 #nav div{display:grid;grid-template-columns:1fr 72px 1fr 1fr;align-items:center;justify-items:center}
-#nav button{width:100%;background:none;border-radius:34px;padding:4px;min-height:58px;display:grid;justify-items:center;align-content:center;gap:2px;color:var(--ink);font-size:13px}
-#nav svg{width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#nav button{width:100%;background:none;border-radius:34px;padding:2px 4px;min-height:48px;display:grid;justify-items:center;align-content:center;gap:1px;color:var(--ink);font-size:12px;line-height:1.25}
+#nav svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 #nav [aria-current]{color:var(--acc);background:var(--navon)}
-#nav #add span{width:52px;height:52px;border-radius:50%;background:var(--fill);color:#fff;display:grid;place-items:center}#nav #add svg{stroke-width:2.8}#nav #add[disabled]{opacity:.4}
+#nav #add span{width:44px;height:44px;border-radius:50%;background:var(--fill);color:#fff;display:grid;place-items:center}#nav #add svg{stroke-width:2.8}#nav #add[disabled]{opacity:.4}
 .rows{background:var(--card);border-radius:16px;overflow:hidden;margin-bottom:16px}
 .rows>*{display:flex;width:100%;justify-content:space-between;align-items:center;gap:12px;padding:14px 16px;min-height:54px;background:none;border-radius:0;text-align:left}.rows>*+*{border-top:1px solid var(--line)}
 .rows span{color:var(--mut)}.rows b{font-weight:600}
@@ -121,7 +121,7 @@ input,select.f,textarea{width:100%;min-height:46px;padding:9px 12px;border:1px s
 #sum{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px}#sum b{display:block;font-size:26px;line-height:1.2}
 #report{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:54px;margin-top:28px;border-radius:16px;background:var(--fill);color:#fff;font-weight:700}#report svg,#dpdf .two svg{flex:none;width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 #dpdf .two button{display:flex;align-items:center;justify-content:center;gap:8px;min-height:52px;padding:8px}#dpdf .two.one{grid-template-columns:1fr}#gname{font-weight:600;overflow-wrap:anywhere}#dpdf .two{margin-top:16px}
-#toast{position:fixed;left:16px;right:16px;bottom:calc(98px + var(--sb));z-index:5;max-width:480px;margin:auto;background:#48484a;color:#fff;border-radius:12px;padding:8px 8px 8px 16px;display:flex;justify-content:space-between;align-items:center;box-shadow:0 4px 16px #0005}#toast button{background:#ffffff26;color:#fff}
+#toast{position:fixed;left:16px;right:16px;bottom:calc(86px + var(--sb));z-index:5;max-width:480px;margin:auto;background:#48484a;color:#fff;border-radius:12px;padding:8px 8px 8px 16px;display:flex;justify-content:space-between;align-items:center;box-shadow:0 4px 16px #0005}#toast button{background:#ffffff26;color:#fff}
 </style>
 <main class="in">
 <div id="now" hidden></div>
@@ -167,7 +167,7 @@ dialog{border:0;padding:0;width:100%;max-width:560px;max-height:100%;height:100%
 dialog::backdrop{background:var(--dim)}
 dialog.sheet{height:fit-content;margin:auto auto 0;border-radius:22px 22px 0 0;background:var(--card);padding:16px 16px calc(20px + var(--sb))}.sheet .top{background:none;border:0;padding:0 0 12px}.sheet form{padding:0}
 @media(min-width:600px){dialog .top{padding-top:12px}dialog.sheet{margin:auto;border-radius:22px}}
-form{padding:0 16px 24px;display:grid;gap:14px}#fr{padding-bottom:calc(108px + var(--sb)*.6)}
+form{padding:0 16px 24px;display:grid;gap:14px}#fr{padding-bottom:calc(96px + var(--sb)*.6)}
 .top{position:sticky;top:0;z-index:1;background:var(--bg);display:flex;justify-content:space-between;align-items:center;padding:calc(12px + var(--st)) 0 12px;border-bottom:1px solid var(--line)}.top h2{margin:0}
 :root[data-theme=light] dialog:not(.sheet) .top{margin:0 -16px;padding-left:16px;padding-right:16px}
 label{display:grid;gap:4px;font-weight:600;font-size:15px}label input,label textarea,label select{font-weight:400;font-size:16px}
