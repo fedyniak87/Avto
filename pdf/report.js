@@ -18,7 +18,7 @@ window.carReport=(d,fonts)=>{
  const PW=62,PH=37.2;let photo=false;
  if(d.photo)try{doc.addImage(d.photo,'JPEG',R-PW,y,PW,PH);photo=true}catch(e){}
  const top=y,tw=photo?W-PW-8:W;
- set(9.5,MUT);doc.text('Сервісна книжка авто',L,y+3);y+=8;
+ set(9.5,MUT);doc.text('Odo: сервісна книжка авто',L,y+3);y+=8;
  set(21,INK,true);for(const l of wrap(d.name,tw)){doc.text(l,L,y+6);y+=lh(21)}
  y+=2;
  if(d.plate){set(14,INK,true);const t=cl(d.plate),w=doc.getTextWidth(t)+14;doc.setDrawColor(...INK);doc.setLineWidth(.5);doc.setFillColor(255,255,255);doc.roundedRect(L,y,w,8.6,1.4,1.4,'FD');
