@@ -18,7 +18,7 @@ window.carReport=(d,fonts,logo)=>{
  const BW=46,LS=26,BX=R-BW/2,top=y,tw=W-BW-8;
  doc.addImage(logo,'JPEG',BX-LS/2,y,LS,LS);
  set(15,INK,true);doc.text('Odo',BX,y+LS+6.5,{align:'center'});
- set(9.5,MUT);doc.text('сервісна книжка авто',BX,y+LS+11.5,{align:'center'});
+ set(9.5,MUT);doc.text(_t('сервісна книжка авто'),BX,y+LS+11.5,{align:'center'});
  set(21,INK,true);for(const l of wrap(d.name,tw)){doc.text(l,L,y+6);y+=lh(21)}
  y+=2;
  if(d.plate){set(14,INK,true);const t=cl(d.plate),w=doc.getTextWidth(t)+14;doc.setDrawColor(...INK);doc.setLineWidth(.5);doc.setFillColor(255,255,255);doc.roundedRect(L,y,w,8.6,1.4,1.4,'FD');
@@ -28,38 +28,38 @@ window.carReport=(d,fonts,logo)=>{
  y=Math.max(y,top+LS+13)+6;
 
  // технічні дані: три колонки
- {const cw=W/3;for(let i=0;i<d.specs.length;i+=3){const row=d.specs.slice(i,i+3).map(([a,b])=>{set(10.5,INK,true);return [a,wrap(b||'Не вказано',cw-6),!b]}),h=5+Math.max(...row.map(r=>r[1].length))*lh(10.5)+3;need(h);
+ {const cw=W/3;for(let i=0;i<d.specs.length;i+=3){const row=d.specs.slice(i,i+3).map(([a,b])=>{set(10.5,INK,true);return [a,wrap(b||_t('Не вказано'),cw-6),!b]}),h=5+Math.max(...row.map(r=>r[1].length))*lh(10.5)+3;need(h);
   row.forEach(([a,b,no],j)=>{const x=L+j*cw;set(8.5,MUT);doc.text(a,x,y+3);set(10.5,no?MUT:INK,!no);b.forEach((l,k)=>doc.text(l,x,y+8+k*lh(10.5)))});y+=h}}
 
  // підсумок
  y+=2;need(20);doc.setFillColor(...SOFT);doc.roundedRect(L,y,W,18,3,3,'F');
  d.totals.forEach(([a,b],i)=>{const x=L+5+i*W/3;set(8.5,MUT);doc.text(a,x,y+6);set(14,INK,true);doc.text(cl(b),x,y+13)});y+=20;
 
- if(d.next.length){h2('Що далі',8);for(const n of d.next){set(10.5);const a=wrap(n.title,W*.5);set(9.5);const b=wrap(n.when,W*.44),h=Math.max(a.length*lh(10.5),b.length*lh(9.5))+3;need(h);
+ if(d.next.length){h2(_t('Що далі'),8);for(const n of d.next){set(10.5);const a=wrap(n.title,W*.5);set(9.5);const b=wrap(n.when,W*.44),h=Math.max(a.length*lh(10.5),b.length*lh(9.5))+3;need(h);
   set(10.5);a.forEach((l,i)=>doc.text(l,L,y+4+i*lh(10.5)));set(9.5,n.late?HOT:MUT,n.late);b.forEach((l,i)=>doc.text(l,R,y+4+i*lh(9.5),{align:'right'}));y+=h;rule(y);y+=1}}
 
- if(d.types.length){h2('Витрати за видами робіт',10);const mx=d.types[0].sum;for(const t of d.types){need(8);set(10);doc.text(cl(t.name),L,y+4);set(10,INK,true);doc.text(cl(t.text),R,y+4,{align:'right'});
+ if(d.types.length){h2(_t('Витрати за видами робіт'),10);const mx=d.types[0].sum;for(const t of d.types){need(8);set(10);doc.text(cl(t.name),L,y+4);set(10,INK,true);doc.text(cl(t.text),R,y+4,{align:'right'});
   const x=L+52,w=R-34-x;doc.setFillColor(...SOFT);doc.roundedRect(x,y+1.4,w,3,1.5,1.5,'F');doc.setFillColor(...ACC);doc.roundedRect(x,y+1.4,Math.max(3,w*t.sum/mx),3,1.5,1.5,'F');y+=7}}
 
  // історія за роками: зліва дата й пробіг, посередині роботи, справа ціна
- h2('Історія обслуговування',26);
- if(!d.years.length){set(10.5,MUT);doc.text('Записів ще немає.',L,y+4);y+=8}
+ h2(_t('Історія обслуговування'),26);
+ if(!d.years.length){set(10.5,MUT);doc.text(_t('Записів ще немає.'),L,y+4);y+=8}
  const X=L+34,MW=W-34-32;
  for(const g of d.years){
-  const head=more=>{doc.setFillColor(...SOFT);doc.roundedRect(L,y,W,8,1.5,1.5,'F');set(11,INK,true);doc.text(g.year+(more?' (продовження)':''),L+3,y+5.5);if(!more){set(10,MUT);doc.text(cl(g.sum),R-3,y+5.5,{align:'right'})}y+=11};
+  const head=more=>{doc.setFillColor(...SOFT);doc.roundedRect(L,y,W,8,1.5,1.5,'F');set(11,INK,true);doc.text(g.year+(more?_t(' (продовження)'):''),L+3,y+5.5);if(!more){set(10,MUT);doc.text(cl(g.sum),R-3,y+5.5,{align:'right'})}y+=11};
   if(y+30>BOT)page();head();
   g.recs.forEach((r,ri)=>{
    // запис складаємо в рядки, щоб довгий міг перейти на наступну сторінку
    const rows=[],add=(t,s,c,b,w=MW,price='')=>{set(s,c,b);wrap(t,w).forEach((l,i)=>rows.push({l,s,c,b,p:i?'':price}))};
    add(r.title,11,INK,true);add(r.sub,9,MUT,false);
    for(const [n,p] of r.lines)add(n,9.5,INK,false,MW-28,p);
-   if(r.note)add('Нотатка: '+r.note,9,MUT,false);
+   if(r.note)add(_t('Нотатка: ')+r.note,9,MUT,false);
    const h=rows.reduce((a,x)=>a+lh(x.s)+.3,0);
    if(y+(ri?Math.min(h,60)+4:Math.min(h,18))>BOT){page();head(true)}
    set(10);doc.text(cl(r.date),L,y+4);set(9.5,MUT);doc.text(cl(r.km),L,y+9);set(11,ACC,true);doc.text(cl(r.cost),R,y+4,{align:'right'});
    const y0=y;for(const x of rows){if(y+lh(x.s)>BOT){page();head(true)}set(x.s,x.c,x.b);doc.text(x.l,X,y+4);if(x.p)doc.text(cl(x.p),X+MW,y+4,{align:'right'});y+=lh(x.s)+.3}
    if(y>y0)y=Math.max(y,y0+10.5);y+=2.5;if(ri<g.recs.length-1)rule(y);y+=2.5});
   y+=2}
- const n=doc.getNumberOfPages();for(let i=1;i<=n;i++){doc.setPage(i);rule(284);set(8.5,MUT);doc.text(cl(`${d.name}${d.plate?', '+d.plate:''}. Звіт від ${d.made}`),L,289);doc.text(`${i} з ${n}`,R,289,{align:'right'})}
- doc.setProperties({title:'Сервісна книжка: '+cl(d.name)});
+ const n=doc.getNumberOfPages();for(let i=1;i<=n;i++){doc.setPage(i);rule(284);set(8.5,MUT);doc.text(cl(_L`${d.name}${d.plate?', '+d.plate:''}. Звіт від ${d.made}`),L,289);doc.text(_L`${i} з ${n}`,R,289,{align:'right'})}
+ doc.setProperties({title:_t('Сервісна книжка: ')+cl(d.name)});
  return {blob:doc.output('blob'),pages:n}};

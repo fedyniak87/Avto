@@ -10,7 +10,7 @@ import {initializeFirestore,persistentLocalCache,persistentMultipleTabManager,co
 const app=initializeApp({apiKey:'AIzaSyDzBCjCJPmhDk9pTEkz3gDBro75ABao-Is',authDomain:'avto-e3d1f.firebaseapp.com',projectId:'avto-e3d1f',
  storageBucket:'avto-e3d1f.firebasestorage.app',messagingSenderId:'677299899003',appId:'1:677299899003:web:861240367eec590e5d70de'});
 const auth=initializeAuth(app,{persistence:[indexedDBLocalPersistence,browserLocalPersistence]});
-auth.languageCode='uk';
+auth.languageCode=document.documentElement.lang==='en'?'en':'uk';
 if(process.env.TEST)connectAuthEmulator(auth,'http://127.0.0.1:9099',{disableWarnings:true});
 const db=initializeFirestore(app,{localCache:persistentLocalCache({tabManager:persistentMultipleTabManager()})});
 
