@@ -62,6 +62,9 @@ label .plin input{flex:1;min-height:0;border:0;border-radius:0;outline:0;backgro
 .car .k{display:block;font-size:17px;font-weight:600}.car .n b{color:var(--link)}.car .w{display:block;margin-top:4px;font-size:15px}
 .ghost{width:100%;min-height:56px;background:none;border:2px dashed #545458;border-radius:20px;color:var(--link)}
 .empty{padding:20px 0}
+/* щоб свайп вправо не спрацьовував як «назад» у браузері */
+html,body{overscroll-behavior-x:none}
+#dots{display:flex;gap:7px}#dots i{width:7px;height:7px;border-radius:50%;background:#6c6c70}#dots .on{background:var(--acc)}
 /* кнопка з назвою розтягнута на всю шапку, VIN лежить над нею */
 #now[hidden]{display:none}#now .nm{display:block;min-height:0;padding:0;border-radius:0;background:none;color:inherit;text-align:left;font:inherit}#now .nm::after{content:"";position:absolute;inset:0;border-radius:0 0 22px 22px}
 #now .vin{position:relative;z-index:1;display:flex;align-items:center;gap:8px;min-height:44px;margin:-3px 0 -11px;padding:0;background:none;border-radius:8px;color:var(--ink);font:600 17px/1 "Roboto Condensed","Arial Narrow",sans-serif;letter-spacing:.02em;white-space:nowrap}
@@ -114,7 +117,7 @@ input,select.f,textarea{width:100%;min-height:46px;padding:9px 12px;border:1px s
 <div id="move" class="note" hidden><small></small><button id="movego">Перенести</button></div>
 <section data-page="garage"><div class="head"><h1>Гараж</h1></div><div id="cars"></div><button id="addcar" class="ghost">Додати авто</button></section>
 <section data-page="car" hidden>
-<div class="head"><button id="toback">‹ Гараж</button><button id="editcar">Змінити</button></div>
+<div class="head"><button id="toback">‹ Гараж</button><span id="dots" role="img"></span><button id="editcar">Змінити</button></div>
 <div id="odo" role="img"></div>
 <div id="nextbox"><h2>Що далі</h2><div id="next"></div></div>
 <h2>Історія</h2>
@@ -367,6 +370,7 @@ function draw(){
  $('stats').innerHTML=[['Авто в гаражі',S.cars.length],['Записів',S.recs.length],['Витрачено за '+Y,uah(sum(S.recs.filter(r=>r.date.startsWith(Y))))],['Витрачено за весь час',uah(sum(S.recs))]].map(([a,b])=>`<div><span>${a}</span><b>${b}</b></div>`).join('');
  $('now').hidden=!c||view==='garage';$('now').classList.toggle('np',!c?.photo);if(c)$('now').innerHTML=pic(c)+`<span><button class="nm"><b>${esc(c.name)}</b></button>${c.plate?plate(c.plate):''}${vinRow(c)}<span class="mut">${yk(c)}</span></span>`;
  if(view!=='car')return;
+ const ci=S.cars.indexOf(c),many=S.cars.length>1&&S.cars.length<9;$('dots').hidden=!many;$('dots').innerHTML=many?S.cars.map((x,i)=>`<i${i===ci?' class="on"':''}></i>`).join(''):'';$('dots').setAttribute('aria-label',`Авто ${ci+1} з ${S.cars.length}`);
  const km=kmNow();$('odo').innerHTML=[...String(km).padStart(6,'0')].map(d=>`<b>${d}</b>`).join('')+'<span>км</span>';$('odo').setAttribute('aria-label',`Пробіг ${km} км`);
  const all=recs().sort((a,b)=>b.date.localeCompare(a.date)||b.km-a.km);
  const nx=nexts(c);
@@ -516,6 +520,14 @@ $('cars').onclick=e=>{const pb=e.target.closest('[data-ph]');if(pb){pcar=pb.data
 document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{if($('dr').open){const d=snap()!==was0?recNow():null;$('dr').close();if(d)toast('Запис не збережено',()=>setTimeout(()=>{openRec(d);was0=''}))}say('perr','');say('pok','');go(b.dataset.go);const u=mode==='in'&&Cloud.user();if(view==='profile'&&u&&!u.emailVerified)u.reload().then(draw).catch(()=>{})});
 $('now').onclick=async e=>{const b=e.target.closest('.vin');if(!b)return go('car');if(!b.dataset.vin)return openCar(car());toast(await copy(b.dataset.vin)?'VIN-код скопійовано':'Не вдалося скопіювати VIN-код')};
 $('toback').onclick=()=>go('garage');
+// свайп на сторінці авто: вліво = наступне, вправо = попереднє, по колу
+function flip(d){const n=S.cars.length;if(n<2)return;S.cur=S.cars[(S.cars.indexOf(car())+d+n)%n].id;$('q').value=$('ft').value='';keepCur();go('car');
+ if(!matchMedia('(prefers-reduced-motion:reduce)').matches)[...$('now').children,document.querySelector('[data-page=car]')].forEach(x=>x.animate([{transform:`translateX(${d*56}px)`,opacity:0},{transform:'none',opacity:1}],{duration:240,easing:'ease-out'}))}
+{let t0=null;const m=document;
+ // від самого краю екрана не ловимо: там системний жест «назад»
+ m.addEventListener('touchstart',e=>{const t=e.touches[0];t0=view==='car'&&e.touches.length===1&&t.clientX>20&&t.clientX<innerWidth-20&&!e.target.closest?.('input,select,dialog,#nav,#toast')?[t.clientX,t.clientY,Date.now()]:null},{passive:true});
+ m.addEventListener('touchcancel',()=>t0=null);
+ m.addEventListener('touchend',e=>{if(!t0)return;const t=e.changedTouches[0],x=t.clientX-t0[0],y=t.clientY-t0[1],ms=Date.now()-t0[2];t0=null;if(Math.abs(x)>50&&Math.abs(x)>2*Math.abs(y)&&ms<800)flip(x<0?1:-1)})}
 {const p=[];for(let i=0;i<8;i++)for(const [a,q] of [[-14,7.2],[-9,9.8],[9,9.8],[14,7.2]]){const t=(i*45+a)*Math.PI/180;p.push((12+q*Math.sin(t)).toFixed(2)+' '+(12-q*Math.cos(t)).toFixed(2))}$('gear').setAttribute('d','M'+p.join('L')+'z')}
 $('q').oninput=$('ft').onchange=draw;
 $('addcar').onclick=()=>openCar();$('editcar').onclick=()=>openCar(car());
