@@ -157,7 +157,7 @@ input,select.f,textarea{width:100%;min-height:46px;padding:9px 12px;border:1px s
 <div class="box" id="me"><button type="button" id="s-name" aria-label="Змінити імʼя або пошту"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1-4.500L16 4.500l3.500 3.500L8.500 19z"/></svg></button><p id="whoname"></p><small id="wholbl">Пошта</small><p id="who"></p><p id="newm" class="mut" style="overflow-wrap:anywhere" hidden></p>
 <div id="unver"><p class="mut">Пошту ще не підтверджено. Відкрий лист від нас і натисни посилання, перевір також «Спам».</p><button type="button" id="p-ver" class="txt">Надіслати лист ще раз</button></div><button type="button" id="s-pass">Змінити пароль</button></div>
 <div class="box" id="theme" role="radiogroup" aria-labelledby="thl"><b id="thl">Тема</b><div class="seg"><button type="button" role="radio" data-th="dark"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.500A8.500 8.500 0 0 1 9.500 4a8.500 8.500 0 1 0 10.500 10.500z"/></svg>Темна</button><button type="button" role="radio" data-th="light"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.500v2M12 19.500v2M2.500 12h2M19.500 12h2M5.300 5.300l1.400 1.400M17.300 17.300l1.400 1.400M5.300 18.700l1.400-1.400M17.300 6.700l1.400-1.400"/></svg>Світла</button></div></div>
-<div class="box" id="lang" role="radiogroup" aria-labelledby="lgl"><b id="lgl">Мова</b><div class="seg"><button type="button" role="radio" data-lg="uk" lang="uk">Українська</button><button type="button" role="radio" data-lg="en" lang="en">English</button></div></div>
+<div class="rows pickrows" id="langrow" style="margin-bottom:16px"><button type="button" id="s-lang" aria-haspopup="dialog"><b>Мова</b><span></span></button></div>
 <div class="rows" id="admrow" hidden><button id="s-adm"><b>Адмін-панель</b><span>›</span></button></div>
 <p id="perr" class="err" role="alert" hidden></p><p id="pok" class="ok" role="status" hidden></p>
 <button type="button" id="p-out" style="width:100%"></button>
@@ -248,7 +248,7 @@ input[type=date]{appearance:none;-webkit-appearance:none;text-align:left}
 #plist button+button{border-top:1px solid var(--line)}#plist button:focus-visible{outline-offset:-3px}
 </style>
 <dialog id="dp" aria-labelledby="ph"><div class="ptop"><button type="button" id="px">Скасувати</button><h2 id="ph"></h2><i></i></div>
-<div class="psearch"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="M15.500 15.500 21 21"/></svg><input id="pq" type="text" enterkeyhint="search" autocomplete="off" autocorrect="off" spellcheck="false" aria-label="Пошук або свій варіант"></div>
+<div class="psearch" id="psr"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="M15.500 15.500 21 21"/></svg><input id="pq" type="text" enterkeyhint="search" autocomplete="off" autocorrect="off" spellcheck="false" aria-label="Пошук або свій варіант"></div>
 <div id="plist"></div></dialog>
 <style>
 .vinrow{display:grid;grid-template-columns:1fr 52px;gap:8px;margin-top:-10px}.vinrow input{font-size:17px;letter-spacing:.03em}.vinrow button{padding:0;display:grid;place-items:center;color:var(--link)}.vinrow svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
@@ -506,7 +506,7 @@ const split=c=>{if(c.brand)return {brand:c.brand,model:c.model||'',year:c.year||
  return {brand:h.b,model:w.slice(norm(a).split(' ').length-(norm(w[0]).split(' ').length-1)).join(' '),year:c.year||''}};
 const showP=()=>{for(const k in P){const b=$('c-'+k);b.classList.toggle('none',!P[k]);b.lastChild.textContent=P[k]||(k==='model'&&!P.brand?_t('Спершу марка'):_t('Обрати'))}$('c-model').disabled=!P.brand;tyreHint()};
 const PT={brand:_t('Марка'),model:_t('Модель'),year:_t('Рік випуску')},maxY=()=>new Date().getFullYear()+1;
-function pick(k){pk=k;$('ph').textContent=PT[k];$('pq').value='';$('pq').placeholder=k==='year'?_t('Пошук року'):_t('Пошук або впишіть свій варіант');$('pq').inputMode=k==='year'?'numeric':'text';
+function pick(k){pk=k;$('psr').hidden=false;$('ph').textContent=PT[k];$('pq').value='';$('pq').placeholder=k==='year'?_t('Пошук року'):_t('Пошук або впишіть свій варіант');$('pq').inputMode=k==='year'?'numeric':'text';
  pit=k==='brand'?CARS.map(x=>[x.b,x.a]):k==='model'?(CARS.find(x=>x.b===P.brand)?.m||[]).map(x=>[x,'']):Array.from({length:maxY()-1949},(_,i)=>[String(maxY()-i),'']);
  drawP();$('dp').showModal();$('plist').scrollTop=0;
  const on=$('plist').querySelector('[aria-current]');if(on)on.scrollIntoView({block:'center'})}
@@ -570,7 +570,7 @@ $('c-plate').oninput=e=>{const i=e.target;$('cerr').hidden=true;if(e.isComposing
 $('c-plate').onblur=e=>e.target.value=plateText(e.target.value);
 $('px').onclick=()=>$('dp').close();
 $('pq').oninput=()=>{drawP();$('plist').scrollTop=0};$('pq').onkeydown=e=>{if(e.key==='Enter')e.target.blur()};
-$('plist').onclick=e=>{const b=e.target.closest('[data-v]');if(!b)return;const v=b.dataset.v;if(pk==='brand'&&v!==P.brand)P.model='';P[pk]=pk==='year'?+v:v;$('cerr').hidden=true;showP();$('dp').close()};
+$('plist').onclick=e=>{const b=e.target.closest('[data-v]');if(!b)return;const v=b.dataset.v;if(pk==='lang'){$('dp').close();return setLang(v)}if(pk==='brand'&&v!==P.brand)P.model='';P[pk]=pk==='year'?+v:v;$('cerr').hidden=true;showP();$('dp').close()};
 // двигун: рядок як у марки й моделі, а поверх нього невидимий системний список
 const FUEL=['Бензин','Дизель','Електро','Гібрид','Газ / бензин'];
 $('c-fuel').innerHTML='<option value="">'+_t('Не вказано')+'</option>'+FUEL.map(f=>`<option value="${f}">${_t(f)}</option>`).join('');
@@ -690,8 +690,12 @@ function theme(t){const h=document.documentElement;if(t){t==='light'?h.dataset.t
  const now=h.dataset.theme||'dark';document.querySelectorAll('[data-th]').forEach(b=>b.setAttribute('aria-checked',b.dataset.th===now));document.querySelector('meta[name=theme-color]').content=now==='light'?'#f1f3f7':'#1c1c1e'}
 $('theme').onclick=e=>{const b=e.target.closest('[data-th]');if(b)theme(b.dataset.th)};theme();
 // мова: запам’ятовуємо на цьому пристрої й перезапускаємо сторінку, а після цього повертаємось у профіль
-document.querySelectorAll('[data-lg]').forEach(b=>b.setAttribute('aria-checked',b.dataset.lg===LANG));
-$('lang').onclick=e=>{const l=e.target.closest('[data-lg]')?.dataset.lg;if(!l||l===LANG)return;try{localStorage.setItem('svc-lang',l);sessionStorage.setItem('svc-back',mode)}catch(x){return}location.reload()};
+const LANGS=[['uk','Українська'],['en','English']];
+$('s-lang').lastChild.textContent=LANGS.find(x=>x[0]===LANG)[1];
+$('s-lang').onclick=()=>{pk='lang';$('ph').textContent=_t('Мова');$('pq').value='';$('psr').hidden=true;
+ $('plist').innerHTML='<div>'+LANGS.map(([v,t])=>`<button type="button" data-v="${v}"${v===LANG?' aria-current="true"':''}><span lang="${v}">${t}</span>${v===LANG?'<span>✓</span>':''}</button>`).join('')+'</div>';
+ $('dp').showModal();$('plist').scrollTop=0};
+function setLang(l){if(l===LANG)return;try{localStorage.setItem('svc-lang',l);sessionStorage.setItem('svc-back',mode)}catch(x){return}location.reload()}
 const backTo=()=>{try{const m=sessionStorage.getItem('svc-back');sessionStorage.removeItem('svc-back');return m}catch(e){return null}};
 // свайп на сторінці авто: вліво = наступне, вправо = попереднє, по колу
 function flip(d){const n=S.cars.length;if(n<2)return;S.cur=S.cars[(S.cars.indexOf(car())+d+n)%n].id;$('q').value=$('ft').value='';keepCur();go('car');

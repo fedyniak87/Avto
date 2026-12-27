@@ -1,5 +1,5 @@
 // Мова додатка. Тексти в коді українською, вони ж ключі словника; якщо перекладу немає, показуємо український.
-// Щоб додати ще одну мову: словник поруч з en, кнопка data-lg у профілі та перевірка svc-lang на початку index.html.
+// Щоб додати ще одну мову: словник поруч з en, рядок у LANGS в index.html та перевірка svc-lang на початку index.html.
 window.LANG=document.documentElement.lang==='en'?'en':'uk';
 window.DICT={en:{
  "Odo: сервісна книжка авто": "Odo: car service log",
