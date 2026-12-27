@@ -101,6 +101,7 @@ html{scroll-padding-top:var(--nt,0px)}
 </style>
 <div id="auth"><img class="logo" src="icon-192.png" alt=""><h1>Odo: сервісна книжка авто</h1><p id="ahint" class="mut">Завантажую…</p>
 <div id="abox" hidden><form id="fa" novalidate>
+<label id="a-namel" hidden>Імʼя<input id="a-name" autocomplete="name" autocapitalize="words" autocorrect="off" spellcheck="false" maxlength="60"></label>
 <label>Пошта<input id="a-mail" type="email" autocomplete="username" autocapitalize="none" spellcheck="false" inputmode="email"></label>
 <label>Пароль<input id="a-pass" type="password" autocomplete="current-password"></label>
 <label class="show"><span><input id="a-see" type="checkbox"> Показати пароль</span></label>
@@ -139,14 +140,14 @@ input,select.f,textarea{width:100%;min-height:46px;padding:9px 12px;border:1px s
 <button type="button" id="report"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8zM14 3v5h5M8.500 13h7M8.500 17h5"/></svg>Звіт у PDF</button>
 </section>
 <section data-page="profile" hidden><div class="head"><h1>Профіль</h1></div>
-<div class="box"><small id="wholbl">Пошта</small><p id="who"></p>
+<div class="box"><p id="whoname" style="font-size:20px;font-weight:600;overflow-wrap:anywhere"></p><small id="wholbl">Пошта</small><p id="who"></p>
 <div id="unver"><p class="mut">Пошту ще не підтверджено. Відкрий лист від нас і натисни посилання, перевір також «Спам».</p><button type="button" id="p-ver" class="txt">Надіслати лист ще раз</button></div></div>
 <div class="rows" id="stats"></div>
 <p id="perr" class="err" role="alert" hidden></p><p id="pok" class="ok" role="status" hidden></p>
 <button type="button" id="p-out" style="width:100%"></button></section>
 <section data-page="settings" hidden><div class="head"><h1>Налаштування</h1></div>
 <div class="box" id="theme" role="radiogroup" aria-labelledby="thl"><b id="thl">Тема</b><div class="seg"><button type="button" role="radio" data-th="dark"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.500A8.500 8.500 0 0 1 9.500 4a8.500 8.500 0 1 0 10.500 10.500z"/></svg>Темна</button><button type="button" role="radio" data-th="light"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.500v2M12 19.500v2M2.500 12h2M19.500 12h2M5.300 5.300l1.400 1.400M17.300 17.300l1.400 1.400M5.300 18.700l1.400-1.400M17.300 6.700l1.400-1.400"/></svg>Світла</button></div></div>
-<div class="rows"><button id="s-pass"><b>Змінити пароль</b><span>›</span></button><button id="s-del"><b style="color:var(--hot)">Видалити акаунт</b><span>›</span></button></div></section>
+<div class="rows"><button id="s-name"><b>Змінити імʼя</b><span>›</span></button><button id="s-pass"><b>Змінити пароль</b><span>›</span></button><button id="s-del"><b style="color:var(--hot)">Видалити акаунт</b><span>›</span></button></div></section>
 </main>
 <nav id="nav" aria-label="Меню"><div>
 <button data-go="garage"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21V9l9-6 9 6v12M7 21v-9h10v9M7 16.500h10"/></svg>Гараж</button>
@@ -394,7 +395,7 @@ function draw(){
  $('add').disabled=wait;$('addcar').hidden=wait;$('demo').hidden=!S.demo||view!=='garage';
  $('cars').innerHTML=S.cars.map(x=>{const n=nexts(x)[0];return `<div class="cbox"><button class="car${x===c?' on':''}" data-c="${esc(x.id)}">${pic(x)}<span class="d"><span class="n"><b>${esc(x.name)}</b>${x.plate?plate(x.plate):''}</span><span class="k">${uah(sum(recsOf(x).filter(r=>r.date.startsWith(Y))))} за ${Y}</span><span class="w ${n?.late?'late':'mut'}">${n?esc(n.r.title)+': '+when(n):'Нагадувань немає'}</span></span></button><button class="plus${x.photo?' ed':''}" data-ph="${esc(x.id)}" aria-label="${x.photo?'Змінити':'Додати'} фото: ${esc(x.name)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${x.photo?'M4 20l1-4.500L16 4.500l3.500 3.500L8.500 19z':'M4 7.500h3.500L9.200 5h5.600l1.700 2.500H20a1.500 1.500 0 0 1 1.500 1.500v9a1.500 1.500 0 0 1-1.500 1.500H4A1.500 1.500 0 0 1 2.500 18V9A1.500 1.500 0 0 1 4 7.500zM15.800 13.200a3.800 3.800 0 1 1-7.600 0a3.800 3.800 0 1 1 7.600 0'}"/></svg></button></div>`}).join('')||`<p class="mut empty">${wait?'Завантажую, потрібен інтернет…':'Тут будуть твої авто. Додай перше, щоб почати вести записи.'}</p>`;
  const u=mode==='in'?Cloud.user():null;
- $('wholbl').hidden=!u;$('who').textContent=u?u.email:'Акаунта ще немає. Створи його, щоб записи зберігалися.';$('unver').hidden=!u||u.emailVerified;$('p-out').textContent=u?'Вийти':'Створити акаунт';
+ $('wholbl').hidden=!u;say('whoname',u?.displayName||'');$('who').textContent=u?u.email:'Акаунта ще немає. Створи його, щоб записи зберігалися.';$('unver').hidden=!u||u.emailVerified;$('p-out').textContent=u?'Вийти':'Створити акаунт';
  $('stats').innerHTML=[['Авто в гаражі',S.cars.length],['Записів',S.recs.length],['Витрачено за '+Y,uah(sum(S.recs.filter(r=>r.date.startsWith(Y))))],['Витрачено за весь час',uah(sum(S.recs))]].map(([a,b])=>`<div><span>${a}</span><b>${b}</b></div>`).join('');
  $('now').hidden=!c||view!=='car';$('now').classList.toggle('np',!c?.photo);$('now').classList.toggle('open',spec);if(c)$('now').innerHTML=`<div class="hd">${pic(c)}<span><button class="nm"><b>${esc(c.name)}</b></button>${c.plate?plate(c.plate):''}${vinRow(c)}</span><button class="more" aria-label="Технічні дані" aria-expanded="${spec}"><span><svg viewBox="0 0 24 16" aria-hidden="true"><path d="${spec?'M4 12l8-8 8 8':'M4 4l8 8 8-8'}"/></svg></span></button></div>${spec?specs(c):''}`;
  room();
@@ -676,19 +677,21 @@ const why=e=>ERR[e?.code]||'Не вийшло. Спробуй ще раз';
 const say=(id,t)=>{$(id).textContent=t;$(id).hidden=!t};
 let fresh=false;
 function authView(create){fresh=create;$('abox').hidden=false;$('a-go').textContent=create?'Створити акаунт':'Увійти';$('a-swap').textContent=create?'Вже є акаунт? Увійти':'Немає акаунта? Створити';
- $('ahint').textContent=create?'Створи акаунт, щоб записи не загубилися':'Увійди, щоб побачити свої записи';$('a-forgot').hidden=create;$('a-pass').autocomplete=create?'new-password':'current-password';$('a-pass').placeholder=create?'Щонайменше 6 символів':'';say('aerr','');say('aok','')}
+ $('ahint').textContent=create?'Створи акаунт, щоб записи не загубилися':'Увійди, щоб побачити свої записи';$('a-forgot').hidden=create;$('a-namel').hidden=!create;$('a-pass').autocomplete=create?'new-password':'current-password';$('a-pass').placeholder=create?'Щонайменше 6 символів':'';say('aerr','');say('aok','')}
 const busy=async(b,f)=>{b.disabled=true;try{return await f()}finally{b.disabled=false}};
 $('a-see').onchange=e=>$('a-pass').type=e.target.checked?'text':'password';
 $('a-swap').onclick=()=>authView(!fresh);
 $('a-demo').onclick=()=>{S=demo();setMode('demo');go('garage')};
-$('fa').onsubmit=e=>{e.preventDefault();say('aerr','');say('aok','');const m=$('a-mail').value.trim(),p=$('a-pass').value;
- if(!m)return fail('aerr','Впиши пошту','a-mail');if(!p)return fail('aerr','Впиши пароль','a-pass');
- busy($('a-go'),()=>fresh?Cloud.signUp(m,p):Cloud.signIn(m,p)).then(()=>{$('a-pass').value=''},e=>say('aerr',why(e)))};
+$('fa').onsubmit=e=>{e.preventDefault();say('aerr','');say('aok','');const m=$('a-mail').value.trim(),p=$('a-pass').value,n=$('a-name').value.trim();
+ if(fresh&&!n)return fail('aerr','Впиши імʼя','a-name');if(!m)return fail('aerr','Впиши пошту','a-mail');if(!p)return fail('aerr','Впиши пароль','a-pass');
+ busy($('a-go'),()=>fresh?Cloud.signUp(m,p,n):Cloud.signIn(m,p)).then(()=>{$('a-pass').value='';$('a-name').value='';if(mode==='in')draw()},e=>say('aerr',why(e)))};
 $('a-forgot').onclick=e=>{say('aerr','');say('aok','');const m=$('a-mail').value.trim();if(!m)return fail('aerr','Впиши пошту, і ми надішлемо лист для зміни пароля','a-mail');
  busy(e.target,()=>Cloud.reset(m)).then(()=>say('aok','Якщо такий акаунт є, лист уже в дорозі. Перевір також «Спам»'),x=>say('aerr',why(x)))};
 $('pa').onsubmit=e=>e.preventDefault();
 $('p-ver').onclick=e=>{say('perr','');busy(e.target,()=>Cloud.verify()).then(()=>say('pok','Лист надіслано'),x=>say('perr',why(x)))};
 const needAcc=f=>()=>mode==='in'?f():toast('Стане доступно, коли створиш акаунт');
+$('s-name').onclick=needAcc(()=>{const n=prompt('Твоє імʼя',Cloud.user().displayName||'')?.trim().slice(0,60);if(!n)return;
+ busy($('s-name'),()=>Cloud.rename(n)).then(()=>{draw();toast('Імʼя збережено')},x=>toast(why(x)))});
 $('s-pass').onclick=needAcc(()=>busy($('s-pass'),()=>Cloud.reset(Cloud.user().email)).then(()=>toast('Лист для зміни пароля надіслано на твою пошту'),x=>toast(why(x))));
 $('s-del').onclick=needAcc(()=>{$('p-pass').value='';say('derr','');$('dd').showModal()});
 $('p-out').onclick=e=>mode!=='in'?$('clear').onclick():busy(e.target,async()=>{say('perr','');
@@ -716,7 +719,7 @@ else Cloud.onUser(u=>{
 });
 // нова версія: перевіряємо щоразу, як додаток відкривають, і перезапускаємо, коли нічого не заповнюють
 if('serviceWorker' in navigator){const w=navigator.serviceWorker;let had=!!w.controller,fresh2=false;
- const again=()=>{if(fresh2&&!picking&&!document.querySelector('dialog[open]')&&!$('a-mail').value&&!$('a-pass').value){fresh2=false;location.reload()}};
+ const again=()=>{if(fresh2&&!picking&&!document.querySelector('dialog[open]')&&!$('a-name').value&&!$('a-mail').value&&!$('a-pass').value){fresh2=false;location.reload()}};
  w.addEventListener('controllerchange',()=>{if(had){fresh2=true;again()}had=true});
  document.querySelectorAll('dialog').forEach(d=>d.addEventListener('close',()=>setTimeout(again,1500)));
  w.register('sw.js',{updateViaCache:'none'}).then(r=>document.addEventListener('visibilitychange',()=>{if(!document.hidden){again();r.update().catch(()=>{})}})).catch(()=>{})}

@@ -2,7 +2,7 @@
 //   npm i firebase esbuild && npx esbuild src/cloud.js --bundle --minify --format=iife --target=safari15 --outfile=cloud.js
 // apiKey не секретний: доступ до даних обмежують правила Firestore (users/{uid} бачить лише власник).
 import {initializeApp} from 'firebase/app';
-import {initializeAuth,indexedDBLocalPersistence,browserLocalPersistence,onAuthStateChanged,createUserWithEmailAndPassword,
+import {initializeAuth,indexedDBLocalPersistence,browserLocalPersistence,onAuthStateChanged,createUserWithEmailAndPassword,updateProfile,
  signInWithEmailAndPassword,sendPasswordResetEmail,sendEmailVerification,signOut,deleteUser,reauthenticateWithCredential,EmailAuthProvider,connectAuthEmulator} from 'firebase/auth';
 import {initializeFirestore,persistentLocalCache,persistentMultipleTabManager,collection,doc,onSnapshot,writeBatch,
  getDocsFromServer,waitForPendingWrites,terminate,clearIndexedDbPersistence} from 'firebase/firestore';
@@ -26,7 +26,10 @@ async function commit(ops){const all=[];
 window.Cloud={
  onUser:f=>onAuthStateChanged(auth,f),
  user:()=>auth.currentUser,
- async signUp(mail,pass){const c=await createUserWithEmailAndPassword(auth,mail,pass);sendEmailVerification(c.user).catch(()=>{})},
+ async signUp(mail,pass,name){const c=await createUserWithEmailAndPassword(auth,mail,pass);
+  // акаунт уже створено, тож збій з іменем не помилка: його можна вписати в налаштуваннях
+  await updateProfile(c.user,{displayName:name}).catch(()=>{});sendEmailVerification(c.user).catch(()=>{})},
+ rename:name=>updateProfile(auth.currentUser,{displayName:name}),
  signIn:(mail,pass)=>signInWithEmailAndPassword(auth,mail,pass),
  reset:mail=>sendPasswordResetEmail(auth,mail),
  verify:()=>sendEmailVerification(auth.currentUser),
