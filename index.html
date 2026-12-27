@@ -204,10 +204,13 @@ input[type=date]{appearance:none;-webkit-appearance:none;text-align:left}
 <button type="button" id="vgo">Знайти дані за VIN</button><button type="button" id="vskip" class="txt">Заповнити вручну</button>
 <div class="rows pickrows r2"><button type="button" id="c-brand"><b>Марка</b><span></span></button><button type="button" id="c-model"><b>Модель</b><span></span></button><button type="button" id="c-year"><b>Рік випуску</b><span></span></button><label id="c-fuelrow"><b>Двигун</b><span></span><select id="c-fuel" aria-label="Двигун"></select></label><label id="c-volrow" hidden><b>Обʼєм двигуна, л</b><input id="c-vol" inputmode="decimal" autocomplete="off" maxlength="6" placeholder="2,0"></label></div>
 <div class="two r2"><label>Держномер<span class="plin"><span class="ua">UA</span><input id="c-plate" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" placeholder="AA 1111 AA"></span></label><label>Пробіг зараз, км<input id="c-km" inputmode="numeric" autocomplete="off"></label></div>
+<fieldset class="r2" id="tyres"><legend>Розмір шин (за бажанням)</legend><div class="two"><label class="mut"><span id="t1l">Усі колеса</span><input id="c-tyre" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" maxlength="20" placeholder="205/55 R16"></label><label class="mut" id="t2" hidden>Задні<input id="c-tyre2" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" maxlength="20" placeholder="225/50 R16"></label></div>
+<label class="show"><span><input id="c-diff" type="checkbox"> Спереду і ззаду різні</span></label></fieldset>
 <p id="cerr" class="err" role="alert" hidden></p>
 <button class="main r2">Зберегти</button><button type="button" id="delcar" class="txt">Видалити авто і всі його записи</button>
 </form></dialog>
 <style>
+#tyres input{color:var(--ink)}#tyres input::placeholder{color:var(--mut)}#tyres .show{margin-top:6px;min-height:44px;align-items:center}#tyres:not(.diff) .two{grid-template-columns:1fr}
 .sheet input,.sheet select.f{background:var(--field2)}
 .pickrows{margin:4px 0 0}#c-fuelrow{position:relative;font-size:16px;cursor:pointer}#c-fuelrow select{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}#c-fuelrow select option{color:#000;background:#fff}#c-volrow{font-size:16px;padding-top:4px;padding-bottom:4px}#c-volrow[hidden]{display:none}#c-volrow input{width:96px;min-height:44px;text-align:right}#c-fuelrow:focus-within{outline:3px solid var(--ring);outline-offset:-3px}.pickrows b{flex:none}.pickrows span{color:var(--link);text-align:right;overflow-wrap:anywhere}.pickrows span::after{content:" ›";color:var(--mut)}.pickrows .none span{color:var(--mut)}
 #dp{height:calc(100% - var(--st) - 20px);margin:auto auto 0;border-radius:28px 28px 0 0;overflow:hidden}#dp[open]{display:flex;flex-direction:column}
@@ -356,7 +359,7 @@ const shift=n=>{const d=new Date();d.setDate(d.getDate()+n);return iso(d)};
 const MON=['січ','лют','бер','кві','тра','чер','лип','сер','вер','жов','лис','гру'],dmon=s=>{const [y,m,d]=s.split('-');return `${+d} ${MON[m-1]} ${y}`};
 const dmy=s=>s.split('-').reverse().join('.'),uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 const cost=r=>r.parts.reduce((a,p)=>a+p.price,0)+r.work;
-const demo=()=>({demo:true,cur:'c1',cars:[{id:'c1',name:'Skoda Octavia',brand:'Skoda',model:'Octavia',year:2017,plate:'AA 1234 BB',km:148620,ins:shift(140)},{id:'c2',name:'Renault Kangoo',brand:'Renault',model:'Kangoo',year:2012,plate:'BC 5678 CB',km:212300,ins:shift(8)}],recs:[
+const demo=()=>({demo:true,cur:'c1',cars:[{id:'c1',name:'Skoda Octavia',brand:'Skoda',model:'Octavia',year:2017,plate:'AA 1234 BB',km:148620,ins:shift(140),tyre:'205/55 R16'},{id:'c2',name:'Renault Kangoo',brand:'Renault',model:'Kangoo',year:2012,plate:'BC 5678 CB',km:212300,ins:shift(8)}],recs:[
 {id:'a',car:'c1',date:shift(-38),km:147300,type:TYPES[0],title:'Заміна мастила і фільтрів',parts:[{name:'Мастило 5W-30, 5 л',price:1850},{name:'Масляний фільтр',price:320},{name:'Повітряний фільтр',price:410}],work:700,shop:'СТО на Київській',nkm:157300,ndate:shift(327),note:''},
 {id:'b',car:'c1',date:shift(-120),km:143900,type:TYPES[2],title:'Передні гальмівні колодки',parts:[{name:'Колодки, комплект',price:1650}],work:600,shop:'СТО на Київській',nkm:0,ndate:'',note:'Диски ще в нормі'},
 {id:'c',car:'c1',date:shift(-300),km:138200,type:TYPES[5],title:'Новий акумулятор',parts:[{name:'Акумулятор 72 А·год',price:4200}],work:0,shop:'',nkm:0,ndate:'',note:'Гарантія 2 роки'},
@@ -384,7 +387,7 @@ const cap=t=>t[0].toUpperCase()+t.slice(1);
 let view='garage';
 // технічні дані авто, які відкриває кнопка «…» у шапці
 let spec=false;
-const specs=c=>{const p=split(c),R=[['Марка',p.brand],['Модель',p.model],['Рік випуску',p.year],['Двигун',c.fuel]];if(c.fuel!=='Електро')R.push(['Обʼєм двигуна',c.vol?volText(c.vol)+' л':'']);R.push(['Пробіг',fmt(kmOf(c))+' км']);
+const specs=c=>{const p=split(c),R=[['Марка',p.brand],['Модель',p.model],['Рік випуску',p.year],['Двигун',c.fuel]];if(c.fuel!=='Електро')R.push(['Обʼєм двигуна',c.vol?volText(c.vol)+' л':'']);R.push(['Пробіг',fmt(kmOf(c))+' км'],...tyres(c));
  return `<dl class="spec">${R.map(([a,b])=>`<div><dt>${a}</dt><dd${b?'':' class="no"'}>${b?esc(b):'Не вказано'}</dd></div>`).join('')}</dl>`};
 const room=()=>{const h=$('now').offsetHeight,d=document.documentElement.style;h?d.setProperty('--nt',h+18+'px'):d.removeProperty('--nt')};
 new ResizeObserver(room).observe($('now'));
@@ -530,7 +533,15 @@ const volOf=v=>{v=String(v).trim().replace(',','.');if(!v)return '';let n=/^\d+(
 const volText=n=>n?n.toFixed(1).replace('.',','):'';
 $('c-vol').oninput=()=>$('cerr').hidden=true;
 $('c-vol').onblur=e=>{const n=volOf(e.target.value);if(n)e.target.value=volText(n)};
-function openCar(c){vquit();vauto={};$('fc').classList.toggle('vstep',!c);$('c-fuel').value=c?.fuel||'';$('c-vol').value=volText(c?.vol);showFuel();ecar=c?.id||null;$('fch').textContent=c?'Автомобіль':'Нове авто';$('delcar').hidden=!c;$('cerr').hidden=true;P=c?split(c):{brand:'',model:'',year:''};showP();$('c-plate').value=plateText(c?.plate||'');$('c-vin').value=c?.vin||'';vinCount();$('c-km').value=c?kmOf(c):'';$('dc').showModal()}
+// розмір шин: 2055516, 205 55 16 чи 205/55r16c зводимо до «205/55 R16C»; ще буває 31x10.5 R15 і 185 R14C. null = помилка
+const tyreOf=v=>{const t=String(v).toUpperCase().replace(/[СХ]/g,x=>x==='С'?'C':'X').replace(/,/g,'.').trim();if(!t)return '';let m=t.match(/^(\d{3})[\s\/\\.-]*(\d{2})[\s\/\\.-]*Z?R?\s*(\d{2})\s*(C?)$/);
+ if(m)return +m[1]>=115&&+m[1]<=405&&+m[2]>=20&&+m[2]<=95&&+m[3]>=10&&+m[3]<=26?`${m[1]}/${m[2]} R${m[3]}${m[4]}`:null;
+ m=t.match(/^(\d{2}\s*[X*]\s*\d{1,2}(?:\.\d{1,2})?|\d{3})\s*\/?\s*R\s*(\d{2})\s*(C?)$/);return m?`${m[1].replace(/\s/g,'').replace(/[X*]/,'x')} R${m[2]}${m[3]}`:null};
+const tyres=c=>c.tyre2?[['Шини спереду',c.tyre],['Шини ззаду',c.tyre2]]:[['Шини',c.tyre]];
+const showDiff=()=>{const d=$('c-diff').checked;$('t2').hidden=!d;$('tyres').classList.toggle('diff',d);$('t1l').textContent=d?'Передні':'Усі колеса'};
+$('c-diff').onchange=()=>{showDiff();$('cerr').hidden=true;if($('c-diff').checked)$('c-tyre'+($('c-tyre').value?'2':'')).focus()};
+for(const k of ['c-tyre','c-tyre2']){$(k).oninput=()=>$('cerr').hidden=true;$(k).onblur=e=>{const t=tyreOf(e.target.value);if(t)e.target.value=t}}
+function openCar(c){$('c-tyre').value=c?.tyre||'';$('c-tyre2').value=c?.tyre2||'';$('c-diff').checked=!!c?.tyre2;showDiff();vquit();vauto={};$('fc').classList.toggle('vstep',!c);$('c-fuel').value=c?.fuel||'';$('c-vol').value=volText(c?.vol);showFuel();ecar=c?.id||null;$('fch').textContent=c?'Автомобіль':'Нове авто';$('delcar').hidden=!c;$('cerr').hidden=true;P=c?split(c):{brand:'',model:'',year:''};showP();$('c-plate').value=plateText(c?.plate||'');$('c-vin').value=c?.vin||'';vinCount();$('c-km').value=c?kmOf(c):'';$('dc').showModal()}
 // ---- дані за VIN: частину розшифровуємо самі, решту питаємо у відкритій базі NHTSA (добре знає авто для США, європейські погано)
 const WMI=`Audi:WAU WA1 WUA TRU|Volkswagen:WVW WVG WV1 WV2 WV3 1VW 3VW|Skoda:TMB|Seat:VSS|Porsche:WP0 WP1|BMW:WBA WBS WBY WBX 5UX 5YM 4US|Mini:WMW|Mercedes-Benz:WDB WDD WDC WDF W1K W1N W1V WMX 4JG 55S VSA|Smart:WME|Ford:WF0 NM0 X9F|Opel:W0L W0V|Renault:VF1 X7L|Dacia:UU1|Peugeot:VF3 VR3|Citroën:VF7 VR7|DS:VR1|Fiat:ZFA|Alfa Romeo:ZAR|Lancia:ZLA|Ferrari:ZFF|Lamborghini:ZHW|Maserati:ZAM|Volvo:YV1 YV4 LYV|Saab:YS3|Land Rover:SAL|Jaguar:SAJ|Nissan:SJN VSK JN1 JN8|Infiniti:JNK|Toyota:SB1 VNK NMT JTD JTE JTM JTN JTB|Lexus:JTH JTJ|Honda:SHH SHS JHM JHL|Hyundai:NLH TMA KMH|Kia:U5Y U6Y KNA KNE KNC KND|Chevrolet:KL1|SsangYong:KPT KPB|Mazda:JMZ JM1|Mitsubishi:JMB JA3 JA4|Subaru:JF1 JF2|Suzuki:JSA TSM|Tesla:5YJ 7SA XP7 LRW|MG:LSJ SDP|BYD:LGX LC0|Chery:LVV|ВАЗ / Lada:XTA`.split('|').map(x=>{const [b,w]=x.split(':');return [b,w.split(' ')]});
 // група VW: символи 7 і 8 це код моделі; де код спільний, пропонуємо варіанти
@@ -692,7 +703,10 @@ $('fc').onsubmit=e=>{e.preventDefault();if($('fc').classList.contains('vstep'))r
  if(pt&&pt!==was&&!PL.test(pt.replace(/ /g,'')))return fail('cerr','Номер має бути такого вигляду: AA 1111 AA','c-plate');
  const vin=vinText($('c-vin').value);if(vin&&vin.length!==17&&!(P.year&&P.year<1981))return fail('cerr',`У VIN-коді має бути 17 символів, а зараз ${vin.length}`,'c-vin');
  const vol=$('c-volrow').hidden?'':volOf($('c-vol').value);if(vol===null)return fail('cerr','Вкажи обʼєм двигуна в літрах, наприклад 1,6','c-vol');
- const n={name:(P.brand+' '+P.model).trim(),...P,fuel:$('c-fuel').value,vol,plate:pt,vin,km:int($('c-km').value)};
+ const diff=$('c-diff').checked,tyre=tyreOf($('c-tyre').value);let tyre2=diff?tyreOf($('c-tyre2').value):'';
+ for(const [t,k] of [[tyre,'c-tyre'],[tyre2,'c-tyre2']])if(t===null)return fail('cerr','Розмір шин має бути такого вигляду: 205/55 R16',k);
+ if(tyre2&&!tyre)return fail('cerr','Впиши розмір передніх шин','c-tyre');if(diff&&tyre&&!tyre2)return fail('cerr','Впиши розмір задніх шин або зніми позначку','c-tyre2');if(tyre2===tyre)tyre2='';
+ const n={name:(P.brand+' '+P.model).trim(),tyre,tyre2,...P,fuel:$('c-fuel').value,vol,plate:pt,vin,km:int($('c-km').value)};
  if(ecar)Object.assign(S.cars.find(c=>c.id===ecar),n);else{n.id=uid();S.cars.push(n);S.cur=n.id;view='car'}
  save();$('dc').close();draw();toast('Збережено')};
 $('delcar').onclick=()=>{const oc=S.cars.filter(c=>c.id===ecar),or=S.recs.filter(r=>r.car===ecar);S.cars=S.cars.filter(c=>c.id!==ecar);S.recs=S.recs.filter(r=>r.car!==ecar);view='garage';save();$('dc').close();draw();toast('Авто видалено',()=>{S.cars=S.cars.concat(oc);S.recs=S.recs.concat(or);S.cur=oc[0]?.id})};
