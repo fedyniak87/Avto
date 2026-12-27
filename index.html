@@ -440,6 +440,11 @@ else Cloud.onUser(u=>{
  Cloud.watch((k,list,server)=>{S[k]=list;got[k]=got[k]||server||list.length>0;const was=ready;ready=ready||!!got.cars;draw();if(ready!==was)offer()},
   ()=>toast('Немає доступу до записів. Вийди й увійди знову'));
 });
-if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+// нова версія: перевіряємо щоразу, як додаток відкривають, і перезапускаємо, коли нічого не заповнюють
+if('serviceWorker' in navigator){const w=navigator.serviceWorker;let had=!!w.controller,fresh2=false;
+ const again=()=>{if(fresh2&&!document.querySelector('dialog[open]')&&!$('a-mail').value&&!$('a-pass').value){fresh2=false;location.reload()}};
+ w.addEventListener('controllerchange',()=>{if(had){fresh2=true;again()}had=true});
+ document.querySelectorAll('dialog').forEach(d=>d.addEventListener('close',()=>setTimeout(again,1500)));
+ w.register('sw.js',{updateViaCache:'none'}).then(r=>document.addEventListener('visibilitychange',()=>{if(!document.hidden){again();r.update().catch(()=>{})}})).catch(()=>{})}
 }
 </script></body></html>
