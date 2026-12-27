@@ -178,7 +178,7 @@ dialog{overscroll-behavior:contain;border:0;padding:0;width:100%;max-width:560px
 dialog::backdrop{background:var(--dim)}
 dialog.sheet{height:fit-content;margin:auto auto 0;border-radius:22px 22px 0 0;background:var(--card);padding:16px 16px calc(20px + var(--sb))}.sheet .top{background:none;border:0;padding:0 0 12px}.sheet form{padding:0}
 @media(min-width:600px){dialog .top{padding-top:12px}dialog.sheet{margin:auto;border-radius:22px}}
-form{padding:0 16px 24px;display:grid;gap:14px}#fr{padding-bottom:calc(96px + var(--sb)*.6)}
+form{padding:0 16px 24px;display:grid;gap:14px}#fr,#fn{padding-bottom:calc(96px + var(--sb)*.6)}
 .top{position:sticky;top:0;z-index:1;background:var(--bg);display:flex;justify-content:space-between;align-items:center;padding:calc(12px + var(--st)) 0 12px;border-bottom:1px solid var(--line)}.top h2{margin:0}
 :root[data-theme=light] dialog:not(.sheet) .top{margin:0 -16px;padding-left:16px;padding-right:16px}
 label{display:grid;gap:4px;font-weight:600;font-size:15px}label input,label textarea,label select{font-weight:400;font-size:16px}
@@ -279,7 +279,7 @@ input[type=date]{appearance:none;-webkit-appearance:none;text-align:left}
 <label>Поліс діє до<input id="i-end" type="date"></label><p id="ihint" class="mut"></p>
 <p id="ierr" class="err" role="alert" hidden></p>
 <button class="main">Зберегти</button><button type="button" id="i-del" class="txt">Прибрати дату</button></form></dialog>
-<dialog id="dn" aria-labelledby="nh"><form id="fn" novalidate><div class="top"><h2 id="nh"></h2><button type="button" data-x>Закрити</button></div>
+<dialog id="dn" aria-labelledby="nh"><form id="fn" novalidate><div class="top"><h2 id="nh" tabindex="-1" style="outline:none"></h2><button type="button" data-x>Закрити</button></div>
 <textarea id="n-text" maxlength="5000" aria-labelledby="nh" placeholder="Наприклад, телефон і адреса автосервісу, код фарби чи тиск у шинах"></textarea>
 <p id="nerr" class="err" role="alert" hidden></p>
 <button class="main">Зберегти</button><button type="button" id="n-del" class="txt" style="color:var(--hot)">Видалити нотатку</button></form></dialog>
@@ -675,7 +675,7 @@ $('f-new').onclick=()=>{choose();$('df').close()};
 $('f-del').onclick=()=>{const id=pcar,c=S.cars.find(c=>c.id===id),was=c?.photo;$('df').close();if(!was)return;delete c.photo;save();draw();toast('Фото прибрано',()=>{const c=S.cars.find(c=>c.id===id);if(c)c.photo=was})};
 $('cars').onclick=e=>{const pb=e.target.closest('[data-ph]');if(pb){pcar=pb.dataset.ph;S.cars.find(c=>c.id===pcar)?.photo?$('df').showModal():choose();return}
  const b=e.target.closest('[data-c]');if(b){S.cur=b.dataset.c;$('q').value=$('ft').value='';keepCur();go('car')}};
-document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{if($('dr').open){const d=snap()!==was0?recNow():null;$('dr').close();if(d)toast('Запис не збережено',()=>setTimeout(()=>{openRec(d);was0=''}))}say('perr','');say('pok','');go(b.dataset.go);if(view==='profile')admCheck();const u=mode==='in'&&Cloud.user();if(view==='profile'&&u&&!u.emailVerified)u.reload().then(draw).catch(()=>{})});
+document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{if($('dn').open)$('dn').close();if($('dr').open){const d=snap()!==was0?recNow():null;$('dr').close();if(d)toast('Запис не збережено',()=>setTimeout(()=>{openRec(d);was0=''}))}say('perr','');say('pok','');go(b.dataset.go);if(view==='profile')admCheck();const u=mode==='in'&&Cloud.user();if(view==='profile'&&u&&!u.emailVerified)u.reload().then(draw).catch(()=>{})});
 $('now').onclick=async e=>{if(e.target.closest('.more')){spec=!spec;draw();$('now').querySelector('.more').focus({preventScroll:true});return}if(e.target.closest('.edc'))return openCar(car());if(e.target.closest('.spec'))return;const b=e.target.closest('.vin');if(!b)return go('car');if(!b.dataset.vin)return openCar(car());toast(await copy(b.dataset.vin)?'VIN-код скопійовано':'Не вдалося скопіювати VIN-код')};
 // тема: запам’ятовуємо на цьому пристрої, застосовує її скрипт на початку сторінки
 function theme(t){const h=document.documentElement;if(t){t==='light'?h.dataset.theme=t:delete h.dataset.theme;try{localStorage.setItem('svc-theme',t)}catch(e){}}
@@ -715,9 +715,9 @@ $('gshare').onclick=()=>{if(gfile)navigator.share({files:[gfile]}).catch(e=>{if(
 $('addcar').onclick=()=>openCar();
 const newRec=()=>{const c=car();openRec({edit:null,parts:[],v:{car:c.id,date:iso(new Date()),km:kmOf(c)||'',type:TYPES[0]}})};
 // «+» завжди новий сервісний запис; без авто спершу просимо додати авто
-$('add').onclick=()=>{if($('dr').open){if(!edit)return $('dr').scrollTo({top:0,behavior:'smooth'});if(snap()!==was0&&!confirm('Зміни в цьому записі не збережено. Відкрити новий запис?'))return}car()?newRec():openCar()};
-// відкритий запис перекриває сторінку, тому на цей час переносимо меню всередину нього
-{const nav=$('nav'),home=nav.nextSibling;new MutationObserver(()=>{if($('dr').open){$('dr').append(nav);nav.querySelectorAll('[aria-current]').forEach(b=>b.removeAttribute('aria-current'))}else if(nav.parentNode===$('dr')){home.parentNode.insertBefore(nav,home);draw()}}).observe($('dr'),{attributes:true,attributeFilter:['open']})}
+$('add').onclick=()=>{if($('dn').open){const v=$('n-text').value;if(v.trim()&&v!==nwas&&!confirm('Нотатку не збережено. Відкрити новий запис?'))return;$('n-text').value=nwas;$('dn').close()}if($('dr').open){if(!edit)return $('dr').scrollTo({top:0,behavior:'smooth'});if(snap()!==was0&&!confirm('Зміни в цьому записі не збережено. Відкрити новий запис?'))return}car()?newRec():openCar()};
+// відкритий запис або нотатка перекриває сторінку, тому на цей час переносимо меню всередину нього
+{const nav=$('nav'),home=nav.nextSibling;const mo=new MutationObserver(()=>{const d=[$('dr'),$('dn')].find(d=>d.open);if(d){if(nav.parentNode!==d)d.append(nav);nav.querySelectorAll('[aria-current]').forEach(b=>b.removeAttribute('aria-current'))}else if(nav.parentNode!==home.parentNode){home.parentNode.insertBefore(nav,home);draw()}});for(const i of ['dr','dn'])mo.observe($(i),{attributes:true,attributeFilter:['open']})}
 $('r-car').onchange=e=>{if(!edit)$('r-km').value=kmOf(S.cars.find(c=>c.id===e.target.value))||''};
 // поки відкрите вікно, сторінка позаду не рухається. Меню лежить поверх запису, тож жест, початий на ньому, гортає запис
 {let y=0,d=null,own=false,moved=false;const box=(t,d)=>{for(let e=t;e&&e!==d.parentNode;e=e.parentElement)if(e.scrollHeight>e.clientHeight+1&&/auto|scroll/.test(getComputedStyle(e).overflowY))return true;return false};
@@ -741,7 +741,7 @@ const insIcs=c=>{const [y,m,d]=c.ins.split('-').map(Number),day=iso(new Date(y,m
 const insCal=()=>{const c=car(),u=URL.createObjectURL(new Blob([insIcs(c)],{type:'text/calendar;charset=utf-8'})),a=document.createElement('a');a.href=u;a.download='strahuvannia.ics';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000);toast('Відкрий файл і додай подію в календар')};
 $('ins').onclick=e=>{if(e.target.closest('[data-ins]'))openIns();else if(e.target.closest('[data-cal]'))insCal()};
 let nedit=null,ncar=null,nwas='';
-const openNote=(id,text)=>{const c=S.cars.find(c=>c.id===ncar);if(!c)return;const n=notesOf(c).find(n=>n.id===id);nedit=n?.id||null;nwas=n?.text||'';$('nh').textContent=n?'Нотатка':'Нова нотатка';$('n-text').value=text??nwas;$('n-del').hidden=!n;$('nerr').hidden=true;$('dn').showModal();$('dn').scrollTop=0;if(!n)$('n-text').focus()};
+const openNote=(id,text)=>{const c=S.cars.find(c=>c.id===ncar);if(!c)return;const n=notesOf(c).find(n=>n.id===id);nedit=n?.id||null;nwas=n?.text||'';$('nh').textContent=n?'Нотатка':'Нова нотатка';$('n-text').value=text??nwas;$('n-del').hidden=!n;$('nerr').hidden=true;$('dn').showModal();$('dn').scrollTop=0;(n?$('nh'):$('n-text')).focus()};
 $('notes').onclick=e=>{const b=e.target.closest('button');if(!b)return;ncar=car().id;if('n' in b.dataset)return openNote(b.dataset.n);if(!car().notes?.length)return openNote('');noteO=!noteO;draw();$('notes').querySelector('.nh').focus({preventScroll:true})};
 $('fn').onsubmit=e=>{e.preventDefault();const text=$('n-text').value.trim(),c=S.cars.find(c=>c.id===ncar);if(!text)return fail('nerr','Напиши щось у нотатці','n-text');
  if(c&&text!==nwas){const L=(c.notes||[]).filter(n=>n.id!==nedit);
