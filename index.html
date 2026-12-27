@@ -147,7 +147,7 @@ input,select.f,textarea{width:100%;min-height:46px;padding:9px 12px;border:1px s
 <button type="button" id="report"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8zM14 3v5h5M8.500 13h7M8.500 17h5"/></svg>Звіт у PDF</button>
 </section>
 <section data-page="profile" hidden><div class="head"><h1>Профіль</h1></div>
-<div class="box" id="me"><button type="button" id="s-name" aria-label="Змінити імʼя"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1-4.500L16 4.500l3.500 3.500L8.500 19z"/></svg></button><p id="whoname"></p><small id="wholbl">Пошта</small><p id="who"></p>
+<div class="box" id="me"><button type="button" id="s-name" aria-label="Змінити імʼя або пошту"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1-4.500L16 4.500l3.500 3.500L8.500 19z"/></svg></button><p id="whoname"></p><small id="wholbl">Пошта</small><p id="who"></p><p id="newm" class="mut" style="overflow-wrap:anywhere" hidden></p>
 <div id="unver"><p class="mut">Пошту ще не підтверджено. Відкрий лист від нас і натисни посилання, перевір також «Спам».</p><button type="button" id="p-ver" class="txt">Надіслати лист ще раз</button></div><button type="button" id="s-pass">Змінити пароль</button></div>
 <div class="box" id="theme" role="radiogroup" aria-labelledby="thl"><b id="thl">Тема</b><div class="seg"><button type="button" role="radio" data-th="dark"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.500A8.500 8.500 0 0 1 9.500 4a8.500 8.500 0 1 0 10.500 10.500z"/></svg>Темна</button><button type="button" role="radio" data-th="light"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.500v2M12 19.500v2M2.500 12h2M19.500 12h2M5.300 5.300l1.400 1.400M17.300 17.300l1.400 1.400M5.300 18.700l1.400-1.400M17.300 6.700l1.400-1.400"/></svg>Світла</button></div></div>
 <div class="rows" id="admrow" hidden><button id="s-adm"><b>Адмін-панель</b><span>›</span></button></div>
@@ -276,6 +276,13 @@ input[type=date]{appearance:none;-webkit-appearance:none;text-align:left}
 <button class="main">Зберегти</button><button type="button" id="i-del" class="txt">Прибрати дату</button></form></dialog>
 <dialog id="df" class="sheet"><div class="top"><h2>Фото авто</h2><button type="button" data-x>Закрити</button></div>
 <div class="rows" style="background:var(--soft);margin:0"><button type="button" id="f-new"><b>Вибрати інше фото</b></button><button type="button" id="f-del"><b style="color:var(--hot)">Прибрати фото</b></button></div></dialog>
+<dialog id="dm" class="sheet" aria-labelledby="mh"><form id="fm" novalidate><div class="top"><h2 id="mh">Імʼя та пошта</h2><button type="button" data-x>Закрити</button></div>
+<label>Імʼя<input id="m-name" autocomplete="name" autocapitalize="words" autocorrect="off" spellcheck="false" maxlength="60"></label>
+<label>Пошта<input id="m-mail" type="email" autocomplete="email" autocapitalize="none" autocorrect="off" spellcheck="false" inputmode="email"></label>
+<div id="m-more" hidden><label>Пароль для підтвердження<input id="m-pass" type="password" autocomplete="current-password"></label>
+<p class="mut" style="margin-top:8px">На нову пошту прийде лист. Натисни в ньому посилання, а потім увійди з новою поштою. До того часу діє стара.</p></div>
+<p id="merr" class="err" role="alert" hidden></p>
+<button class="main" id="m-go">Зберегти</button></form></dialog>
 <dialog id="dd" class="sheet"><form id="pa" novalidate><div class="top"><h2>Видалити акаунт</h2><button type="button" data-x>Закрити</button></div>
 <p class="mut">Зникнуть акаунт, усі авто й записи. Повернути їх буде неможливо.</p>
 <label>Пароль для підтвердження<input id="p-pass" type="password" autocomplete="current-password"></label>
@@ -430,7 +437,7 @@ function draw(){
  $('add').disabled=wait;$('addcar').hidden=wait;$('demo').hidden=!S.demo||view!=='garage';
  $('cars').innerHTML=S.cars.map(x=>{const n=nexts(x)[0];return `<div class="cbox"><button class="del" data-del="${esc(x.id)}" aria-label="Видалити авто: ${esc(x.name)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6.500 7l1 13h9l1-13M10 11v5M14 11v5"/></svg>Видалити</button><button class="car${x===c?' on':''}" data-c="${esc(x.id)}">${pic(x)}<span class="d"><span class="n"><b>${esc(x.name)}</b>${x.plate?plate(x.plate):''}</span><span class="w ${insDue(x)||n?.late?'late':'mut'}">${insDue(x)?'Страхування: '+insText(x):n?esc(n.r.title)+': '+when(n):'Нагадувань немає'}</span></span></button><button class="plus${x.photo?' ed':''}" data-ph="${esc(x.id)}" aria-label="${x.photo?'Змінити':'Додати'} фото: ${esc(x.name)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${x.photo?'M4 20l1-4.500L16 4.500l3.500 3.500L8.500 19z':'M4 7.500h3.500L9.200 5h5.600l1.700 2.500H20a1.500 1.500 0 0 1 1.500 1.500v9a1.500 1.500 0 0 1-1.500 1.500H4A1.500 1.500 0 0 1 2.500 18V9A1.500 1.500 0 0 1 4 7.500zM15.800 13.200a3.800 3.800 0 1 1-7.600 0a3.800 3.800 0 1 1 7.600 0'}"/></svg></button></div>`}).join('')||`<p class="mut empty">${wait?'Завантажую, потрібен інтернет…':'Тут будуть твої авто. Додай перше, щоб почати вести записи.'}</p>`;
  const u=mode==='in'?Cloud.user():null;
- for(const i of ['wholbl','s-name','s-pass','s-del'])$(i).hidden=!u;say('whoname',u?.displayName||'');$('who').textContent=u?u.email:'Акаунта ще немає. Створи його, щоб записи зберігалися.';$('unver').hidden=!u||u.emailVerified;$('p-out').textContent=u?'Вийти':'Створити акаунт';
+ for(const i of ['wholbl','s-name','s-pass','s-del'])$(i).hidden=!u;say('whoname',u?.displayName||'');$('who').textContent=u?u.email:'Акаунта ще немає. Створи його, щоб записи зберігалися.';$('unver').hidden=!u||u.emailVerified;{const w=waitMail();say('newm',u&&w?.uid===u.uid&&w.mail!==u.email?'Нова пошта '+w.mail+' чекає підтвердження. Відкрий лист і натисни посилання, перевір також «Спам».':'');if(!$('newm').hidden)$('unver').hidden=true}$('p-out').textContent=u?'Вийти':'Створити акаунт';
  $('now').hidden=!c||view!=='car';$('now').classList.toggle('np',!c?.photo);$('now').classList.toggle('open',spec);if(c)$('now').innerHTML=`<div class="hd">${pic(c)}<span><button class="nm"><b>${esc(c.name)}</b></button>${c.plate?plate(c.plate):''}${vinRow(c)}</span><button class="more" aria-label="Технічні дані" aria-expanded="${spec}"><span><svg viewBox="0 0 24 16" aria-hidden="true"><path d="${spec?'M4 12l8-8 8 8':'M4 4l8 8 8-8'}"/></svg></span></button></div>${spec?specs(c):''}`;
  room();
  $('dots').hidden=true;
@@ -803,6 +810,8 @@ $('undo').onclick=()=>{back?.();back=null;$('toast').hidden=true;save();draw()};
 const ERR={'auth/invalid-email':'Перевір адресу пошти','auth/missing-email':'Впиши пошту','auth/missing-password':'Впиши пароль','auth/invalid-credential':'Неправильна пошта або пароль','auth/user-not-found':'Неправильна пошта або пароль','auth/wrong-password':'Неправильна пошта або пароль','auth/email-already-in-use':'Акаунт із цією поштою вже є. Натисни «Вже є акаунт»','auth/weak-password':'Пароль має містити щонайменше 6 символів','auth/password-does-not-meet-requirements':'Пароль занадто простий, зроби його довшим','auth/too-many-requests':'Забагато спроб. Зачекай кілька хвилин','auth/network-request-failed':'Немає зв’язку. Перевір інтернет','auth/user-disabled':'Цей акаунт вимкнено'};
 const why=e=>ERR[e?.code]||'Не вийшло. Спробуй ще раз';
 const say=(id,t)=>{$(id).textContent=t;$(id).hidden=!t};
+// нова пошта, що чекає підтвердження з листа; за 3 дні забуваємо
+function waitMail(){try{const w=JSON.parse(localStorage.getItem('svc-mail'));return w&&Date.now()-w.t<2592e5?w:null}catch(e){return null}}
 let fresh=false;
 function authView(create){fresh=create;$('abox').hidden=false;$('a-go').textContent=create?'Створити акаунт':'Увійти';$('a-swap').textContent=create?'Вже є акаунт? Увійти':'Немає акаунта? Створити';
  $('ahint').textContent=create?'Створи акаунт, щоб записи не загубилися':'Увійди, щоб побачити свої записи';$('a-forgot').hidden=create;$('a-namel').hidden=!create;$('a-pass').autocomplete=create?'new-password':'current-password';$('a-pass').placeholder=create?'Щонайменше 6 символів':'';say('aerr','');say('aok','')}
@@ -818,8 +827,18 @@ $('a-forgot').onclick=e=>{say('aerr','');say('aok','');const m=$('a-mail').value
 $('pa').onsubmit=e=>e.preventDefault();
 $('p-ver').onclick=e=>{say('perr','');busy(e.target,()=>Cloud.verify()).then(()=>say('pok','Лист надіслано'),x=>say('perr',why(x)))};
 const needAcc=f=>()=>mode==='in'?f():toast('Стане доступно, коли створиш акаунт');
-$('s-name').onclick=needAcc(()=>{const n=prompt('Твоє імʼя',Cloud.user().displayName||'')?.trim().slice(0,60);if(!n)return;
- busy($('s-name'),()=>Cloud.rename(n)).then(()=>{draw();toast('Імʼя збережено')},x=>toast(why(x)))});
+const newMail=()=>{const m=$('m-mail').value.trim();return m.toLowerCase()===Cloud.user().email.toLowerCase()?'':m};
+$('s-name').onclick=needAcc(()=>{const u=Cloud.user();$('m-name').value=u.displayName||'';$('m-mail').value=u.email;$('m-pass').value='';$('m-more').hidden=true;say('merr','');$('dm').showModal()});
+$('m-mail').oninput=()=>$('m-more').hidden=!newMail();
+$('fm').onsubmit=e=>{e.preventDefault();say('merr','');const u=Cloud.user(),n=$('m-name').value.trim(),raw=$('m-mail').value.trim(),m=newMail(),p=$('m-pass').value;
+ if(!n)return fail('merr','Впиши імʼя','m-name');if(!raw)return fail('merr','Впиши пошту','m-mail');if(!$('m-mail').validity.valid)return fail('merr','Перевір адресу пошти','m-mail');
+ $('m-more').hidden=!m;if(m&&!p)return fail('merr','Впиши пароль, щоб змінити пошту','m-pass');
+ busy($('m-go'),async()=>{const ren=n!==(u.displayName||'');if(ren){await Cloud.rename(n);draw()}
+  if(m){await Cloud.changeMail(m,p);try{localStorage.setItem('svc-mail',JSON.stringify({uid:u.uid,mail:m,t:Date.now()}))}catch(x){}}
+  $('m-pass').value='';$('dm').close();draw();if(m)toast('Лист надіслано на '+m);else if(ren)toast('Імʼя збережено')})
+ .catch(x=>say('merr',/invalid-credential|wrong-password/.test(x?.code)?'Неправильний пароль':x?.code==='auth/email-already-in-use'?'Цю пошту вже має інший акаунт':why(x)))};
+// після підтвердження нової пошти старий сеанс закінчується: перевіряємо, коли людина повертається з листа
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&mode==='in'&&waitMail()&&!document.querySelector('dialog[open]'))Cloud.refresh()?.then(draw,()=>{})});
 // ---- адмін-панель: рядок у профілі бачить лише той, кому правила бази дозволяють читати stats
 let adm=null;
 async function admCheck(){const u=mode==='in'&&Cloud.user();if(!u){$('admrow').hidden=true;return}
@@ -839,7 +858,7 @@ $('p-out').onclick=e=>mode!=='in'?$('clear').onclick():busy(e.target,async()=>{s
  await Cloud.signOut();location.reload()}).catch(x=>say('perr',why(x)));
 $('p-del').onclick=e=>{const p=$('p-pass').value;say('derr','');if(!p)return fail('derr','Впиши пароль, щоб підтвердити видалення','p-pass');
  if(!confirm('Видалити акаунт і всі записи назавжди?'))return;
- busy(e.target,()=>Cloud.remove(p)).then(()=>{try{localStorage.removeItem('svc-cur')}catch(x){}location.reload()},x=>say('derr',/invalid-credential|wrong-password/.test(x?.code)?'Неправильний пароль':why(x)))};
+ busy(e.target,()=>Cloud.remove(p)).then(()=>{try{localStorage.removeItem('svc-cur');localStorage.removeItem('svc-mail')}catch(x){}location.reload()},x=>say('derr',/invalid-credential|wrong-password/.test(x?.code)?'Неправильний пароль':why(x)))};
 
 // записи, зроблені на цьому пристрої ще до появи акаунтів
 const old=()=>{try{const o=JSON.parse(localStorage.getItem(K));return o&&!o.demo&&o.cars?.length?o:null}catch(e){return null}};
@@ -850,7 +869,8 @@ $('movego').onclick=e=>{const o=old();if(!o)return;const has=(k,x)=>S[k].some(y=
 
 if(!window.Cloud)$('ahint').textContent='Не вдалося завантажити додаток. Перевір інтернет і відкрий його ще раз';
 else Cloud.onUser(u=>{
- if(!u){Cloud.stop();ready=false;S={cars:[],recs:[]};if(mode!=='demo'){setMode('out');authView(false)}return}
+ if(!u){Cloud.stop();ready=false;S={cars:[],recs:[]};if(mode!=='demo'){setMode('out');authView(false);const w=waitMail();if(w)say('aok','Якщо нову пошту '+w.mail+' уже підтверджено, входь із нею')}return}
+ if(waitMail()?.mail.toLowerCase()===u.email.toLowerCase())try{localStorage.removeItem('svc-mail')}catch(e){}
  const got={};ready=recsOk=false;S={cars:[],recs:[]};try{S.cur=localStorage.getItem('svc-cur')||undefined}catch(e){}
  setMode('in');go('garage');
  // порожня відповідь із кешу ще не означає, що записів немає: чекаємо на сервер

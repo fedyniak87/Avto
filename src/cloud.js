@@ -3,7 +3,7 @@
 // apiKey не секретний: доступ до даних обмежують правила Firestore (users/{uid} бачить лише власник).
 import {initializeApp} from 'firebase/app';
 import {initializeAuth,indexedDBLocalPersistence,browserLocalPersistence,onAuthStateChanged,createUserWithEmailAndPassword,updateProfile,
- signInWithEmailAndPassword,sendPasswordResetEmail,sendEmailVerification,signOut,deleteUser,reauthenticateWithCredential,EmailAuthProvider,connectAuthEmulator} from 'firebase/auth';
+ signInWithEmailAndPassword,sendPasswordResetEmail,sendEmailVerification,signOut,deleteUser,reauthenticateWithCredential,EmailAuthProvider,verifyBeforeUpdateEmail,connectAuthEmulator} from 'firebase/auth';
 import {initializeFirestore,persistentLocalCache,persistentMultipleTabManager,collection,doc,onSnapshot,writeBatch,
  getDocsFromServer,getDoc,setDoc,Bytes,deleteDoc,serverTimestamp,query,limit,waitForPendingWrites,terminate,clearIndexedDbPersistence} from 'firebase/firestore';
 
@@ -36,6 +36,9 @@ window.Cloud={
   // акаунт уже створено, тож збій з іменем не помилка: його можна вписати в налаштуваннях
   await updateProfile(c.user,{displayName:name}).catch(()=>{});sendEmailVerification(c.user).catch(()=>{})},
  rename:name=>updateProfile(auth.currentUser,{displayName:name}),
+ // пошта зміниться лише після натискання посилання в листі на нову адресу; тоді Firebase завершує сеанс і треба увійти знову
+ async changeMail(mail,pass){const u=auth.currentUser;await reauthenticateWithCredential(u,EmailAuthProvider.credential(u.email,pass));await verifyBeforeUpdateEmail(u,mail)},
+ refresh:()=>auth.currentUser?.reload(),
  signIn:(mail,pass)=>signInWithEmailAndPassword(auth,mail,pass),
  reset:mail=>sendPasswordResetEmail(auth,mail),
  verify:()=>sendEmailVerification(auth.currentUser),
