@@ -162,6 +162,9 @@ input[type=date]{appearance:none;-webkit-appearance:none;text-align:left}
 <div class="top"><h2 id="fch">Автомобіль</h2><button type="button" data-x>Закрити</button></div>
 <div class="rows pickrows"><button type="button" id="c-brand"><b>Марка</b><span></span></button><button type="button" id="c-model"><b>Модель</b><span></span></button><button type="button" id="c-year"><b>Рік випуску</b><span></span></button></div>
 <div class="two"><label>Держномер<span class="plin"><span class="ua">UA</span><input id="c-plate" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" placeholder="AA 1111 AA"></span></label><label>Пробіг зараз, км<input id="c-km" inputmode="numeric" autocomplete="off"></label></div>
+<label for="c-vin">VIN-код</label>
+<div class="vinrow"><input id="c-vin" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" placeholder="17 символів"><button type="button" id="vscan" aria-label="Сканувати VIN камерою"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8V5a2 2 0 0 1 2-2h3M16 3h3a2 2 0 0 1 2 2v3M21 16v3a2 2 0 0 1-2 2h-3M8 21H5a2 2 0 0 1-2-2v-3M7 9v6M10.500 9v6M13.500 9v6M17 9v6"/></svg></button></div>
+<small id="vcnt" aria-live="polite"></small>
 <p id="cerr" class="err" role="alert" hidden></p>
 <button class="main">Зберегти</button><button type="button" id="delcar" class="txt">Видалити авто і всі його записи</button>
 </form></dialog>
@@ -183,6 +186,18 @@ input[type=date]{appearance:none;-webkit-appearance:none;text-align:left}
 <dialog id="dp" aria-labelledby="ph"><div class="ptop"><button type="button" id="px">Скасувати</button><h2 id="ph"></h2><i></i></div>
 <div class="psearch"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="M15.500 15.500 21 21"/></svg><input id="pq" type="text" enterkeyhint="search" autocomplete="off" autocorrect="off" spellcheck="false" aria-label="Пошук або свій варіант"></div>
 <div id="plist"></div></dialog>
+<style>
+.vinrow{display:grid;grid-template-columns:1fr 52px;gap:8px;margin-top:-10px}.vinrow input{font-size:17px;letter-spacing:.03em}.vinrow button{padding:0;display:grid;place-items:center;color:var(--link)}.vinrow svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#vcnt{margin-top:-8px}#vcnt:empty{display:none}
+#dv .ptop{padding:4px 0 14px}
+#vs{position:relative;aspect-ratio:4/3;overflow:hidden;border-radius:16px;background:#000}#vs video{width:100%;height:100%;object-fit:cover;display:block}
+#vs i{position:absolute;left:4%;right:4%;top:41%;height:18%;border:2px solid var(--acc);border-radius:10px;box-shadow:0 0 0 999px #0008}
+#vmsg{margin:12px 0;text-align:center;min-height:48px}#vtorch{width:100%}
+#vres b{display:block;text-align:center;font-size:24px;letter-spacing:.04em;margin:4px 0;overflow-wrap:anywhere}#vres p{text-align:center;margin-bottom:14px}#vres .two{margin-top:14px}
+</style>
+<dialog id="dv" class="sheet" aria-labelledby="vh"><div class="ptop"><button type="button" id="vx">Скасувати</button><h2 id="vh">Скан VIN</h2><i></i></div>
+<div id="vlive"><div id="vs"><video id="vv" playsinline muted autoplay></video><i></i></div><p id="vmsg" class="mut" role="status"></p><button type="button" id="vtorch" hidden>Увімкнути ліхтарик</button></div>
+<div id="vres" hidden><b id="vgot"></b><p class="mut">Звір кожен символ із номером на авто</p><canvas id="vshot" style="display:block;width:100%;border-radius:10px"></canvas><div class="two"><button type="button" id="vagain">Ще раз</button><button type="button" class="main" id="vuse">Використати</button></div></div></dialog>
 <input id="pf" type="file" accept="image/*" hidden>
 <style>
 #dk .ptop{padding:4px 0 14px}#dk .ptop .ok2{justify-self:end;background:var(--fill);color:#fff}
@@ -386,13 +401,61 @@ function drawP(){const raw=$('pq').value.trim().replace(/\s+/g,' '),q=norm(raw),
  const h=L.map(([t])=>row(t,t)).join('')+(own?row(raw,`Додати «${raw}»`):'');
  $('plist').innerHTML=h?`<div>${h}</div>`:`<p class="mut">${pk==='year'?'Такого року немає в списку.':'Цієї марки немає в списку моделей. Впиши модель у поле вище.'}</p>`}
 for(const k in PT)$('c-'+k).onclick=()=>pick(k);
+// VIN: 17 символів без I, O, Q (їх плутають з 1 і 0)
+const vinText=v=>latin(v).replace(/[OQ]/g,'0').replace(/I/g,'1').replace(/[^A-Z0-9]/g,'').slice(0,17);
+const vinCount=()=>{const n=$('c-vin').value.length;$('vcnt').textContent=n?n===17?'17 із 17':`Введено ${n} із 17`:''};
+$('c-vin').oninput=e=>{const i=e.target;if(e.isComposing)return;const at=vinText(i.value.slice(0,i.selectionStart)).length,v=vinText(i.value);if(v!==i.value){i.value=v;i.setSelectionRange(at,at)}$('cerr').hidden=true;vinCount()};
+// контрольна цифра (9-й символ): є не в усіх марок, тому лише додає впевненості
+const vinOk=v=>{const T='0123456789.ABCDEFGH..JKLMN.P.R..STUVWXYZ',W=[8,7,6,5,4,3,2,10,0,9,8,7,6,5,4,3,2];let n=0;for(let i=0;i<17;i++)n+=T.indexOf(v[i])%10*W[i];return v[8]===('0123456789X'[n%11])};
+// шукаємо VIN у розпізнаному рядку; останні 4 символи завжди цифри
+const DIG={B:'8',S:'5',Z:'2',G:'6',D:'0',T:'7',L:'1',A:'4'};
+const vinFind=t=>{let best='';for(const l of [...String(t).split('\n'),String(t)]){const c=latin(l).replace(/[OQ]/g,'0').replace(/I/g,'1').replace(/[^A-Z0-9]/g,'');
+  if(c.length<17||c.length>21)continue;
+  for(let i=0;i+17<=c.length;i++){const v=c.slice(i,i+13)+[...c.slice(i+13,i+17)].map(x=>DIG[x]||x).join('');if(!/\d{4}$/.test(v)||!/[A-Z]/.test(v)||!/^[A-Z0-9]{17}$/.test(v))continue;if(vinOk(v))return v;if(c.length===17)best=v}}return best};
+let vst=null,vrun=0,vwork=null;
+const ocr=()=>vwork||(vwork=(async()=>{if(!window.Tesseract)await new Promise((ok,no)=>{const s=document.createElement('script');s.src='ocr/tesseract.min.js';s.onload=ok;s.onerror=()=>{s.remove();no(Error('net'))};document.head.append(s)});
+ const u=new URL('ocr/',location.href).href,w=await Tesseract.createWorker('eng',1,{workerPath:u+'worker.min.js',corePath:u,langPath:u,workerBlobURL:false,errorHandler(){}});
+ await w.setParameters({tessedit_char_whitelist:'ABCDEFGHJKLMNPRSTUVWXYZ0123456789'});return w})().catch(e=>{vwork=null;throw e}));
+const vstop=()=>{vrun++;vst?.getTracks().forEach(t=>t.stop());vst=null;$('vv').srcObject=null};
+const vsay=t=>$('vmsg').textContent=t;
+async function vscan(){vstop();const me=vrun;$('vlive').hidden=false;$('vres').hidden=$('vtorch').hidden=true;vsay('Вмикаю камеру…');if(!$('dv').open)$('dv').showModal();
+ let st;try{if(!navigator.mediaDevices?.getUserMedia)throw Error('no');st=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:'environment'},width:{ideal:1920},height:{ideal:1080}}})}
+ catch(e){if(me===vrun)vsay(e.name==='NotAllowedError'?'Немає доступу до камери. Дозволь його в налаштуваннях телефона або впиши VIN вручну':'Камера тут недоступна. Впиши VIN вручну');return}
+ if(me!==vrun)return st.getTracks().forEach(t=>t.stop());
+ vst=st;const v=$('vv');v.srcObject=st;await v.play().catch(()=>{});
+ const tr=st.getVideoTracks()[0];let on=false;$('vtorch').hidden=!tr.getCapabilities?.().torch;$('vtorch').textContent='Увімкнути ліхтарик';
+ $('vtorch').onclick=()=>tr.applyConstraints({advanced:[{torch:!on}]}).then(()=>{on=!on;$('vtorch').textContent=on?'Вимкнути ліхтарик':'Увімкнути ліхтарик'}).catch(()=>$('vtorch').hidden=true);
+ vsay('Готую розпізнавання. Першого разу потрібен інтернет і трохи часу…');
+ let w;try{w=await ocr()}catch(e){if(me===vrun)vsay('Не вдалося завантажити розпізнавання. Перевір інтернет і спробуй ще раз');return}
+ if(me!==vrun)return;const hint='Тримай VIN у рамці, рівно й на всю ширину';vsay(hint);
+ const c=document.createElement('canvas'),x=c.getContext('2d',{willReadFrequently:true}),c2=document.createElement('canvas'),seen=new Map(),t0=Date.now();let k=0;
+ while(me===vrun){const vw=v.videoWidth,vh=v.videoHeight;if(!vw||document.hidden){await new Promise(r=>setTimeout(r,200));continue}
+  // частина кадру, яку видно в рамці (відео заповнює вікно 4:3 з обрізанням)
+  const q=Math.min(vw/4,vh/3),W=q*4,H=q*3,sw=W*.92,sh=H*.18;c.width=1200;c.height=Math.round(1200*sh/sw);
+  x.drawImage(v,(vw-W)/2+W*.04,(vh-H)/2+H*.41,sw,sh,0,0,c.width,c.height);
+  let bg=null;
+  // кожні два кадри з чотирьох прибираємо нерівне світло: віднімаємо розмите тло (для тиснення на металі та відблисків)
+  if(k%4>1){let a=c,aw=c.width,ah=c.height;for(const [bw,bh] of [[400,60],[100,16],[24,4]]){const t=document.createElement('canvas');t.width=bw;t.height=bh;t.getContext('2d').drawImage(a,0,0,aw,ah,0,0,bw,bh);a=t;aw=bw;ah=bh}
+   c2.width=c.width;c2.height=c.height;const z=c2.getContext('2d',{willReadFrequently:true});z.drawImage(a,0,0,c.width,c.height);bg=z.getImageData(0,0,c.width,c.height).data}
+  const im=x.getImageData(0,0,c.width,c.height),d=im.data,hs=new Uint32Array(256),lum=(p,i)=>(p[i]*77+p[i+1]*150+p[i+2]*29)>>8;
+  for(let i=0;i<d.length;i+=4){let g=lum(d,i);if(bg)g=Math.max(0,Math.min(255,128+g-lum(bg,i)));hs[d[i]=g]++}
+  let lo=0,hi=255,a=0,n=d.length/400;while(lo<254&&(a+=hs[lo])<n)lo++;a=0;while(hi>lo+1&&(a+=hs[hi])<n)hi--;
+  for(let i=0;i<d.length;i+=4)d[i]=d[i+1]=d[i+2]=(d[i]-lo)*255/(hi-lo);x.putImageData(im,0,0);
+  let t='';try{await w.setParameters({tessedit_pageseg_mode:k++%2?'6':'7'});t=(await w.recognize(c)).data.text}catch(e){vwork=null;w=await ocr().catch(()=>null);if(!w)return vsay('Розпізнавання зупинилося. Впиши VIN вручну');continue}
+  if(me!==vrun)return;const got=vinFind(t);
+  if(got){const m=(seen.get(got)||0)+1;seen.set(got,m);vsay('Бачу номер, тримай рівно…');
+   if(m>=(vinOk(got)?2:3)){const o=$('vshot');o.width=c.width;o.height=c.height;o.getContext('2d').drawImage(c,0,0);vstop();$('vgot').textContent=got;$('vlive').hidden=true;$('vres').hidden=false;return}}
+  else if(Date.now()-t0>20000)vsay('Поки не виходить. Протри скло, прибери відблиски, піднеси ближче або впиши VIN вручну');else vsay(hint);
+  await new Promise(r=>setTimeout(r,60))}}
+$('vscan').onclick=$('vagain').onclick=vscan;$('vx').onclick=()=>$('dv').close();$('dv').addEventListener('close',vstop);
+$('vuse').onclick=()=>{$('c-vin').value=$('vgot').textContent;vinCount();$('cerr').hidden=true;$('dv').close()};
 // під час набору пропускаємо лише те, що підходить на це місце; правки всередині номера не чіпаємо
 $('c-plate').oninput=e=>{const i=e.target;$('cerr').hidden=true;if(e.isComposing||i.selectionEnd<i.value.length)return;let o='';for(const ch of latin(i.value))if(o.length<8&&(o.length<2||o.length>5?/[A-Z]/:/\d/).test(ch))o+=ch;i.value=gap(o)};
 $('c-plate').onblur=e=>e.target.value=plateText(e.target.value);
 $('px').onclick=()=>$('dp').close();
 $('pq').oninput=()=>{drawP();$('plist').scrollTop=0};$('pq').onkeydown=e=>{if(e.key==='Enter')e.target.blur()};
 $('plist').onclick=e=>{const b=e.target.closest('[data-v]');if(!b)return;const v=b.dataset.v;if(pk==='brand'&&v!==P.brand)P.model='';P[pk]=pk==='year'?+v:v;$('cerr').hidden=true;showP();$('dp').close()};
-function openCar(c){ecar=c?.id||null;$('fch').textContent=c?'Автомобіль':'Нове авто';$('delcar').hidden=!c;$('cerr').hidden=true;P=c?split(c):{brand:'',model:'',year:''};showP();$('c-plate').value=plateText(c?.plate||'');$('c-km').value=c?kmOf(c):'';$('dc').showModal()}
+function openCar(c){ecar=c?.id||null;$('fch').textContent=c?'Автомобіль':'Нове авто';$('delcar').hidden=!c;$('cerr').hidden=true;P=c?split(c):{brand:'',model:'',year:''};showP();$('c-plate').value=plateText(c?.plate||'');$('c-vin').value=c?.vin||'';vinCount();$('c-km').value=c?kmOf(c):'';$('dc').showModal()}
 const fail=(e,t,f)=>{$(e).textContent=t;$(e).hidden=false;$(f).focus()};
 $('r-type').innerHTML=TYPES.map(t=>`<option>${t}</option>`).join('');$('ft').innerHTML='<option value="">Усі роботи</option>'+$('r-type').innerHTML;
 // фото авто: обрізаємо й зменшуємо на пристрої, щоб займало мало місця, і зберігаємо разом з авто
@@ -450,7 +513,8 @@ $('delrec').onclick=()=>{const b=S.recs.filter(r=>r.id===edit);S.recs=S.recs.fil
 $('fc').onsubmit=e=>{e.preventDefault();if(!P.brand)return fail('cerr','Обери марку','c-brand');if(!P.model&&!ecar)return fail('cerr','Обери модель','c-model');
  const pt=plateText($('c-plate').value),was=ecar?plateText(S.cars.find(c=>c.id===ecar)?.plate||''):'';
  if(pt&&pt!==was&&!PL.test(pt.replace(/ /g,'')))return fail('cerr','Номер має бути такого вигляду: AA 1111 AA','c-plate');
- const n={name:(P.brand+' '+P.model).trim(),...P,plate:pt,km:int($('c-km').value)};
+ const vin=vinText($('c-vin').value);if(vin&&vin.length!==17&&!(P.year&&P.year<1981))return fail('cerr',`У VIN-коді має бути 17 символів, а зараз ${vin.length}`,'c-vin');
+ const n={name:(P.brand+' '+P.model).trim(),...P,plate:pt,vin,km:int($('c-km').value)};
  if(ecar)Object.assign(S.cars.find(c=>c.id===ecar),n);else{n.id=uid();S.cars.push(n);S.cur=n.id;view='car'}
  save();$('dc').close();draw();toast('Збережено')};
 $('delcar').onclick=()=>{const oc=S.cars.filter(c=>c.id===ecar),or=S.recs.filter(r=>r.car===ecar);S.cars=S.cars.filter(c=>c.id!==ecar);S.recs=S.recs.filter(r=>r.car!==ecar);view='garage';save();$('dc').close();draw();toast('Авто видалено',()=>{S.cars=S.cars.concat(oc);S.recs=S.recs.concat(or);S.cur=oc[0]?.id})};
