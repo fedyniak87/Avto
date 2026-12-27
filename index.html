@@ -168,7 +168,8 @@ input,select.f,textarea{width:100%;min-height:46px;padding:9px 12px;border:1px s
 <span id="dots" role="img" hidden></span>
 <div id="toast" role="status" hidden><span></span><button id="undo">Повернути</button></div>
 <style>
-dialog{border:0;padding:0;width:100%;max-width:560px;max-height:100%;height:100%;margin:auto;background:var(--bg);color:var(--ink)}
+/* contain: на краю вікна жест не переходить на сторінку позаду, інакше iPhone на мить «заморожує» прокрутку */
+dialog{overscroll-behavior:contain;border:0;padding:0;width:100%;max-width:560px;max-height:100%;height:100%;margin:auto;background:var(--bg);color:var(--ink)}
 @media(min-width:600px){dialog{height:auto;max-height:92%;border-radius:16px}}
 dialog::backdrop{background:var(--dim)}
 dialog.sheet{height:fit-content;margin:auto auto 0;border-radius:22px 22px 0 0;background:var(--card);padding:16px 16px calc(20px + var(--sb))}.sheet .top{background:none;border:0;padding:0 0 12px}.sheet form{padding:0}
@@ -697,6 +698,11 @@ $('add').onclick=()=>{if($('dr').open){if(!edit)return $('dr').scrollTo({top:0,b
 // відкритий запис перекриває сторінку, тому на цей час переносимо меню всередину нього
 {const nav=$('nav'),home=nav.nextSibling;new MutationObserver(()=>{if($('dr').open){$('dr').append(nav);nav.querySelectorAll('[aria-current]').forEach(b=>b.removeAttribute('aria-current'))}else if(nav.parentNode===$('dr')){home.parentNode.insertBefore(nav,home);draw()}}).observe($('dr'),{attributes:true,attributeFilter:['open']})}
 $('r-car').onchange=e=>{if(!edit)$('r-km').value=kmOf(S.cars.find(c=>c.id===e.target.value))||''};
+// поки відкрите вікно, сторінка позаду не рухається. Меню лежить поверх запису, тож жест, початий на ньому, гортає запис
+{let y=0,d=null,own=false,moved=false;const box=(t,d)=>{for(let e=t;e&&e!==d.parentNode;e=e.parentElement)if(e.scrollHeight>e.clientHeight+1&&/auto|scroll/.test(getComputedStyle(e).overflowY))return true;return false};
+ document.addEventListener('touchstart',e=>{const L=document.querySelectorAll('dialog[open]');d=L[L.length-1]||null;moved=false;if(!d)return;const t=e.target,nav=!!t.closest('#nav');y=e.touches[0].clientY;own=!nav&&(e.touches.length>1||!!t.closest('input,textarea,select,#ks')||d.contains(t)&&box(t,d));if(nav)d.dataset.nv=1;else delete d.dataset.nv},{passive:true});
+ document.addEventListener('touchmove',e=>{if(!d||own||e.touches.length>1)return;const n=e.touches[0].clientY;if(e.cancelable)e.preventDefault();if(d.dataset.nv&&(moved||Math.abs(n-y)>8)){moved=true;d.scrollTop+=y-n;y=n}},{passive:false});
+ document.addEventListener('touchend',e=>{if(moved&&e.cancelable)e.preventDefault();moved=false},{passive:false})}
 $('addpart').onclick=()=>partRow().focus();
 $('fr').oninput=total;
 document.querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>b.closest('dialog').close());
