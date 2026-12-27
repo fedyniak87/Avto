@@ -74,11 +74,11 @@ html,body{overscroll-behavior-x:none}
 html:has(#now:not([hidden])){scroll-padding-top:calc(150px + var(--st))}
 #now{position:sticky;top:0;z-index:2;box-shadow:0 6px 18px #0006;display:block;box-sizing:border-box;width:calc(100% + 32px);margin:calc(-20px - var(--st)) -16px 18px;padding:calc(14px + var(--st)) 16px 14px;border-radius:0 0 22px 22px;background:#2c2c2e;text-align:left;font-weight:400}
 /* фото справа, лівий край зникає у фоні, як на картці в гаражі */
-#now .hd{position:relative}#now .ph{position:absolute;z-index:-1;top:-14px;right:-16px;width:calc(48% + 16px);height:calc(100% + 28px);object-fit:cover;border-radius:0 0 22px 0;-webkit-mask-image:linear-gradient(90deg,#0000,#0003 14%,#000b 32%,#000 48%);mask-image:linear-gradient(90deg,#0000,#0003 14%,#000b 32%,#000 48%)}#now .hd>span{display:block}#now:not(.np) .hd>span{width:58%}#now.open .ph{border-radius:0}
+#now .hd{position:relative}#now .ph{position:absolute;z-index:-1;top:-14px;right:-16px;width:calc(48% + 16px);height:calc(100% + 28px);object-fit:cover;border-radius:0 0 22px 0;-webkit-mask-image:linear-gradient(90deg,#0000,#0003 14%,#000b 32%,#000 48%);mask-image:linear-gradient(90deg,#0000,#0003 14%,#000b 32%,#000 48%)}#now .hd>span{display:block;padding-bottom:20px}#now:not(.np) .hd>span{width:58%}#now.open .ph{border-radius:0}
 /* «…» розгортає технічні дані */
-#now .more{position:absolute;z-index:1;left:50%;bottom:-14px;width:52px;min-height:40px;margin-left:-26px;padding:0;background:none;display:grid;place-items:center}#now .more span{display:flex;gap:4px;padding:7px 9px;border-radius:12px;background:#1c1c1e99;box-shadow:0 0 0 1px #ffffff24}#now .more i{width:5px;height:5px;border-radius:50%;background:#fff}#now.open .more i{background:var(--acc)}
+#now .more{position:absolute;z-index:1;left:50%;bottom:-14px;width:56px;min-height:36px;margin-left:-28px;padding:0;background:none;display:grid;place-items:center}#now .more span{display:flex;gap:4px;padding:7px 9px;border-radius:12px;background:#1c1c1e99;box-shadow:0 0 0 1px #ffffff24}#now .more i{width:5px;height:5px;border-radius:50%;background:#fff}#now.open .more i{background:var(--acc)}
 #now .spec{display:grid;grid-template-columns:1fr 1fr;gap:12px 16px;margin:14px -16px 0;padding:14px 16px 4px;border-top:1px solid var(--line);max-height:calc(100vh - 340px);overflow:auto}#now .spec div{min-width:0}#now .spec dt{font-size:14px;color:var(--mut)}#now .spec dd{margin:0;font-weight:600;overflow-wrap:anywhere}#now .spec .no{color:var(--mut);font-weight:400}
-@media(max-width:339px){#now .more{left:57%}}#now b{display:block;font-size:22px;line-height:1.2;font-weight:700;overflow-wrap:anywhere;margin-bottom:5px}#now .mut{margin-left:8px;white-space:nowrap}#now .pl~.mut,#now b~.mut{display:block;margin:5px 0 0}
+@media(max-width:339px){#now .more{left:57%}}#now b{display:block;font-size:22px;line-height:1.2;font-weight:700;overflow-wrap:anywhere;margin-bottom:5px}
 @media(max-width:379px){#now .vin{font-size:16px;gap:6px;letter-spacing:0}}
 @media(max-width:339px){#now .vin{font-size:15px}}
 .car,.rec,.next,.note,.rows,.box{border:1px solid #ffffff12}
@@ -343,7 +343,6 @@ const keepCur=()=>{if(mode==='in')try{localStorage.setItem('svc-cur',S.cur||'')}
 const save=()=>{if(mode!=='in')return;keepCur();
  Cloud.push(S).catch(()=>toast('Не вдалося зберегти в хмарі. Спробуй ще раз'))};
 const car=()=>S.cars.find(c=>c.id===S.cur)||S.cars[0],recsOf=c=>S.recs.filter(r=>r.car===c?.id),recs=()=>recsOf(car());
-const yk=c=>(c.year?c.year+' р., ':'')+fmt(kmOf(c))+' км';
 const kmOf=c=>Math.max(c?.km||0,...recsOf(c).map(r=>r.km)),kmNow=()=>kmOf(car());
 const sum=a=>a.reduce((s,r)=>s+cost(r),0),cnt=(n,a,b,c)=>n+' '+(n%10===1&&n%100!==11?a:n%10>1&&n%10<5&&(n%100<12||n%100>14)?b:c);
 // що й коли повторити: спершу прострочене, далі найближче
@@ -378,7 +377,7 @@ function draw(){
  const u=mode==='in'?Cloud.user():null;
  $('wholbl').hidden=!u;$('who').textContent=u?u.email:'Акаунта ще немає. Створи його, щоб записи зберігалися.';$('unver').hidden=!u||u.emailVerified;$('p-out').textContent=u?'Вийти':'Створити акаунт';
  $('stats').innerHTML=[['Авто в гаражі',S.cars.length],['Записів',S.recs.length],['Витрачено за '+Y,uah(sum(S.recs.filter(r=>r.date.startsWith(Y))))],['Витрачено за весь час',uah(sum(S.recs))]].map(([a,b])=>`<div><span>${a}</span><b>${b}</b></div>`).join('');
- $('now').hidden=!c||view==='garage';$('now').classList.toggle('np',!c?.photo);$('now').classList.toggle('open',spec);if(c)$('now').innerHTML=`<div class="hd">${pic(c)}<span><button class="nm"><b>${esc(c.name)}</b></button>${c.plate?plate(c.plate):''}${vinRow(c)}<span class="mut">${yk(c)}</span></span><button class="more" aria-label="Технічні дані" aria-expanded="${spec}"><span><i></i><i></i><i></i></span></button></div>${spec?specs(c):''}`;
+ $('now').hidden=!c||view==='garage';$('now').classList.toggle('np',!c?.photo);$('now').classList.toggle('open',spec);if(c)$('now').innerHTML=`<div class="hd">${pic(c)}<span><button class="nm"><b>${esc(c.name)}</b></button>${c.plate?plate(c.plate):''}${vinRow(c)}</span><button class="more" aria-label="Технічні дані" aria-expanded="${spec}"><span><i></i><i></i><i></i></span></button></div>${spec?specs(c):''}`;
  $('dots').hidden=true;
  if(view!=='car')return;
  const ci=S.cars.indexOf(c),many=S.cars.length>1&&S.cars.length<9;$('dots').hidden=!many;$('dots').innerHTML=many?S.cars.map((x,i)=>`<i${i===ci?' class="on"':''}></i>`).join(''):'';$('dots').setAttribute('aria-label',`Авто ${ci+1} з ${S.cars.length}`);
