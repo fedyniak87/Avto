@@ -1,0 +1,51 @@
+    // ---- Odo: спільні авто. Вставити всередину match /databases/{database}/documents { ... }, решту правил не чіпати
+    match /shared/{cid} {
+      function me() { return request.auth.uid; }
+      function old() { return resource.data; }
+      function now() { return request.resource.data; }
+      function car() { return get(/databases/$(database)/documents/shared/$(cid)).data; }
+      function driver() { return request.auth != null && me() in car().members; }
+      function ownNameOnly() { return now().names.diff(old().names).affectedKeys().hasOnly([me()]); }
+
+      // водій змінює дані авто, але не список водіїв і не власника
+      function edits() { return me() in old().members && now().owner == old().owner && now().members == old().members && ownNameOnly(); }
+      // власник прибирає водія
+      function removes() { return old().owner == me() && now().owner == me() && me() in now().members
+        && now().members.size() < old().members.size() && old().members.hasAll(now().members) && now().names == old().names; }
+      // водій виходить; власник водночас передає авто іншому водієві
+      function leaves() { return me() in old().members && now().members == old().members.removeAll([me()]) && now().members.size() > 0
+        && (now().owner == old().owner || old().owner == me()) && now().owner in now().members && ownNameOnly(); }
+      // новий водій приєднується за кодом
+      function joins() { return !(me() in old().members) && now().members == old().members.concat([me()]) && now().members.size() <= 5
+        && now().diff(old()).affectedKeys().hasOnly(['members', 'names', 'via']) && ownNameOnly()
+        && get(/databases/$(database)/documents/invites/$(now().via)).data.car == cid
+        && get(/databases/$(database)/documents/invites/$(now().via)).data.exp > request.time; }
+
+      allow read: if request.auth != null && me() in resource.data.members;
+      allow create: if request.auth != null && now().owner == me() && now().members == [me()];
+      allow update: if request.auth != null && (edits() || removes() || leaves() || joins());
+      allow delete: if request.auth != null && old().owner == me() && old().members == [me()];
+
+      // запис змінює і стирає той, хто його вніс, або власник авто; «Зроблено» може натиснути будь-який водій
+      match /recs/{rid} {
+        allow read: if driver();
+        allow create: if driver() && (now().by == me() || car().owner == me());
+        allow update: if driver() && now().by == old().by
+          && (old().by == me() || car().owner == me() || now().diff(old()).affectedKeys().hasOnly(['ndone']));
+        allow delete: if driver() && (old().by == me() || car().owner == me());
+      }
+      match /files/{fid} {
+        allow read: if driver();
+        allow create: if driver() && now().by == me();
+        allow update, delete: if driver() && (old().by == me() || car().owner == me());
+      }
+    }
+    // коди запрошень: перелік не бачить ніхто, один код діє добу й один раз
+    match /invites/{code} {
+      allow get: if request.auth != null;
+      allow create: if request.auth != null && request.resource.data.by == request.auth.uid
+        && request.resource.data.exp < request.time + duration.value(48, 'h')
+        && get(/databases/$(database)/documents/shared/$(request.resource.data.car)).data.owner == request.auth.uid;
+      allow delete: if request.auth != null && (resource.data.by == request.auth.uid
+        || request.auth.uid in getAfter(/databases/$(database)/documents/shared/$(resource.data.car)).data.members);
+    }
