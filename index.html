@@ -141,7 +141,7 @@ dialog{border:0;padding:0;width:100%;max-width:560px;max-height:100%;height:100%
 dialog::backdrop{background:#000a}
 dialog.sheet{height:fit-content;margin:auto auto 0;border-radius:22px 22px 0 0;background:var(--card);padding:16px 16px calc(20px + var(--sb))}.sheet .top{background:none;border:0;padding:0 0 12px}.sheet form{padding:0}
 @media(min-width:600px){dialog .top{padding-top:12px}dialog.sheet{margin:auto;border-radius:22px}}
-form{padding:0 16px 24px;display:grid;gap:14px}
+form{padding:0 16px 24px;display:grid;gap:14px}#fr{padding-bottom:calc(108px + var(--sb)*.6)}
 .top{position:sticky;top:0;z-index:1;background:var(--bg);display:flex;justify-content:space-between;align-items:center;padding:calc(12px + var(--st)) 0 12px;border-bottom:1px solid var(--line)}.top h2{margin:0}
 label{display:grid;gap:4px;font-weight:600;font-size:15px}label input,label textarea,label select{font-weight:400;font-size:16px}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
@@ -386,8 +386,10 @@ const partRow=(p={name:'',price:''})=>{const d=document.createElement('div');d.c
 const parts=()=>[...$('parts').children].map(d=>({name:d.children[0].value.trim(),price:num(d.children[1].value)}));
 const total=()=>$('totv').textContent=uah(parts().reduce((a,p)=>a+p.price,0)+num($('r-work').value));
 const read=()=>({v:Object.fromEntries(F.map(k=>[k,$('r-'+k).value])),parts:parts(),edit});
+// was0 = форма одразу після відкриття: так бачимо, чи людина щось змінила
+let was0='';const recNow=()=>{const d=read();d.v.car=$('r-car').value;return d},snap=()=>JSON.stringify(recNow());
 function openRec(d){edit=d.edit;$('r-car').innerHTML=S.cars.map(c=>`<option value="${esc(c.id)}">${esc(c.name)}</option>`).join('');$('r-car').value=d.v.car||car().id;$('carpick').hidden=S.cars.length<2;$('frh').textContent=edit?'Запис':'Сервісний запис';$('delrec').hidden=!edit;$('rerr').hidden=true;
- F.forEach(k=>$('r-'+k).value=d.v[k]||'');$('parts').innerHTML='';(d.parts.length?d.parts:[undefined]).forEach(p=>partRow(p));total();$('dr').showModal();$('dr').scrollTop=0}
+ F.forEach(k=>$('r-'+k).value=d.v[k]||'');$('parts').innerHTML='';(d.parts.length?d.parts:[undefined]).forEach(p=>partRow(p));total();if(!$('dr').open)$('dr').showModal();$('dr').scrollTop=0;was0=snap()}
 // вибір марки, моделі й року зі списку
 const norm=s=>String(s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[\s-]+/g,' ').trim();
 let P={brand:'',model:'',year:''},pk='',pit=[];
@@ -508,7 +510,7 @@ $('f-new').onclick=()=>{choose();$('df').close()};
 $('f-del').onclick=()=>{const id=pcar,c=S.cars.find(c=>c.id===id),was=c?.photo;$('df').close();if(!was)return;delete c.photo;save();draw();toast('Фото прибрано',()=>{const c=S.cars.find(c=>c.id===id);if(c)c.photo=was})};
 $('cars').onclick=e=>{const pb=e.target.closest('[data-ph]');if(pb){pcar=pb.dataset.ph;S.cars.find(c=>c.id===pcar)?.photo?$('df').showModal():choose();return}
  const b=e.target.closest('[data-c]');if(b){S.cur=b.dataset.c;$('q').value=$('ft').value='';keepCur();go('car')}};
-document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{say('perr','');say('pok','');go(b.dataset.go);const u=mode==='in'&&Cloud.user();if(view==='profile'&&u&&!u.emailVerified)u.reload().then(draw).catch(()=>{})});
+document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{if($('dr').open){const d=snap()!==was0?recNow():null;$('dr').close();if(d)toast('Запис не збережено',()=>setTimeout(()=>{openRec(d);was0=''}))}say('perr','');say('pok','');go(b.dataset.go);const u=mode==='in'&&Cloud.user();if(view==='profile'&&u&&!u.emailVerified)u.reload().then(draw).catch(()=>{})});
 $('now').onclick=async e=>{const b=e.target.closest('.vin');if(!b)return go('car');if(!b.dataset.vin)return openCar(car());toast(await copy(b.dataset.vin)?'VIN-код скопійовано':'Не вдалося скопіювати VIN-код')};
 $('toback').onclick=()=>go('garage');
 {const p=[];for(let i=0;i<8;i++)for(const [a,q] of [[-14,7.2],[-9,9.8],[9,9.8],[14,7.2]]){const t=(i*45+a)*Math.PI/180;p.push((12+q*Math.sin(t)).toFixed(2)+' '+(12-q*Math.cos(t)).toFixed(2))}$('gear').setAttribute('d','M'+p.join('L')+'z')}
@@ -516,7 +518,9 @@ $('q').oninput=$('ft').onchange=draw;
 $('addcar').onclick=()=>openCar();$('editcar').onclick=()=>openCar(car());
 const newRec=()=>{const c=car();openRec({edit:null,parts:[],v:{car:c.id,date:iso(new Date()),km:kmOf(c)||'',type:TYPES[0]}})};
 // «+» завжди новий сервісний запис; без авто спершу просимо додати авто
-$('add').onclick=()=>car()?newRec():openCar();
+$('add').onclick=()=>{if($('dr').open){if(!edit)return $('dr').scrollTo({top:0,behavior:'smooth'});if(snap()!==was0&&!confirm('Зміни в цьому записі не збережено. Відкрити новий запис?'))return}car()?newRec():openCar()};
+// відкритий запис перекриває сторінку, тому на цей час переносимо меню всередину нього
+{const nav=$('nav'),home=nav.nextSibling;new MutationObserver(()=>{if($('dr').open){$('dr').append(nav);nav.querySelectorAll('[aria-current]').forEach(b=>b.removeAttribute('aria-current'))}else if(nav.parentNode===$('dr')){home.parentNode.insertBefore(nav,home);draw()}}).observe($('dr'),{attributes:true,attributeFilter:['open']})}
 $('r-car').onchange=e=>{if(!edit)$('r-km').value=kmOf(S.cars.find(c=>c.id===e.target.value))||''};
 $('addpart').onclick=()=>partRow().focus();
 $('fr').oninput=total;
