@@ -167,7 +167,7 @@ input[type=date]{appearance:none;-webkit-appearance:none;text-align:left}
 </form></dialog>
 <dialog id="dc"><form id="fc" novalidate>
 <div class="top"><h2 id="fch">Автомобіль</h2><button type="button" data-x>Закрити</button></div>
-<div class="rows pickrows"><button type="button" id="c-brand"><b>Марка</b><span></span></button><button type="button" id="c-model"><b>Модель</b><span></span></button><button type="button" id="c-year"><b>Рік випуску</b><span></span></button><label id="c-fuelrow"><b>Двигун</b><span></span><select id="c-fuel" aria-label="Двигун"></select></label></div>
+<div class="rows pickrows"><button type="button" id="c-brand"><b>Марка</b><span></span></button><button type="button" id="c-model"><b>Модель</b><span></span></button><button type="button" id="c-year"><b>Рік випуску</b><span></span></button><label id="c-fuelrow"><b>Двигун</b><span></span><select id="c-fuel" aria-label="Двигун"></select></label><label id="c-volrow" hidden><b>Обʼєм двигуна, л</b><input id="c-vol" inputmode="decimal" autocomplete="off" maxlength="6" placeholder="2,0"></label></div>
 <div class="two"><label>Держномер<span class="plin"><span class="ua">UA</span><input id="c-plate" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" placeholder="AA 1111 AA"></span></label><label>Пробіг зараз, км<input id="c-km" inputmode="numeric" autocomplete="off"></label></div>
 <label for="c-vin">VIN-код</label>
 <div class="vinrow"><input id="c-vin" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" placeholder="17 символів"><button type="button" id="vscan" aria-label="Сканувати VIN камерою"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8V5a2 2 0 0 1 2-2h3M16 3h3a2 2 0 0 1 2 2v3M21 16v3a2 2 0 0 1-2 2h-3M8 21H5a2 2 0 0 1-2-2v-3M7 9v6M10.500 9v6M13.500 9v6M17 9v6"/></svg></button></div>
@@ -177,7 +177,7 @@ input[type=date]{appearance:none;-webkit-appearance:none;text-align:left}
 </form></dialog>
 <style>
 .sheet input,.sheet select.f{background:#3a3a3c}
-.pickrows{margin:4px 0 0}#c-fuelrow{position:relative;font-size:16px;cursor:pointer}#c-fuelrow select{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}#c-fuelrow select option{color:#000;background:#fff}#c-fuelrow:focus-within{outline:3px solid #8cc4ff;outline-offset:-3px}.pickrows b{flex:none}.pickrows span{color:var(--link);text-align:right;overflow-wrap:anywhere}.pickrows span::after{content:" ›";color:var(--mut)}.pickrows .none span{color:var(--mut)}
+.pickrows{margin:4px 0 0}#c-fuelrow{position:relative;font-size:16px;cursor:pointer}#c-fuelrow select{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}#c-fuelrow select option{color:#000;background:#fff}#c-volrow{font-size:16px;padding-top:4px;padding-bottom:4px}#c-volrow[hidden]{display:none}#c-volrow input{width:96px;min-height:44px;text-align:right}#c-fuelrow:focus-within{outline:3px solid #8cc4ff;outline-offset:-3px}.pickrows b{flex:none}.pickrows span{color:var(--link);text-align:right;overflow-wrap:anywhere}.pickrows span::after{content:" ›";color:var(--mut)}.pickrows .none span{color:var(--mut)}
 #dp{height:calc(100% - var(--st) - 20px);margin:auto auto 0;border-radius:28px 28px 0 0;overflow:hidden}#dp[open]{display:flex;flex-direction:column}
 @media(min-width:600px){#dp{height:80%;margin:auto;border-radius:28px}}
 #dp::before{content:"";flex:none;width:54px;height:4px;border-radius:2px;background:#6c6c70;margin:6px auto 0}
@@ -467,9 +467,14 @@ $('plist').onclick=e=>{const b=e.target.closest('[data-v]');if(!b)return;const v
 // двигун: рядок як у марки й моделі, а поверх нього невидимий системний список
 const FUEL=['Бензин','Дизель','Електро','Гібрид','Газ / бензин'];
 $('c-fuel').innerHTML='<option value="">Не вказано</option>'+FUEL.map(f=>`<option>${f}</option>`).join('');
-const showFuel=()=>{const v=$('c-fuel').value,b=$('c-fuelrow');b.classList.toggle('none',!v);b.children[1].textContent=v||'Обрати'};
-$('c-fuel').onchange=showFuel;
-function openCar(c){$('c-fuel').value=c?.fuel||'';showFuel();ecar=c?.id||null;$('fch').textContent=c?'Автомобіль':'Нове авто';$('delcar').hidden=!c;$('cerr').hidden=true;P=c?split(c):{brand:'',model:'',year:''};showP();$('c-plate').value=plateText(c?.plate||'');$('c-vin').value=c?.vin||'';vinCount();$('c-km').value=c?kmOf(c):'';$('dc').showModal()}
+const showFuel=()=>{const v=$('c-fuel').value,b=$('c-fuelrow');b.classList.toggle('none',!v);b.children[1].textContent=v||'Обрати';$('c-volrow').hidden=!v||v==='Електро'};
+$('c-fuel').onchange=()=>{showFuel();$('cerr').hidden=true;if(!$('c-volrow').hidden&&!$('c-vol').value)$('c-vol').focus()};
+// обʼєм у літрах; якщо ввели кубічні сантиметри (1598), переводимо в літри (1,6). null = помилка
+const volOf=v=>{v=String(v).trim().replace(',','.');if(!v)return '';let n=/^\d+(\.\d*)?$|^\.\d+$/.test(v)?+v:NaN;if(n>=100)n/=1000;n=Math.round(n*10)/10;return n>=.1&&n<=20?n:null};
+const volText=n=>n?n.toFixed(1).replace('.',','):'';
+$('c-vol').oninput=()=>$('cerr').hidden=true;
+$('c-vol').onblur=e=>{const n=volOf(e.target.value);if(n)e.target.value=volText(n)};
+function openCar(c){$('c-fuel').value=c?.fuel||'';$('c-vol').value=volText(c?.vol);showFuel();ecar=c?.id||null;$('fch').textContent=c?'Автомобіль':'Нове авто';$('delcar').hidden=!c;$('cerr').hidden=true;P=c?split(c):{brand:'',model:'',year:''};showP();$('c-plate').value=plateText(c?.plate||'');$('c-vin').value=c?.vin||'';vinCount();$('c-km').value=c?kmOf(c):'';$('dc').showModal()}
 const fail=(e,t,f)=>{$(e).textContent=t;$(e).hidden=false;$(f).focus()};
 $('r-type').innerHTML=TYPES.map(t=>`<option>${t}</option>`).join('');$('ft').innerHTML='<option value="">Усі роботи</option>'+$('r-type').innerHTML;
 // фото авто: обрізаємо й зменшуємо на пристрої, щоб займало мало місця, і зберігаємо разом з авто
@@ -528,7 +533,8 @@ $('fc').onsubmit=e=>{e.preventDefault();if(!P.brand)return fail('cerr','Обер
  const pt=plateText($('c-plate').value),was=ecar?plateText(S.cars.find(c=>c.id===ecar)?.plate||''):'';
  if(pt&&pt!==was&&!PL.test(pt.replace(/ /g,'')))return fail('cerr','Номер має бути такого вигляду: AA 1111 AA','c-plate');
  const vin=vinText($('c-vin').value);if(vin&&vin.length!==17&&!(P.year&&P.year<1981))return fail('cerr',`У VIN-коді має бути 17 символів, а зараз ${vin.length}`,'c-vin');
- const n={name:(P.brand+' '+P.model).trim(),...P,fuel:$('c-fuel').value,plate:pt,vin,km:int($('c-km').value)};
+ const vol=$('c-volrow').hidden?'':volOf($('c-vol').value);if(vol===null)return fail('cerr','Вкажи обʼєм двигуна в літрах, наприклад 1,6','c-vol');
+ const n={name:(P.brand+' '+P.model).trim(),...P,fuel:$('c-fuel').value,vol,plate:pt,vin,km:int($('c-km').value)};
  if(ecar)Object.assign(S.cars.find(c=>c.id===ecar),n);else{n.id=uid();S.cars.push(n);S.cur=n.id;view='car'}
  save();$('dc').close();draw();toast('Збережено')};
 $('delcar').onclick=()=>{const oc=S.cars.filter(c=>c.id===ecar),or=S.recs.filter(r=>r.car===ecar);S.cars=S.cars.filter(c=>c.id!==ecar);S.recs=S.recs.filter(r=>r.car!==ecar);view='garage';save();$('dc').close();draw();toast('Авто видалено',()=>{S.cars=S.cars.concat(oc);S.recs=S.recs.concat(or);S.cur=oc[0]?.id})};
