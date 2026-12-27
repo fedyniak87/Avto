@@ -147,7 +147,12 @@ input,select.f,textarea{width:100%;min-height:46px;padding:9px 12px;border:1px s
 <button type="button" id="p-out" style="width:100%"></button></section>
 <section data-page="settings" hidden><div class="head"><h1>Налаштування</h1></div>
 <div class="box" id="theme" role="radiogroup" aria-labelledby="thl"><b id="thl">Тема</b><div class="seg"><button type="button" role="radio" data-th="dark"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.500A8.500 8.500 0 0 1 9.500 4a8.500 8.500 0 1 0 10.500 10.500z"/></svg>Темна</button><button type="button" role="radio" data-th="light"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.500v2M12 19.500v2M2.500 12h2M19.500 12h2M5.300 5.300l1.400 1.400M17.300 17.300l1.400 1.400M5.300 18.700l1.400-1.400M17.300 6.700l1.400-1.400"/></svg>Світла</button></div></div>
-<div class="rows"><button id="s-name"><b>Змінити імʼя</b><span>›</span></button><button id="s-pass"><b>Змінити пароль</b><span>›</span></button><button id="s-del"><b style="color:var(--hot)">Видалити акаунт</b><span>›</span></button></div></section>
+<div class="rows"><button id="s-name"><b>Змінити імʼя</b><span>›</span></button><button id="s-pass"><b>Змінити пароль</b><span>›</span></button><button id="s-del"><b style="color:var(--hot)">Видалити акаунт</b><span>›</span></button></div>
+<div class="rows" id="admrow" hidden><button id="s-adm"><b>Адмін-панель</b><span>›</span></button></div></section>
+<section data-page="admin" hidden><div class="head"><h1>Адмін-панель</h1></div>
+<p id="admerr" class="err" role="alert" hidden></p>
+<div class="rows" id="admsum"></div><h2 id="admh" style="font-size:18px;margin:4px 0 10px" hidden>Скільки авто в людей</h2><div class="rows" id="admcars"></div>
+<button type="button" id="adm-re" style="width:100%">Оновити</button></section>
 </main>
 <nav id="nav" aria-label="Меню"><div>
 <button data-go="garage"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21V9l9-6 9 6v12M7 21v-9h10v9M7 16.500h10"/></svg>Гараж</button>
@@ -602,7 +607,7 @@ $('f-new').onclick=()=>{choose();$('df').close()};
 $('f-del').onclick=()=>{const id=pcar,c=S.cars.find(c=>c.id===id),was=c?.photo;$('df').close();if(!was)return;delete c.photo;save();draw();toast('Фото прибрано',()=>{const c=S.cars.find(c=>c.id===id);if(c)c.photo=was})};
 $('cars').onclick=e=>{const pb=e.target.closest('[data-ph]');if(pb){pcar=pb.dataset.ph;S.cars.find(c=>c.id===pcar)?.photo?$('df').showModal():choose();return}
  const b=e.target.closest('[data-c]');if(b){S.cur=b.dataset.c;$('q').value=$('ft').value='';keepCur();go('car')}};
-document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{if($('dr').open){const d=snap()!==was0?recNow():null;$('dr').close();if(d)toast('Запис не збережено',()=>setTimeout(()=>{openRec(d);was0=''}))}say('perr','');say('pok','');go(b.dataset.go);const u=mode==='in'&&Cloud.user();if(view==='profile'&&u&&!u.emailVerified)u.reload().then(draw).catch(()=>{})});
+document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{if($('dr').open){const d=snap()!==was0?recNow():null;$('dr').close();if(d)toast('Запис не збережено',()=>setTimeout(()=>{openRec(d);was0=''}))}say('perr','');say('pok','');go(b.dataset.go);if(view==='settings')admCheck();const u=mode==='in'&&Cloud.user();if(view==='profile'&&u&&!u.emailVerified)u.reload().then(draw).catch(()=>{})});
 $('now').onclick=async e=>{if(e.target.closest('.more')){spec=!spec;draw();$('now').querySelector('.more').focus({preventScroll:true});return}if(e.target.closest('.spec'))return;const b=e.target.closest('.vin');if(!b)return go('car');if(!b.dataset.vin)return openCar(car());toast(await copy(b.dataset.vin)?'VIN-код скопійовано':'Не вдалося скопіювати VIN-код')};
 $('toback').onclick=()=>go('garage');
 // тема: запам’ятовуємо на цьому пристрої, застосовує її скрипт на початку сторінки
@@ -692,6 +697,18 @@ $('p-ver').onclick=e=>{say('perr','');busy(e.target,()=>Cloud.verify()).then(()=
 const needAcc=f=>()=>mode==='in'?f():toast('Стане доступно, коли створиш акаунт');
 $('s-name').onclick=needAcc(()=>{const n=prompt('Твоє імʼя',Cloud.user().displayName||'')?.trim().slice(0,60);if(!n)return;
  busy($('s-name'),()=>Cloud.rename(n)).then(()=>{draw();toast('Імʼя збережено')},x=>toast(why(x)))});
+// ---- адмін-панель: рядок у налаштуваннях бачить лише той, кому правила бази дозволяють читати stats
+let adm=null;
+async function admCheck(){const u=mode==='in'&&Cloud.user();if(!u){$('admrow').hidden=true;return}
+ if(adm!==u.uid){$('admrow').hidden=true;if(!await Cloud.isAdmin()||Cloud.user()?.uid!==u.uid)return;adm=u.uid}$('admrow').hidden=false}
+async function admLoad(){say('admerr','');try{const L=await Cloud.stats(),day=864e5,now=Date.now(),row=(a,b)=>`<div><b>${a}</b><span>${b}</span></div>`;
+  const cars=L.reduce((a,x)=>a+x.cars,0),act=d=>L.filter(x=>now-x.seen<d*day).length;
+  $('admsum').innerHTML=row('Користувачів',fmt(L.length))+row('Авто разом',fmt(cars))+row('Заходили за 7 днів',fmt(act(7)))+row('Заходили за 30 днів',fmt(act(30)))+row('Нових за 7 днів',fmt(L.filter(x=>now-x.since<7*day).length));
+  const by=new Map();L.forEach(x=>by.set(x.cars,(by.get(x.cars)||0)+1));
+  $('admh').hidden=!L.length;$('admcars').innerHTML=[...by].sort((a,b)=>a[0]-b[0]).map(([n,k])=>row(n?n+' авто':'Без авто','Людей: '+fmt(k))).join('')}
+ catch(e){say('admerr','Не вдалося завантажити. Перевір інтернет і спробуй ще раз')}}
+$('s-adm').onclick=()=>{go('admin');admLoad()};
+$('adm-re').onclick=e=>busy(e.target,admLoad);
 $('s-pass').onclick=needAcc(()=>busy($('s-pass'),()=>Cloud.reset(Cloud.user().email)).then(()=>toast('Лист для зміни пароля надіслано на твою пошту'),x=>toast(why(x))));
 $('s-del').onclick=needAcc(()=>{$('p-pass').value='';say('derr','');$('dd').showModal()});
 $('p-out').onclick=e=>mode!=='in'?$('clear').onclick():busy(e.target,async()=>{say('perr','');
