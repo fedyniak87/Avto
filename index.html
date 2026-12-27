@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="uk"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Сервісна книжка авто</title>
+<meta name="description" content="Дата, пробіг, вид ремонту, запчастини з цінами, історія та витрати на авто.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#0057a8">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Авто">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#10151c);--ink:light-dark(#14202e,#eef3f8);--mut:light-dark(#53606e,#a9b5c2);--line:light-dark(#d6dde5,#2d3844);--soft:light-dark(#eef4fb,#1a232e);--blue:light-dark(#0057a8,#004a90);--link:light-dark(#0057a8,#7dbcff);--hot:light-dark(#c93a00,#ff8a5c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Golos Text",system-ui,sans-serif;overflow-x:clip;padding-bottom:96px}
+.in{max-width:720px;margin:auto;padding:0 16px}
+h1,h2,p{margin:0}h2{font-size:22px;line-height:1.2;margin:32px 0 12px}
+button,input,select,textarea{font:inherit;color:inherit}
+button{min-height:44px;border:0;border-radius:10px;padding:8px 16px;background:var(--soft);font-weight:600;cursor:pointer}
+button.main{background:#c93a00;color:#fff}button.txt{background:none;color:var(--link);padding:8px 4px}
+:focus-visible{outline:3px solid #ff8a5c;outline-offset:2px}
+small,.mut{color:var(--mut);font-size:14px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+header{background:var(--blue);color:#fff;padding:20px 0 26px}
+header .row{display:flex;gap:8px;align-items:center;justify-content:space-between}
+header h1{font-size:18px;font-weight:600}
+header select{appearance:none;background:none;border:0;color:#fff;font-size:30px;font-weight:800;padding:0;height:48px;max-width:100%;text-overflow:ellipsis}
+header option{color:#14202e;background:#fff;font-size:16px}
+header button{background:#ffffff26;color:#fff}
+#odo{display:flex;gap:4px;align-items:center;margin:14px 0 10px}
+#odo b{flex:0 1 54px;height:76px;display:grid;place-items:center;border-radius:7px;font-size:44px;font-weight:800;background:linear-gradient(#05080c,#343c46 48%,#1a2028 52%,#05080c);box-shadow:inset 0 0 0 1px #0008}
+#odo span{margin-left:8px;font-size:22px;font-weight:600}
+#demo{background:var(--soft);padding:10px 0}#demo .in{display:flex;gap:10px;align-items:center;justify-content:space-between}
+</style>
+<header><div class="in">
+<div class="row"><h1>Сервісна книжка</h1><button id="addcar">+ Авто</button></div>
+<div class="row"><select id="car" aria-label="Автомобіль"></select><button id="editcar">Змінити</button></div>
+<div id="odo" role="img"></div><p id="plate"></p>
+</div></header>
+<div id="demo" hidden><div class="in"><small>Це приклади записів, щоб побачити, як усе працює.</small><button id="clear">Почати свою</button></div></div>
+<style>
+.next{display:grid;grid-template-columns:1fr auto;gap:2px 12px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}
+.next b{display:block}.late{color:var(--hot);font-weight:600}
+#find{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px}
+input,select.f,textarea{width:100%;min-height:46px;padding:9px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg)}
+.yr{display:flex;justify-content:space-between;background:var(--soft);border-radius:8px;padding:6px 12px;margin-top:14px;font-weight:600}
+.rec{display:block;width:100%;text-align:left;background:none;border-radius:0;border-bottom:1px solid var(--line);padding:14px 0;font-weight:400}
+.rec .t{display:flex;justify-content:space-between;gap:12px;font-weight:600;font-size:17px}.rec .t b{white-space:nowrap}
+.bar{margin:10px 0}.bar p{display:flex;justify-content:space-between;gap:12px}.bar i{display:block;height:12px;border-radius:3px;background:var(--link);min-width:3px}
+#sum{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px}#sum b{display:block;font-size:26px;line-height:1.2}
+.add{position:fixed;left:0;right:0;bottom:0;padding:12px 16px calc(12px + env(safe-area-inset-bottom,0px));background:var(--bg);border-top:1px solid var(--line)}
+.add button{display:block;width:100%;max-width:688px;margin:auto;min-height:52px;font-size:18px}
+#toast{position:fixed;left:16px;right:16px;bottom:92px;max-width:480px;margin:auto;background:#14202e;color:#fff;border-radius:12px;padding:8px 8px 8px 16px;display:flex;justify-content:space-between;align-items:center;box-shadow:0 4px 16px #0005}#toast button{background:#ffffff26;color:#fff}
+</style>
+<main class="in">
+<section id="nextbox"><h2>Що далі</h2><div id="next"></div></section>
+<h2>Історія</h2>
+<div id="find"><input id="q" type="search" placeholder="Пошук" aria-label="Пошук"><select id="ft" class="f" aria-label="Вид робіт"></select></div>
+<div id="list"></div>
+<section id="money"><h2>Витрати</h2><div id="sum"></div><div id="bars"></div></section>
+</main>
+<div class="add"><button id="add" class="main">Додати запис</button></div>
+<div id="toast" role="status" hidden><span></span><button id="undo">Повернути</button></div>
+<style>
+dialog{border:0;padding:0;width:100%;max-width:560px;max-height:100%;height:100%;margin:auto;background:var(--bg);color:var(--ink)}
+@media(min-width:600px){dialog{height:auto;max-height:92%;border-radius:16px}}
+dialog::backdrop{background:#0008}
+form{padding:0 16px 24px;display:grid;gap:14px}
+.top{position:sticky;top:0;z-index:1;background:var(--bg);display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}.top h2{margin:0}
+label{display:grid;gap:4px;font-weight:600;font-size:15px}label input,label textarea,label select{font-weight:400;font-size:16px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+fieldset{border:0;margin:0;padding:0}legend{font-weight:600;font-size:15px;padding:0 0 4px}
+.part{display:grid;grid-template-columns:1fr 100px 44px;gap:6px;margin-bottom:6px}.part button{padding:0}
+#tot{display:flex;justify-content:space-between;font-size:20px;font-weight:800;border-top:2px solid var(--ink);padding-top:10px}
+.err{color:var(--hot);font-weight:600}
+input[type=date]{appearance:none;-webkit-appearance:none;text-align:left}
+</style>
+<dialog id="dr"><form id="fr" novalidate>
+<div class="top"><h2 id="frh">Новий запис</h2><button type="button" data-x>Закрити</button></div>
+<div class="two"><label>Дата<input id="r-date" type="date"></label><label>Пробіг, км<input id="r-km" inputmode="numeric" autocomplete="off"></label></div>
+<label>Вид робіт<select id="r-type" class="f"></select></label>
+<label>Що зробили<input id="r-title" autocomplete="off" placeholder="Наприклад, заміна мастила"></label>
+<fieldset><legend>Запчастини та ціна, ₴</legend><div id="parts"></div><button type="button" id="addpart" class="txt">+ Ще запчастина</button></fieldset>
+<div class="two"><label>Робота, ₴<input id="r-work" inputmode="decimal" autocomplete="off"></label><label>СТО або майстер<input id="r-shop" autocomplete="off"></label></div>
+<div id="tot"><span>Разом</span><span id="totv"></span></div>
+<fieldset><legend>Коли повторити (за бажанням)</legend><div class="two"><label class="mut">На пробігу, км<input id="r-nkm" inputmode="numeric" autocomplete="off"></label><label class="mut">До дати<input id="r-ndate" type="date"></label></div></fieldset>
+<label>Нотатка<textarea id="r-note" rows="2"></textarea></label>
+<p id="rerr" class="err" role="alert" hidden></p>
+<button class="main">Зберегти</button><button type="button" id="delrec" class="txt">Видалити запис</button>
+</form></dialog>
+<dialog id="dc"><form id="fc" novalidate>
+<div class="top"><h2 id="fch">Автомобіль</h2><button type="button" data-x>Закрити</button></div>
+<label>Марка і модель<input id="c-name" autocomplete="off" placeholder="Наприклад, Skoda Octavia"></label>
+<div class="two"><label>Держномер<input id="c-plate" autocomplete="off"></label><label>Пробіг зараз, км<input id="c-km" inputmode="numeric" autocomplete="off"></label></div>
+<p id="cerr" class="err" role="alert" hidden></p>
+<button class="main">Зберегти</button><button type="button" id="delcar" class="txt">Видалити авто і всі його записи</button>
+</form></dialog>
+<script>
+{
+const $=i=>document.getElementById(i),K='svc1';
+const TYPES=['Планове ТО','Двигун','Гальма','Підвіска і кермо','Коробка передач','Електрика','Шини та диски','Кузов і салон','Інше'];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
+const num=v=>Math.max(0,parseFloat(String(v).replace(/[^\d.,]/g,'').replace(',','.'))||0),int=v=>+String(v).replace(/\D/g,'')||0;
+const fmt=n=>Math.round(n).toLocaleString('uk-UA'),uah=n=>fmt(n)+' ₴';
+const iso=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,0)}-${String(d.getDate()).padStart(2,0)}`;
+const shift=n=>{const d=new Date();d.setDate(d.getDate()+n);return iso(d)};
+const dmy=s=>s.split('-').reverse().join('.'),uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const cost=r=>r.parts.reduce((a,p)=>a+p.price,0)+r.work;
+const demo=()=>({demo:true,cur:'c1',cars:[{id:'c1',name:'Skoda Octavia',plate:'AA 1234 BB',km:148620}],recs:[
+{id:'a',car:'c1',date:shift(-38),km:147300,type:TYPES[0],title:'Заміна мастила і фільтрів',parts:[{name:'Мастило 5W-30, 5 л',price:1850},{name:'Масляний фільтр',price:320},{name:'Повітряний фільтр',price:410}],work:700,shop:'СТО на Київській',nkm:157300,ndate:shift(327),note:''},
+{id:'b',car:'c1',date:shift(-120),km:143900,type:TYPES[2],title:'Передні гальмівні колодки',parts:[{name:'Колодки, комплект',price:1650}],work:600,shop:'СТО на Київській',nkm:0,ndate:'',note:'Диски ще в нормі'},
+{id:'c',car:'c1',date:shift(-300),km:138200,type:TYPES[5],title:'Новий акумулятор',parts:[{name:'Акумулятор 72 А·год',price:4200}],work:0,shop:'',nkm:0,ndate:'',note:'Гарантія 2 роки'},
+{id:'d',car:'c1',date:shift(-420),km:133500,type:TYPES[3],title:'Стійки стабілізатора',parts:[{name:'Стійка, 2 шт.',price:980}],work:500,shop:'',nkm:148000,ndate:'',note:''}]});
+let S,edit=null,ecar=null,back=null,tm;
+try{S=JSON.parse(localStorage.getItem(K))}catch(e){}
+if(!S||!Array.isArray(S.cars))S=demo();
+const save=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){toast('Не вдалося зберегти на цьому пристрої')}};
+const car=()=>S.cars.find(c=>c.id===S.cur)||S.cars[0],recs=()=>S.recs.filter(r=>r.car===S.cur);
+const kmNow=()=>Math.max(car()?.km||0,...recs().map(r=>r.km));
+function toast(t,u){back=u||null;$('toast').firstChild.textContent=t;$('undo').hidden=!u;$('toast').hidden=false;clearTimeout(tm);tm=setTimeout(()=>$('toast').hidden=true,7000)}
+function draw(){
+ const c=car();if(c)S.cur=c.id;
+ $('demo').hidden=!S.demo;$('car').hidden=$('editcar').hidden=!c;$('add').textContent=c?'Додати запис':'Додати авто';
+ $('car').innerHTML=S.cars.map(x=>`<option value="${esc(x.id)}"${x===c?' selected':''}>${esc(x.name)}${S.cars.length>1?' ▾':''}</option>`).join('');
+ const km=c?kmNow():0;$('odo').innerHTML=[...String(km).padStart(6,'0')].map(d=>`<b>${d}</b>`).join('')+'<span>км</span>';$('odo').ariaLabel=`Пробіг ${km} км`;
+ $('plate').textContent=c?c.plate:'Додай своє авто, щоб почати';
+ const all=recs().sort((a,b)=>b.date.localeCompare(a.date)||b.km-a.km),today=iso(new Date());
+ const nx=all.filter(r=>(r.nkm||r.ndate)&&!r.ndone).map(r=>({r,left:r.nkm?r.nkm-km:Infinity,late:(r.nkm&&r.nkm<=km)||(r.ndate&&r.ndate<=today)})).sort((a,b)=>b.late-a.late||a.left-b.left);
+ $('nextbox').hidden=!nx.length;
+ $('next').innerHTML=nx.map(({r,left,late})=>`<div class="next"><div><b>${esc(r.title)}</b><span class="${late?'late':'mut'}">${[r.nkm?(left>0?`через ${fmt(left)} км`:`пора: пробіг ${fmt(r.nkm)} км уже минув`):'',r.ndate?(r.ndate<=today?'термін минув ':'до ')+dmy(r.ndate):''].filter(Boolean).join(', ')}</span></div><button data-done="${esc(r.id)}">Зроблено</button></div>`).join('');
+ const q=$('q').value.trim().toLowerCase(),ft=$('ft').value;
+ const L=all.filter(r=>(!ft||r.type===ft)&&(!q||[r.title,r.type,r.shop,r.note,...r.parts.map(p=>p.name)].join(' ').toLowerCase().includes(q)));
+ let y='',h='';
+ for(const r of L){const ry=r.date.slice(0,4);if(ry!==y){y=ry;h+=`<div class="yr"><span>${y}</span><span>${uah(L.filter(x=>x.date.startsWith(y)).reduce((a,x)=>a+cost(x),0))}</span></div>`}
+  h+=`<button class="rec" data-r="${esc(r.id)}"><span class="t"><span>${esc(r.title)}</span><b>${uah(cost(r))}</b></span><span class="mut">${dmy(r.date)}, ${fmt(r.km)} км, ${esc(r.type)}${r.parts.length?'<br>'+esc(r.parts.map(p=>p.name).join(', ')):''}</span></button>`}
+ $('list').innerHTML=h||`<p class="mut">${all.length?'Нічого не знайдено.':'Записів ще немає. Перший з’явиться тут, щойно ти його додаси.'}</p>`;
+ $('find').hidden=!all.length;$('money').hidden=!all.length;
+ const Y=today.slice(0,4),sum=a=>a.reduce((s,r)=>s+cost(r),0),T=sum(all);
+ $('sum').innerHTML=`<div><small>За ${Y} рік</small><b>${uah(sum(all.filter(r=>r.date.startsWith(Y))))}</b></div><div><small>За весь час</small><b>${uah(T)}</b></div>`;
+ const by=TYPES.map(t=>[t,sum(all.filter(r=>r.type===t))]).filter(x=>x[1]).sort((a,b)=>b[1]-a[1]);
+ $('bars').innerHTML=by.map(([t,v])=>`<div class="bar"><p><span>${t}</span><b>${uah(v)}</b></p><i style="width:${v/by[0][1]*100}%"></i></div>`).join('');
+}
+const F=['date','km','type','title','work','shop','nkm','ndate','note'];
+const partRow=(p={name:'',price:''})=>{const d=document.createElement('div');d.className='part';d.innerHTML='<input aria-label="Назва запчастини" placeholder="Назва"><input aria-label="Ціна" placeholder="Ціна" inputmode="decimal"><button type="button" aria-label="Прибрати запчастину">×</button>';const [a,b,x]=d.children;a.value=p.name;b.value=p.price||'';x.onclick=()=>{d.remove();total()};$('parts').append(d);return a};
+const parts=()=>[...$('parts').children].map(d=>({name:d.children[0].value.trim(),price:num(d.children[1].value)}));
+const total=()=>$('totv').textContent=uah(parts().reduce((a,p)=>a+p.price,0)+num($('r-work').value));
+const read=()=>({v:Object.fromEntries(F.map(k=>[k,$('r-'+k).value])),parts:parts(),edit});
+function openRec(d){edit=d.edit;$('frh').textContent=edit?'Запис':'Новий запис';$('delrec').hidden=!edit;$('rerr').hidden=true;
+ F.forEach(k=>$('r-'+k).value=d.v[k]||'');$('parts').innerHTML='';(d.parts.length?d.parts:[undefined]).forEach(p=>partRow(p));total();$('dr').showModal();$('dr').scrollTop=0}
+function openCar(c){ecar=c?.id||null;$('fch').textContent=c?'Автомобіль':'Нове авто';$('delcar').hidden=!c;$('cerr').hidden=true;$('c-name').value=c?.name||'';$('c-plate').value=c?.plate||'';$('c-km').value=c?kmNow():'';$('dc').showModal()}
+const fail=(e,t,f)=>{$(e).textContent=t;$(e).hidden=false;$(f).focus()};
+$('r-type').innerHTML=TYPES.map(t=>`<option>${t}</option>`).join('');$('ft').innerHTML='<option value="">Усі роботи</option>'+$('r-type').innerHTML;
+$('car').onchange=e=>{S.cur=e.target.value;save();draw()};
+$('q').oninput=$('ft').onchange=draw;
+$('addcar').onclick=()=>openCar();$('editcar').onclick=()=>openCar(car());
+$('add').onclick=()=>car()?openRec({edit:null,parts:[],v:{date:iso(new Date()),km:kmNow()||'',type:TYPES[0]}}):openCar();
+$('addpart').onclick=()=>partRow().focus();
+$('fr').oninput=total;
+document.querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>b.closest('dialog').close());
+$('list').onclick=e=>{const b=e.target.closest('[data-r]');if(!b)return;const r=S.recs.find(x=>x.id===b.dataset.r);openRec({edit:r.id,parts:r.parts,v:r})};
+$('next').onclick=e=>{const b=e.target.closest('[data-done]');if(!b)return;const r=S.recs.find(x=>x.id===b.dataset.done);r.ndone=true;save();draw();toast('Нагадування прибрано',()=>r.ndone=false)};
+$('fr').onsubmit=e=>{e.preventDefault();const {v}=read();
+ if(!v.date)return fail('rerr','Вкажи дату','r-date');if(!int(v.km))return fail('rerr','Вкажи пробіг','r-km');if(!v.title.trim())return fail('rerr','Напиши, що зробили','r-title');
+ const old=S.recs.find(r=>r.id===edit),n={id:edit||uid(),car:old?.car||S.cur,date:v.date,km:int(v.km),type:v.type,title:v.title.trim(),parts:parts().filter(p=>p.name||p.price).map(p=>({name:p.name||'Запчастина',price:p.price})),work:num(v.work),shop:v.shop.trim(),nkm:int(v.nkm),ndate:v.ndate,note:v.note.trim()};
+ if(old&&old.ndone&&old.nkm===n.nkm&&old.ndate===n.ndate)n.ndone=true;
+ S.recs=S.recs.filter(r=>r.id!==n.id).concat(n);save();$('dr').close();draw();toast('Збережено')};
+$('delrec').onclick=()=>{const b=S.recs;S.recs=b.filter(r=>r.id!==edit);save();$('dr').close();draw();toast('Запис видалено',()=>S.recs=b)};
+$('fc').onsubmit=e=>{e.preventDefault();const name=$('c-name').value.trim();if(!name)return fail('cerr','Напиши марку і модель','c-name');
+ const n={name,plate:$('c-plate').value.trim(),km:int($('c-km').value)};
+ if(ecar)Object.assign(S.cars.find(c=>c.id===ecar),n);else{if(S.demo)S={cars:[],recs:[]};n.id=uid();S.cars.push(n);S.cur=n.id}
+ save();$('dc').close();draw();toast('Збережено')};
+$('delcar').onclick=()=>{const o=JSON.stringify(S);S.cars=S.cars.filter(c=>c.id!==ecar);S.recs=S.recs.filter(r=>r.car!==ecar);save();$('dc').close();draw();toast('Авто видалено',()=>S=JSON.parse(o))};
+$('clear').onclick=()=>{const o=S;S={cars:[],recs:[]};save();draw();toast('Приклади прибрано',()=>S=o);openCar()};
+$('undo').onclick=()=>{back?.();back=null;$('toast').hidden=true;save();draw()};
+draw();
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+</script></body></html>
