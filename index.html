@@ -25,25 +25,46 @@ button.main{background:#c93a00;color:#fff}button.txt{background:none;color:var(-
 :focus-visible{outline:3px solid #ff8a5c;outline-offset:2px}
 small,.mut{color:var(--mut);font-size:14px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-</style></head><body>
+</style></head><body data-mode="load">
 <style>
 header{background:var(--blue);color:#fff;padding:20px 0 26px}
 header .row{display:flex;gap:8px;align-items:center;justify-content:space-between}
 header h1{font-size:18px;font-weight:600}
 header select{appearance:none;background:none;border:0;color:#fff;font-size:30px;font-weight:800;padding:0;height:48px;max-width:100%;text-overflow:ellipsis}
 header option{color:#14202e;background:#fff;font-size:16px}
-header button{background:#ffffff26;color:#fff}
+header button{background:#ffffff26;color:#fff}.hb{display:flex;gap:8px}
+body[data-mode=load]>:not(#auth),body[data-mode=out]>:not(#auth):not(dialog){display:none!important}
+body[data-mode=in]>#auth,body[data-mode=demo]>#auth{display:none}
+#auth{max-width:440px;margin:auto;padding:max(32px,env(safe-area-inset-top)) 16px 32px}
+#auth .logo{display:block;width:96px;height:96px;border-radius:22px;margin:0 auto 12px}
+#auth h1{font-size:26px;line-height:1.2;text-align:center}#auth>p{text-align:center;margin:6px 0 20px}
+#auth form{padding:0}#auth input,#pa input{font-size:16px}
+#auth .alt{display:grid;gap:4px;margin-top:12px;justify-items:center}
+#auth button[disabled],#pa button[disabled]{opacity:.55}
+.ok{color:light-dark(#1b7a43,#6fd39a);font-weight:600}
+.show input{width:20px;min-height:20px;height:20px;vertical-align:-4px;margin-right:6px}.show{font-weight:400}
+#who{overflow-wrap:anywhere;font-weight:600}
 #odo{display:flex;gap:4px;align-items:center;margin:14px 0 10px}
 #odo b{flex:0 1 54px;height:76px;display:grid;place-items:center;border-radius:7px;font-size:44px;font-weight:800;background:linear-gradient(#05080c,#343c46 48%,#1a2028 52%,#05080c);box-shadow:inset 0 0 0 1px #0008}
 #odo span{margin-left:8px;font-size:22px;font-weight:600}
-#demo{background:var(--soft);padding:10px 0}#demo .in{display:flex;gap:10px;align-items:center;justify-content:space-between}
+#demo,#move{background:var(--soft);padding:10px 0}#demo .in,#move .in{display:flex;gap:10px;align-items:center;justify-content:space-between}
 </style>
+<div id="auth"><img class="logo" src="icon-192.png" alt=""><h1>Сервісна книжка</h1><p id="ahint" class="mut">Завантажую…</p>
+<div id="abox" hidden><form id="fa" novalidate>
+<label>Пошта<input id="a-mail" type="email" autocomplete="username" autocapitalize="none" spellcheck="false" inputmode="email"></label>
+<label>Пароль<input id="a-pass" type="password" autocomplete="current-password"></label>
+<label class="show"><span><input id="a-see" type="checkbox"> Показати пароль</span></label>
+<p id="aerr" class="err" role="alert" hidden></p><p id="aok" class="ok" role="status" hidden></p>
+<button class="main" id="a-go">Увійти</button></form>
+<div class="alt"><button type="button" class="txt" id="a-swap"></button><button type="button" class="txt" id="a-forgot">Забули пароль?</button><button type="button" class="txt" id="a-demo">Подивитися приклад без акаунта</button></div>
+</div></div>
 <header><div class="in">
-<div class="row"><h1>Сервісна книжка</h1><button id="addcar">+ Авто</button></div>
+<div class="row"><h1>Сервісна книжка</h1><span class="hb"><button id="addcar">+ Авто</button><button id="acc">Акаунт</button></span></div>
 <div class="row"><select id="car" aria-label="Автомобіль"></select><button id="editcar">Змінити</button></div>
 <div id="odo" role="img"></div><p id="plate"></p>
 </div></header>
-<div id="demo" hidden><div class="in"><small>Це приклади записів, щоб побачити, як усе працює.</small><button id="clear">Почати свою</button></div></div>
+<div id="demo" hidden><div class="in"><small>Це приклади записів, щоб побачити, як усе працює.</small><button id="clear">Створити акаунт</button></div></div>
+<div id="move" class="bar2" hidden><div class="in"><small></small><button id="movego">Перенести</button></div></div>
 <style>
 .next{display:grid;grid-template-columns:1fr auto;gap:2px 12px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}
 .next b{display:block}.late{color:var(--hot);font-weight:600}
@@ -101,6 +122,17 @@ input[type=date]{appearance:none;-webkit-appearance:none;text-align:left}
 <p id="cerr" class="err" role="alert" hidden></p>
 <button class="main">Зберегти</button><button type="button" id="delcar" class="txt">Видалити авто і всі його записи</button>
 </form></dialog>
+<dialog id="da"><form id="pa" novalidate>
+<div class="top"><h2>Акаунт</h2><button type="button" data-x>Закрити</button></div>
+<p id="who"></p>
+<div id="unver"><p class="mut">Пошту ще не підтверджено. Відкрий лист від нас і натисни посилання, перевір також «Спам».</p><button type="button" id="p-ver" class="txt">Надіслати лист ще раз</button></div>
+<button type="button" id="p-out">Вийти</button>
+<fieldset><legend>Видалити акаунт</legend><p class="mut">Зникнуть акаунт, усі авто й записи. Повернути їх буде неможливо.</p>
+<label>Пароль для підтвердження<input id="p-pass" type="password" autocomplete="current-password"></label></fieldset>
+<p id="perr" class="err" role="alert" hidden></p><p id="pok" class="ok" role="status" hidden></p>
+<button type="button" id="p-del" class="txt" style="color:var(--hot)">Видалити акаунт назавжди</button>
+</form></dialog>
+<script src="cloud.js"></script>
 <script>
 {
 const $=i=>document.getElementById(i),K='svc1';
@@ -118,18 +150,23 @@ const demo=()=>({demo:true,cur:'c1',cars:[{id:'c1',name:'Skoda Octavia',plate:'A
 {id:'c',car:'c1',date:shift(-300),km:138200,type:TYPES[5],title:'Новий акумулятор',parts:[{name:'Акумулятор 72 А·год',price:4200}],work:0,shop:'',nkm:0,ndate:'',note:'Гарантія 2 роки'},
 {id:'d',car:'c1',date:shift(-420),km:133500,type:TYPES[3],title:'Стійки стабілізатора',parts:[{name:'Стійка, 2 шт.',price:980}],work:500,shop:'',nkm:148000,ndate:'',note:''}]});
 let S,edit=null,ecar=null,back=null,tm;
-try{S=JSON.parse(localStorage.getItem(K))}catch(e){}
-if(!S||!Array.isArray(S.cars))S=demo();
-const save=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){toast('Не вдалося зберегти на цьому пристрої')}};
+S={cars:[],recs:[]};
+// режим: load (завантаження), out (вхід), demo (приклад, нічого не зберігає), in (акаунт)
+let mode='load',ready=false;
+const setMode=m=>{mode=m;document.body.dataset.mode=m};
+const save=()=>{if(mode!=='in')return;try{localStorage.setItem('svc-cur',S.cur||'')}catch(e){}
+ Cloud.push(S).catch(()=>toast('Не вдалося зберегти в хмарі. Спробуй ще раз'))};
 const car=()=>S.cars.find(c=>c.id===S.cur)||S.cars[0],recs=()=>S.recs.filter(r=>r.car===S.cur);
 const kmNow=()=>Math.max(car()?.km||0,...recs().map(r=>r.km));
 function toast(t,u){back=u||null;$('toast').firstChild.textContent=t;$('undo').hidden=!u;$('toast').hidden=false;clearTimeout(tm);tm=setTimeout(()=>$('toast').hidden=true,7000)}
 function draw(){
+ if(mode!=='in'&&mode!=='demo')return;
  const c=car();if(c)S.cur=c.id;
+ const wait=mode==='in'&&!ready;$('acc').hidden=mode!=='in';$('addcar').hidden=wait;document.querySelector('.add').hidden=wait;
  $('demo').hidden=!S.demo;$('car').hidden=$('editcar').hidden=!c;$('add').textContent=c?'Додати запис':'Додати авто';
  $('car').innerHTML=S.cars.map(x=>`<option value="${esc(x.id)}"${x===c?' selected':''}>${esc(x.name)}${S.cars.length>1?' ▾':''}</option>`).join('');
  const km=c?kmNow():0;$('odo').innerHTML=[...String(km).padStart(6,'0')].map(d=>`<b>${d}</b>`).join('')+'<span>км</span>';$('odo').ariaLabel=`Пробіг ${km} км`;
- $('plate').textContent=c?c.plate:'Додай своє авто, щоб почати';
+ $('plate').textContent=c?c.plate:wait?'Завантажую записи, потрібен інтернет…':'Додай своє авто, щоб почати';
  const all=recs().sort((a,b)=>b.date.localeCompare(a.date)||b.km-a.km),today=iso(new Date());
  const nx=all.filter(r=>(r.nkm||r.ndate)&&!r.ndone).map(r=>({r,left:r.nkm?r.nkm-km:Infinity,late:(r.nkm&&r.nkm<=km)||(r.ndate&&r.ndate<=today)})).sort((a,b)=>b.late-a.late||a.left-b.left);
  $('nextbox').hidden=!nx.length;
@@ -139,7 +176,7 @@ function draw(){
  let y='',h='';
  for(const r of L){const ry=r.date.slice(0,4);if(ry!==y){y=ry;h+=`<div class="yr"><span>${y}</span><span>${uah(L.filter(x=>x.date.startsWith(y)).reduce((a,x)=>a+cost(x),0))}</span></div>`}
   h+=`<button class="rec" data-r="${esc(r.id)}"><span class="t"><span>${esc(r.title)}</span><b>${uah(cost(r))}</b></span><span class="mut">${dmy(r.date)}, ${fmt(r.km)} км, ${esc(r.type)}${r.parts.length?'<br>'+esc(r.parts.map(p=>p.name).join(', ')):''}</span></button>`}
- $('list').innerHTML=h||`<p class="mut">${all.length?'Нічого не знайдено.':'Записів ще немає. Перший з’явиться тут, щойно ти його додаси.'}</p>`;
+ $('list').innerHTML=h||`<p class="mut">${wait?'Завантажую…':all.length?'Нічого не знайдено.':'Записів ще немає. Перший з’явиться тут, щойно ти його додаси.'}</p>`;
  $('find').hidden=!all.length;$('money').hidden=!all.length;
  const Y=today.slice(0,4),sum=a=>a.reduce((s,r)=>s+cost(r),0),T=sum(all);
  $('sum').innerHTML=`<div><small>За ${Y} рік</small><b>${uah(sum(all.filter(r=>r.date.startsWith(Y))))}</b></div><div><small>За весь час</small><b>${uah(T)}</b></div>`;
@@ -164,21 +201,64 @@ $('addpart').onclick=()=>partRow().focus();
 $('fr').oninput=total;
 document.querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>b.closest('dialog').close());
 $('list').onclick=e=>{const b=e.target.closest('[data-r]');if(!b)return;const r=S.recs.find(x=>x.id===b.dataset.r);openRec({edit:r.id,parts:r.parts,v:r})};
-$('next').onclick=e=>{const b=e.target.closest('[data-done]');if(!b)return;const r=S.recs.find(x=>x.id===b.dataset.done);r.ndone=true;save();draw();toast('Нагадування прибрано',()=>r.ndone=false)};
+$('next').onclick=e=>{const b=e.target.closest('[data-done]');if(!b)return;const r=S.recs.find(x=>x.id===b.dataset.done);r.ndone=true;save();draw();toast('Нагадування прибрано',()=>{const x=S.recs.find(x=>x.id===r.id);if(x)delete x.ndone})};
 $('fr').onsubmit=e=>{e.preventDefault();const {v}=read();
  if(!v.date)return fail('rerr','Вкажи дату','r-date');if(!int(v.km))return fail('rerr','Вкажи пробіг','r-km');if(!v.title.trim())return fail('rerr','Напиши, що зробили','r-title');
  const old=S.recs.find(r=>r.id===edit),n={id:edit||uid(),car:old?.car||S.cur,date:v.date,km:int(v.km),type:v.type,title:v.title.trim(),parts:parts().filter(p=>p.name||p.price).map(p=>({name:p.name||'Запчастина',price:p.price})),work:num(v.work),shop:v.shop.trim(),nkm:int(v.nkm),ndate:v.ndate,note:v.note.trim()};
  if(old&&old.ndone&&old.nkm===n.nkm&&old.ndate===n.ndate)n.ndone=true;
  S.recs=S.recs.filter(r=>r.id!==n.id).concat(n);save();$('dr').close();draw();toast('Збережено')};
-$('delrec').onclick=()=>{const b=S.recs;S.recs=b.filter(r=>r.id!==edit);save();$('dr').close();draw();toast('Запис видалено',()=>S.recs=b)};
+$('delrec').onclick=()=>{const b=S.recs.filter(r=>r.id===edit);S.recs=S.recs.filter(r=>r.id!==edit);save();$('dr').close();draw();toast('Запис видалено',()=>S.recs=S.recs.concat(b))};
 $('fc').onsubmit=e=>{e.preventDefault();const name=$('c-name').value.trim();if(!name)return fail('cerr','Напиши марку і модель','c-name');
  const n={name,plate:$('c-plate').value.trim(),km:int($('c-km').value)};
- if(ecar)Object.assign(S.cars.find(c=>c.id===ecar),n);else{if(S.demo)S={cars:[],recs:[]};n.id=uid();S.cars.push(n);S.cur=n.id}
+ if(ecar)Object.assign(S.cars.find(c=>c.id===ecar),n);else{n.id=uid();S.cars.push(n);S.cur=n.id}
  save();$('dc').close();draw();toast('Збережено')};
-$('delcar').onclick=()=>{const o=JSON.stringify(S);S.cars=S.cars.filter(c=>c.id!==ecar);S.recs=S.recs.filter(r=>r.car!==ecar);save();$('dc').close();draw();toast('Авто видалено',()=>S=JSON.parse(o))};
-$('clear').onclick=()=>{const o=S;S={cars:[],recs:[]};save();draw();toast('Приклади прибрано',()=>S=o);openCar()};
+$('delcar').onclick=()=>{const oc=S.cars.filter(c=>c.id===ecar),or=S.recs.filter(r=>r.car===ecar);S.cars=S.cars.filter(c=>c.id!==ecar);S.recs=S.recs.filter(r=>r.car!==ecar);save();$('dc').close();draw();toast('Авто видалено',()=>{S.cars=S.cars.concat(oc);S.recs=S.recs.concat(or);S.cur=oc[0]?.id})};
+$('clear').onclick=()=>{setMode('out');authView(true)};
 $('undo').onclick=()=>{back?.();back=null;$('toast').hidden=true;save();draw()};
-draw();
+
+// ---- вхід і акаунт
+const ERR={'auth/invalid-email':'Перевір адресу пошти','auth/missing-email':'Впиши пошту','auth/missing-password':'Впиши пароль','auth/invalid-credential':'Неправильна пошта або пароль','auth/user-not-found':'Неправильна пошта або пароль','auth/wrong-password':'Неправильна пошта або пароль','auth/email-already-in-use':'Акаунт із цією поштою вже є. Натисни «Вже є акаунт»','auth/weak-password':'Пароль має містити щонайменше 6 символів','auth/password-does-not-meet-requirements':'Пароль занадто простий, зроби його довшим','auth/too-many-requests':'Забагато спроб. Зачекай кілька хвилин','auth/network-request-failed':'Немає зв’язку. Перевір інтернет','auth/user-disabled':'Цей акаунт вимкнено'};
+const why=e=>ERR[e?.code]||'Не вийшло. Спробуй ще раз';
+const say=(id,t)=>{$(id).textContent=t;$(id).hidden=!t};
+let fresh=false;
+function authView(create){fresh=create;$('abox').hidden=false;$('a-go').textContent=create?'Створити акаунт':'Увійти';$('a-swap').textContent=create?'Вже є акаунт? Увійти':'Немає акаунта? Створити';
+ $('ahint').textContent=create?'Створи акаунт, щоб записи не загубилися':'Увійди, щоб побачити свої записи';$('a-forgot').hidden=create;$('a-pass').autocomplete=create?'new-password':'current-password';$('a-pass').placeholder=create?'Щонайменше 6 символів':'';say('aerr','');say('aok','')}
+const busy=async(b,f)=>{b.disabled=true;try{return await f()}finally{b.disabled=false}};
+$('a-see').onchange=e=>$('a-pass').type=e.target.checked?'text':'password';
+$('a-swap').onclick=()=>authView(!fresh);
+$('a-demo').onclick=()=>{S=demo();setMode('demo');draw();scrollTo(0,0)};
+$('fa').onsubmit=e=>{e.preventDefault();say('aerr','');say('aok','');const m=$('a-mail').value.trim(),p=$('a-pass').value;
+ if(!m)return fail('aerr','Впиши пошту','a-mail');if(!p)return fail('aerr','Впиши пароль','a-pass');
+ busy($('a-go'),()=>fresh?Cloud.signUp(m,p):Cloud.signIn(m,p)).then(()=>{$('a-pass').value=''},e=>say('aerr',why(e)))};
+$('a-forgot').onclick=e=>{say('aerr','');say('aok','');const m=$('a-mail').value.trim();if(!m)return fail('aerr','Впиши пошту, і ми надішлемо лист для зміни пароля','a-mail');
+ busy(e.target,()=>Cloud.reset(m)).then(()=>say('aok','Якщо такий акаунт є, лист уже в дорозі. Перевір також «Спам»'),x=>say('aerr',why(x)))};
+$('acc').onclick=()=>{const u=Cloud.user();$('who').textContent=u.email;$('unver').hidden=u.emailVerified;$('p-pass').value='';say('perr','');say('pok','');$('da').showModal();
+ if(!u.emailVerified)u.reload().then(()=>$('unver').hidden=Cloud.user()?.emailVerified).catch(()=>{})};
+$('pa').onsubmit=e=>e.preventDefault();
+$('p-ver').onclick=e=>{say('perr','');busy(e.target,()=>Cloud.verify()).then(()=>say('pok','Лист надіслано'),x=>say('perr',why(x)))};
+$('p-out').onclick=e=>busy(e.target,async()=>{say('perr','');
+ if(!await Cloud.synced(5000))return say('perr','Є записи, які ще не збереглися в хмарі. Підключись до інтернету й спробуй ще раз');
+ await Cloud.signOut();location.reload()}).catch(x=>say('perr',why(x)));
+$('p-del').onclick=e=>{const p=$('p-pass').value;say('perr','');if(!p)return fail('perr','Впиши пароль, щоб підтвердити видалення','p-pass');
+ if(!confirm('Видалити акаунт і всі записи назавжди?'))return;
+ busy(e.target,()=>Cloud.remove(p)).then(()=>{try{localStorage.removeItem('svc-cur')}catch(x){}location.reload()},x=>say('perr',/invalid-credential|wrong-password/.test(x?.code)?'Неправильний пароль':why(x)))};
+
+// записи, зроблені на цьому пристрої ще до появи акаунтів
+const old=()=>{try{const o=JSON.parse(localStorage.getItem(K));return o&&!o.demo&&o.cars?.length?o:null}catch(e){return null}};
+function offer(){const o=ready&&old();$('move').hidden=!o;if(o)$('move').querySelector('small').textContent=`На цьому пристрої є записи без акаунта: ${o.recs.length}. Перенести їх у твій акаунт?`}
+$('movego').onclick=e=>{const o=old();if(!o)return;const has=(k,x)=>S[k].some(y=>y.id===x.id);
+ for(const k of ['cars','recs'])S[k]=S[k].concat(o[k].filter(x=>!has(k,x)));S.cur=o.cur;draw();
+ busy(e.target,()=>Cloud.push(S)).then(()=>{localStorage.removeItem(K);offer();toast('Записи перенесено в акаунт')},()=>toast('Не вдалося перенести. Спробуй ще раз'))};
+
+if(!window.Cloud)$('ahint').textContent='Не вдалося завантажити додаток. Перевір інтернет і відкрий його ще раз';
+else Cloud.onUser(u=>{
+ if(!u){Cloud.stop();ready=false;S={cars:[],recs:[]};if(mode!=='demo'){setMode('out');authView(false)}return}
+ const got={};ready=false;S={cars:[],recs:[]};try{S.cur=localStorage.getItem('svc-cur')||undefined}catch(e){}
+ setMode('in');draw();scrollTo(0,0);
+ // порожня відповідь із кешу ще не означає, що записів немає: чекаємо на сервер
+ Cloud.watch((k,list,server)=>{S[k]=list;got[k]=got[k]||server||list.length>0;const was=ready;ready=ready||!!got.cars;draw();if(ready!==was)offer()},
+  ()=>toast('Немає доступу до записів. Вийди й увійди знову'));
+});
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
 </script></body></html>
