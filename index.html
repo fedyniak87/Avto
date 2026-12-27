@@ -112,6 +112,7 @@ html{scroll-padding-top:var(--nt,0px)}
 <style>
 .next{display:grid;grid-template-columns:1fr auto;gap:2px 12px;align-items:center;padding:14px 16px;background:var(--card);border-radius:20px;margin-bottom:12px}
 .next b{display:block;font-weight:500;font-size:17px;line-height:1.3}.late{color:var(--hot);font-weight:600}
+#ins{margin:0 0 18px}#ins .cal{grid-column:1/-1;margin-top:10px}
 #find{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px}
 input,select.f,textarea{width:100%;min-height:46px;padding:9px 12px;border:1px solid var(--line);border-radius:10px;background:var(--field)}
 .yr{display:flex;align-items:center;gap:12px;margin:22px 0 12px;font-weight:700;font-size:17px}.yr::before{content:"";order:1;flex:1;height:1px;background:var(--line)}.yr span+span{order:2;font-weight:500;font-size:15px;color:var(--mut)}
@@ -131,6 +132,7 @@ input,select.f,textarea{width:100%;min-height:46px;padding:9px 12px;border:1px s
 <section data-page="car" hidden>
 <div class="head"><button id="toback">‹ Гараж</button><button id="editcar">Змінити</button></div>
 <div id="odo" role="img"></div>
+<div id="ins" class="next"></div>
 <div id="nextbox"><h2>Що далі</h2><div id="next"></div></div>
 <h2>Історія</h2>
 <div id="find"><input id="q" type="search" placeholder="Пошук" aria-label="Пошук"><select id="ft" class="f" aria-label="Вид робіт"></select></div>
@@ -251,6 +253,10 @@ input[type=date]{appearance:none;-webkit-appearance:none;text-align:left}
 <p id="gname"></p><p id="gmsg" class="mut" role="status"></p>
 <div class="two" id="gbtn" hidden><button type="button" id="gsave"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10.500l5 5 5-5M5 20h14"/></svg>Завантажити</button><button type="button" class="main" id="gshare"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V4M7.500 8L12 3.500 16.500 8M6 12H5v8.500h14V12h-1"/></svg>Поширити</button></div>
 <button type="button" id="gagain" class="main" style="width:100%;margin-top:16px" hidden>Спробувати ще раз</button></dialog>
+<dialog id="di" class="sheet" aria-labelledby="ih"><form id="fi" novalidate><div class="top"><h2 id="ih">Страхування</h2><button type="button" data-x>Закрити</button></div>
+<label>Поліс діє до<input id="i-end" type="date"></label><p id="ihint" class="mut"></p>
+<p id="ierr" class="err" role="alert" hidden></p>
+<button class="main">Зберегти</button><button type="button" id="i-del" class="txt">Прибрати дату</button></form></dialog>
 <dialog id="df" class="sheet"><div class="top"><h2>Фото авто</h2><button type="button" data-x>Закрити</button></div>
 <div class="rows" style="background:var(--soft);margin:0"><button type="button" id="f-new"><b>Вибрати інше фото</b></button><button type="button" id="f-del"><b style="color:var(--hot)">Прибрати фото</b></button></div></dialog>
 <dialog id="dd" class="sheet"><form id="pa" novalidate><div class="top"><h2>Видалити акаунт</h2><button type="button" data-x>Закрити</button></div>
@@ -350,7 +356,7 @@ const shift=n=>{const d=new Date();d.setDate(d.getDate()+n);return iso(d)};
 const MON=['січ','лют','бер','кві','тра','чер','лип','сер','вер','жов','лис','гру'],dmon=s=>{const [y,m,d]=s.split('-');return `${+d} ${MON[m-1]} ${y}`};
 const dmy=s=>s.split('-').reverse().join('.'),uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 const cost=r=>r.parts.reduce((a,p)=>a+p.price,0)+r.work;
-const demo=()=>({demo:true,cur:'c1',cars:[{id:'c1',name:'Skoda Octavia',brand:'Skoda',model:'Octavia',year:2017,plate:'AA 1234 BB',km:148620},{id:'c2',name:'Renault Kangoo',brand:'Renault',model:'Kangoo',year:2012,plate:'BC 5678 CB',km:212300}],recs:[
+const demo=()=>({demo:true,cur:'c1',cars:[{id:'c1',name:'Skoda Octavia',brand:'Skoda',model:'Octavia',year:2017,plate:'AA 1234 BB',km:148620,ins:shift(140)},{id:'c2',name:'Renault Kangoo',brand:'Renault',model:'Kangoo',year:2012,plate:'BC 5678 CB',km:212300,ins:shift(8)}],recs:[
 {id:'a',car:'c1',date:shift(-38),km:147300,type:TYPES[0],title:'Заміна мастила і фільтрів',parts:[{name:'Мастило 5W-30, 5 л',price:1850},{name:'Масляний фільтр',price:320},{name:'Повітряний фільтр',price:410}],work:700,shop:'СТО на Київській',nkm:157300,ndate:shift(327),note:''},
 {id:'b',car:'c1',date:shift(-120),km:143900,type:TYPES[2],title:'Передні гальмівні колодки',parts:[{name:'Колодки, комплект',price:1650}],work:600,shop:'СТО на Київській',nkm:0,ndate:'',note:'Диски ще в нормі'},
 {id:'c',car:'c1',date:shift(-300),km:138200,type:TYPES[5],title:'Новий акумулятор',parts:[{name:'Акумулятор 72 А·год',price:4200}],work:0,shop:'',nkm:0,ndate:'',note:'Гарантія 2 роки'},
@@ -369,6 +375,11 @@ const kmOf=c=>Math.max(c?.km||0,...recsOf(c).map(r=>r.km)),kmNow=()=>kmOf(car())
 const sum=a=>a.reduce((s,r)=>s+cost(r),0),cnt=(n,a,b,c)=>n+' '+(n%10===1&&n%100!==11?a:n%10>1&&n%10<5&&(n%100<12||n%100>14)?b:c);
 // що й коли повторити: спершу прострочене, далі найближче
 const nexts=c=>{const km=kmOf(c),today=iso(new Date());return recsOf(c).filter(r=>(r.nkm||r.ndate)&&!r.ndone).map(r=>({r,left:r.nkm?r.nkm-km:Infinity,late:!!((r.nkm&&r.nkm<=km)||(r.ndate&&r.ndate<=today))})).sort((a,b)=>b.late-a.late||a.left-b.left)};
+// страхування: c.ins = останній день дії поліса; за INS днів до нього починаємо нагадувати
+const INS=10,insLeft=c=>c?.ins?Math.round((Date.parse(c.ins)-Date.parse(iso(new Date())))/864e5):null;
+const insText=c=>{const n=insLeft(c);return n<0?'поліс закінчився '+dmy(c.ins):n===0?'сьогодні останній день поліса':`поліс діє до ${dmy(c.ins)}, ще ${cnt(n,'день','дні','днів')}`};
+const insDue=c=>c?.ins&&insLeft(c)<=INS;
+const cap=t=>t[0].toUpperCase()+t.slice(1);
 // сторінки: garage, car (одне авто), profile, settings
 let view='garage';
 // технічні дані авто, які відкриває кнопка «…» у шапці
@@ -397,7 +408,7 @@ function draw(){
  document.querySelectorAll('[data-page]').forEach(x=>x.hidden=x.dataset.page!==view);
  document.querySelectorAll('[data-go]').forEach(b=>b.dataset.go===(view==='car'?'garage':view)?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
  $('add').disabled=wait;$('addcar').hidden=wait;$('demo').hidden=!S.demo||view!=='garage';
- $('cars').innerHTML=S.cars.map(x=>{const n=nexts(x)[0];return `<div class="cbox"><button class="car${x===c?' on':''}" data-c="${esc(x.id)}">${pic(x)}<span class="d"><span class="n"><b>${esc(x.name)}</b>${x.plate?plate(x.plate):''}</span><span class="k">${uah(sum(recsOf(x).filter(r=>r.date.startsWith(Y))))} за ${Y}</span><span class="w ${n?.late?'late':'mut'}">${n?esc(n.r.title)+': '+when(n):'Нагадувань немає'}</span></span></button><button class="plus${x.photo?' ed':''}" data-ph="${esc(x.id)}" aria-label="${x.photo?'Змінити':'Додати'} фото: ${esc(x.name)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${x.photo?'M4 20l1-4.500L16 4.500l3.500 3.500L8.500 19z':'M4 7.500h3.500L9.200 5h5.600l1.700 2.500H20a1.500 1.500 0 0 1 1.500 1.500v9a1.500 1.500 0 0 1-1.500 1.500H4A1.500 1.500 0 0 1 2.500 18V9A1.500 1.500 0 0 1 4 7.500zM15.800 13.200a3.800 3.800 0 1 1-7.600 0a3.800 3.800 0 1 1 7.600 0'}"/></svg></button></div>`}).join('')||`<p class="mut empty">${wait?'Завантажую, потрібен інтернет…':'Тут будуть твої авто. Додай перше, щоб почати вести записи.'}</p>`;
+ $('cars').innerHTML=S.cars.map(x=>{const n=nexts(x)[0];return `<div class="cbox"><button class="car${x===c?' on':''}" data-c="${esc(x.id)}">${pic(x)}<span class="d"><span class="n"><b>${esc(x.name)}</b>${x.plate?plate(x.plate):''}</span><span class="k">${uah(sum(recsOf(x).filter(r=>r.date.startsWith(Y))))} за ${Y}</span><span class="w ${insDue(x)||n?.late?'late':'mut'}">${insDue(x)?'Страхування: '+insText(x):n?esc(n.r.title)+': '+when(n):'Нагадувань немає'}</span></span></button><button class="plus${x.photo?' ed':''}" data-ph="${esc(x.id)}" aria-label="${x.photo?'Змінити':'Додати'} фото: ${esc(x.name)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${x.photo?'M4 20l1-4.500L16 4.500l3.500 3.500L8.500 19z':'M4 7.500h3.500L9.200 5h5.600l1.700 2.500H20a1.500 1.500 0 0 1 1.500 1.500v9a1.500 1.500 0 0 1-1.500 1.500H4A1.500 1.500 0 0 1 2.500 18V9A1.500 1.500 0 0 1 4 7.500zM15.800 13.200a3.800 3.800 0 1 1-7.600 0a3.800 3.800 0 1 1 7.600 0'}"/></svg></button></div>`}).join('')||`<p class="mut empty">${wait?'Завантажую, потрібен інтернет…':'Тут будуть твої авто. Додай перше, щоб почати вести записи.'}</p>`;
  const u=mode==='in'?Cloud.user():null;
  $('wholbl').hidden=!u;say('whoname',u?.displayName||'');$('who').textContent=u?u.email:'Акаунта ще немає. Створи його, щоб записи зберігалися.';$('unver').hidden=!u||u.emailVerified;$('p-out').textContent=u?'Вийти':'Створити акаунт';
  $('stats').innerHTML=[['Авто в гаражі',S.cars.length],['Записів',S.recs.length],['Витрачено за '+Y,uah(sum(S.recs.filter(r=>r.date.startsWith(Y))))],['Витрачено за весь час',uah(sum(S.recs))]].map(([a,b])=>`<div><span>${a}</span><b>${b}</b></div>`).join('');
@@ -407,6 +418,7 @@ function draw(){
  if(view!=='car')return;
  const ci=S.cars.indexOf(c),many=S.cars.length>1&&S.cars.length<9;$('dots').hidden=!many;$('dots').innerHTML=many?S.cars.map((x,i)=>`<i${i===ci?' class="on"':''}></i>`).join(''):'';$('dots').setAttribute('aria-label',`Авто ${ci+1} з ${S.cars.length}`);
  const km=kmNow();$('odo').innerHTML=[...String(km).padStart(6,'0')].map(d=>`<b>${d}</b>`).join('')+'<span>км</span>';$('odo').setAttribute('aria-label',`Пробіг ${km} км`);
+ const due=insDue(c);$('ins').innerHTML=`<div><b>Страхування</b><span class="${due?'late':'mut'}">${c.ins?cap(insText(c)):'Впиши, до якої дати діє поліс'}</span></div><button data-ins>${!c.ins?'Додати':due?'Поновити':'Змінити'}</button>${c.ins&&!due?'<button class="cal" data-cal>Нагадати в календарі за 10 днів</button>':''}`;
  const all=recs().sort((a,b)=>b.date.localeCompare(a.date)||b.km-a.km);
  const nx=nexts(c);
  $('nextbox').hidden=!nx.length;
@@ -656,6 +668,18 @@ $('addpart').onclick=()=>partRow().focus();
 $('fr').oninput=total;
 document.querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>b.closest('dialog').close());
 $('list').onclick=e=>{const b=e.target.closest('[data-r]');if(!b)return;const r=S.recs.find(x=>x.id===b.dataset.r);openRec({edit:r.id,parts:r.parts,v:r})};
+// страхування: дата і подія для календаря телефона (сайт сам не може нагадати, коли він закритий)
+const plusYear=s=>{const [y,m,d]=s.split('-').map(Number),x=new Date(y+1,m-1,d);if(x.getMonth()!==m-1)x.setDate(0);return iso(x)};
+let icar=null;
+const openIns=()=>{const c=car();if(!c)return;icar=c.id;const again=insDue(c);$('i-end').value=c.ins?(again?plusYear(c.ins):c.ins):'';$('ihint').textContent=again?'Дату поставлено на рік уперед. Звір її з новим полісом.':'Дату закінчення вказано в полісі. За 10 днів до неї додаток почне нагадувати.';$('i-del').hidden=!c.ins;$('ierr').hidden=true;$('di').showModal()};
+$('fi').onsubmit=e=>{e.preventDefault();const v=$('i-end').value,c=S.cars.find(c=>c.id===icar);if(!v)return fail('ierr','Обери дату','i-end');if(c){c.ins=v;save()}$('di').close();draw();toast('Дату страхування збережено')};
+$('i-del').onclick=()=>{const id=icar,c=S.cars.find(c=>c.id===id),was=c?.ins;$('di').close();if(!was)return;delete c.ins;save();draw();toast('Дату страхування прибрано',()=>{const c=S.cars.find(c=>c.id===id);if(c)c.ins=was})};
+const insIcs=c=>{const [y,m,d]=c.ins.split('-').map(Number),day=iso(new Date(y,m-1,d-INS)).replace(/-/g,''),t=s=>s.replace(/[\\;,]/g,'\\$&').replace(/\s+/g,' '),name=c.name+(c.plate?', '+plateText(c.plate):'');
+ return ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Odo//UK','METHOD:PUBLISH','BEGIN:VEVENT',`UID:ins-${c.id}-${c.ins}@odo`,'DTSTAMP:'+new Date().toISOString().replace(/[-:]|\.\d+/g,''),`DTSTART:${day}T100000`,`DTEND:${day}T103000`,
+  'SUMMARY:'+t('Поновити страхування: '+name),'DESCRIPTION:'+t(`Поліс діє до ${dmy(c.ins)}. Після поновлення впиши нову дату в Odo.`),'BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+t('Поновити страхування'),'TRIGGER:PT0M','END:VALARM','END:VEVENT','END:VCALENDAR']
+  .map(l=>[...l].reduce((a,ch)=>{if(a[a.length-1].length>=35)a.push('');a[a.length-1]+=ch;return a},['']).join('\r\n ')).join('\r\n')+'\r\n'};
+const insCal=()=>{const c=car(),u=URL.createObjectURL(new Blob([insIcs(c)],{type:'text/calendar;charset=utf-8'})),a=document.createElement('a');a.href=u;a.download='strahuvannia.ics';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000);toast('Відкрий файл і додай подію в календар')};
+$('ins').onclick=e=>{if(e.target.closest('[data-ins]'))openIns();else if(e.target.closest('[data-cal]'))insCal()};
 $('next').onclick=e=>{const b=e.target.closest('[data-done]');if(!b)return;const r=S.recs.find(x=>x.id===b.dataset.done);r.ndone=true;save();draw();toast('Нагадування прибрано',()=>{const x=S.recs.find(x=>x.id===r.id);if(x)delete x.ndone})};
 $('fr').onsubmit=e=>{e.preventDefault();const {v}=read();
  if(!v.date)return fail('rerr','Вкажи дату','r-date');if(!int(v.km))return fail('rerr','Вкажи пробіг','r-km');if(!v.title.trim())return fail('rerr','Напиши, що зробили','r-title');
