@@ -52,7 +52,7 @@ h1{font-size:32px;line-height:1.1;font-weight:700}
 .plin .ua{width:29px;font-size:12px;gap:4px}.plin .ua::before{width:20px;height:13px}
 label .plin input{flex:1;min-height:0;border:0;border-radius:0;outline:0;background:none;color:#000;padding:0 2px;text-align:center;font:600 24px/1 "Roboto Condensed","Arial Narrow",sans-serif}.plin input::placeholder{color:#8a8a8e}
 .car{display:block;position:relative;width:100%;text-align:left;font-weight:400;background:var(--card);border-radius:20px;padding:0;margin-bottom:14px;overflow:hidden}
-.cbox{position:relative}.car .ph{display:block;width:100%;height:210px;object-fit:cover}
+.cbox{position:relative}.car .ph{display:block;width:100%;aspect-ratio:5/3;object-fit:cover}
 .em{display:grid;place-items:center;height:148px}.em i{display:grid;place-items:center;width:104px;height:104px;border-radius:28px;background:#3a3a3c;border:1px solid #ffffff24;font-style:normal;font-weight:700;font-size:40px;line-height:1;color:#fff}
 .plus{position:absolute;top:12px;right:12px;width:44px;height:44px;padding:0;border-radius:50%;display:grid;place-items:center;background:#1c1c1ecc;color:var(--link);border:1px solid #ffffff2e}.plus svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.400;stroke-linecap:round;stroke-linejoin:round}
 .car .d{display:block;padding:12px 16px 16px}.car .n{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:6px}
@@ -62,7 +62,7 @@ label .plin input{flex:1;min-height:0;border:0;border-radius:0;outline:0;backgro
 .empty{padding:20px 0}
 /* шапка з обраним авто: прокручується разом зі сторінкою, меню внизу лишається */
 #now{display:grid;grid-template-columns:132px 1fr;gap:14px;align-items:center;width:calc(100% + 32px);margin:calc(-20px - var(--st)) -16px 18px;padding:calc(14px + var(--st)) 16px 14px;border-radius:0 0 22px 22px;background:#2c2c2e;text-align:left;font-weight:400}
-#now .ph{width:132px;height:84px;object-fit:cover;border-radius:14px;display:block}#now .em{height:84px}#now .em i{width:76px;height:76px;border-radius:20px;font-size:28px}#now b{display:block;font-size:22px;line-height:1.2;font-weight:700;overflow-wrap:anywhere;margin-bottom:5px}#now .mut{margin-left:8px;white-space:nowrap}#now .pl~.mut,#now b~.mut{display:block;margin:5px 0 0}
+#now .ph{width:132px;height:79px;object-fit:cover;border-radius:14px;display:block}#now .em{height:84px}#now .em i{width:76px;height:76px;border-radius:20px;font-size:28px}#now b{display:block;font-size:22px;line-height:1.2;font-weight:700;overflow-wrap:anywhere;margin-bottom:5px}#now .mut{margin-left:8px;white-space:nowrap}#now .pl~.mut,#now b~.mut{display:block;margin:5px 0 0}
 .car,.rec,.next,.note,.rows,.box{border:1px solid #ffffff12}
 .car.on{box-shadow:inset 0 0 0 2px var(--acc)}
 #nav{position:fixed;z-index:3;left:16px;right:16px;bottom:calc(14px + var(--sb)*.6);max-width:380px;margin:auto;padding:5px;border-radius:40px;background:#3a3a3ca6;-webkit-backdrop-filter:blur(16px) saturate(1.4);backdrop-filter:blur(16px) saturate(1.4);border:1px solid #ffffff24;box-shadow:0 8px 28px #0008}
@@ -184,6 +184,17 @@ input[type=date]{appearance:none;-webkit-appearance:none;text-align:left}
 <div class="psearch"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="M15.500 15.500 21 21"/></svg><input id="pq" type="text" enterkeyhint="search" autocomplete="off" autocorrect="off" spellcheck="false" aria-label="Пошук або свій варіант"></div>
 <div id="plist"></div></dialog>
 <input id="pf" type="file" accept="image/*" hidden>
+<style>
+#dk .ptop{padding:4px 0 14px}#dk .ptop .ok2{justify-self:end;background:var(--fill);color:#fff}
+#ks{position:relative;aspect-ratio:5/3;overflow:hidden;border-radius:16px;background:#000;touch-action:none;cursor:grab;-webkit-user-select:none;user-select:none}
+#ks img{position:absolute;left:50%;top:50%;max-width:none;pointer-events:none;-webkit-user-drag:none}
+#ks::after{content:"";position:absolute;inset:0;pointer-events:none;border:2px solid #ffffffd9;border-radius:16px;background:linear-gradient(90deg,transparent 33.2%,#fff6 33.2% 33.5%,transparent 33.5% 66.5%,#fff6 66.5% 66.8%,transparent 66.8%),linear-gradient(transparent 33.1%,#fff6 33.1% 33.6%,transparent 33.6% 66.4%,#fff6 66.4% 66.9%,transparent 66.9%)}
+#kz{-webkit-appearance:auto;appearance:auto;padding:0;border:0;background:none;accent-color:var(--acc);min-height:44px}
+</style>
+<dialog id="dk" class="sheet" aria-labelledby="kh"><div class="ptop"><button type="button" id="kx">Скасувати</button><h2 id="kh">Обрізати</h2><button type="button" class="ok2" id="ko">Готово</button></div>
+<div id="ks" tabindex="0" role="group" aria-label="Фото в рамці, посунь стрілками"><img id="ki" alt=""></div>
+<label style="margin-top:14px">Збільшення<input id="kz" type="range" min="1" max="5" step="0.01"></label>
+<p class="mut" style="text-align:center">Посунь фото пальцем, збільш двома пальцями або повзунком</p></dialog>
 <dialog id="df" class="sheet"><div class="top"><h2>Фото авто</h2><button type="button" data-x>Закрити</button></div>
 <div class="rows" style="background:var(--soft);margin:0"><button type="button" id="f-new"><b>Вибрати інше фото</b></button><button type="button" id="f-del"><b style="color:var(--hot)">Прибрати фото</b></button></div></dialog>
 <dialog id="dd" class="sheet"><form id="pa" novalidate><div class="top"><h2>Видалити акаунт</h2><button type="button" data-x>Закрити</button></div>
@@ -386,15 +397,33 @@ $('plist').onclick=e=>{const b=e.target.closest('[data-v]');if(!b)return;const v
 function openCar(c){ecar=c?.id||null;$('fch').textContent=c?'Автомобіль':'Нове авто';$('delcar').hidden=!c;$('cerr').hidden=true;P=c?split(c):{brand:'',model:'',year:''};showP();$('c-plate').value=plateText(c?.plate||'');$('c-km').value=c?kmOf(c):'';$('dc').showModal()}
 const fail=(e,t,f)=>{$(e).textContent=t;$(e).hidden=false;$(f).focus()};
 $('r-type').innerHTML=TYPES.map(t=>`<option>${t}</option>`).join('');$('ft').innerHTML='<option value="">Усі роботи</option>'+$('r-type').innerHTML;
-// фото авто: зменшуємо на пристрої, щоб займало мало місця, і зберігаємо разом з авто
+// фото авто: обрізаємо й зменшуємо на пристрої, щоб займало мало місця, і зберігаємо разом з авто
 let pcar=null,picking=false;
 const choose=()=>{picking=true;$('pf').value='';$('pf').click()};
-const shrink=f=>new Promise((ok,no)=>{const u=URL.createObjectURL(f),i=new Image();i.onerror=()=>{URL.revokeObjectURL(u);no()};
- i.onload=()=>{try{let m=1000,d;do{const k=Math.min(1,m/Math.max(i.naturalWidth,i.naturalHeight)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(i.naturalWidth*k));c.height=Math.max(1,Math.round(i.naturalHeight*k));
-  const x=c.getContext('2d');x.fillStyle='#2c2c2e';x.fillRect(0,0,c.width,c.height);x.drawImage(i,0,0,c.width,c.height);d=c.toDataURL('image/jpeg',.78);m*=.8}while(d.length>300000&&m>200);ok(d)}catch(e){no(e)}finally{URL.revokeObjectURL(u)}};i.src=u});
+// обрізання: рамка 5:3 стоїть на місці, фото під нею рухається. x, y у частках ширини рамки, z = збільшення
+let kr={x:0,y:0,z:1},kurl='';const fing=new Map();
+const kdraw=()=>{const i=$('ki'),W=$('ks').clientWidth,H=W*.6,b=Math.max(W/i.naturalWidth,H/i.naturalHeight)*kr.z,w=i.naturalWidth*b,h=i.naturalHeight*b,mx=Math.max(0,(w-W)/2/W),my=Math.max(0,(h-H)/2/W);
+ kr.x=Math.min(mx,Math.max(-mx,kr.x));kr.y=Math.min(my,Math.max(-my,kr.y));i.style.width=w+'px';i.style.height=h+'px';i.style.transform=`translate(calc(-50% + ${kr.x*W}px),calc(-50% + ${kr.y*W}px))`;$('kz').value=kr.z};
+// збільшуємо навколо точки (px, py) від центра рамки
+const zoom=(z,px=0,py=0)=>{z=Math.min(5,Math.max(1,z));const k=z/kr.z;kr.x=px-(px-kr.x)*k;kr.y=py-(py-kr.y)*k;kr.z=z};
+const mid=()=>{const a=[...fing.values()],b=$('ks').getBoundingClientRect(),n=a.length;return {x:(a.reduce((s,p)=>s+p[0],0)/n-b.left-b.width/2)/b.width,y:(a.reduce((s,p)=>s+p[1],0)/n-b.top-b.height/2)/b.width,d:n>1?Math.hypot(a[0][0]-a[1][0],a[0][1]-a[1][1]):0}};
+$('ks').onpointerdown=e=>{if(fing.size<2){fing.set(e.pointerId,[e.clientX,e.clientY]);try{e.target.setPointerCapture(e.pointerId)}catch(x){}}};
+$('ks').onpointermove=e=>{if(!fing.has(e.pointerId))return;const a=mid();fing.set(e.pointerId,[e.clientX,e.clientY]);const b=mid();if(a.d&&b.d)zoom(kr.z*b.d/a.d,a.x,a.y);kr.x+=b.x-a.x;kr.y+=b.y-a.y;kdraw()};
+$('ks').onpointerup=$('ks').onpointercancel=e=>fing.delete(e.pointerId);
+$('ks').onkeydown=e=>{const d={ArrowLeft:[-.03,0],ArrowRight:[.03,0],ArrowUp:[0,-.03],ArrowDown:[0,.03]}[e.key];if(d){e.preventDefault();kr.x+=d[0];kr.y+=d[1];kdraw()}};
+$('kz').oninput=e=>{zoom(+e.target.value);kdraw()};
+addEventListener('resize',()=>$('dk').open&&kdraw());
 $('pf').addEventListener('cancel',()=>picking=false);
-$('pf').onchange=async e=>{const f=e.target.files[0],id=pcar;if(!f){picking=false;return}
- try{const d=await shrink(f),c=S.cars.find(c=>c.id===id);if(c){const was=c.photo;c.photo=d;save();draw();toast(was?'Фото змінено':'Фото додано')}}catch(x){toast('Не вдалося відкрити це фото. Спробуй інше')}finally{picking=false}};
+$('pf').onchange=e=>{const f=e.target.files[0];if(!f){picking=false;return}
+ if(kurl)URL.revokeObjectURL(kurl);kurl=URL.createObjectURL(f);const i=$('ki');
+ i.onerror=()=>{picking=false;if(i.getAttribute('src'))toast('Не вдалося відкрити це фото. Спробуй інше')};
+ i.onload=()=>{picking=false;kr={x:0,y:0,z:1};fing.clear();if(!$('dk').open)$('dk').showModal();kdraw()};i.src=kurl};
+$('kx').onclick=()=>$('dk').close();
+$('dk').addEventListener('close',()=>{$('ki').removeAttribute('src');if(kurl)URL.revokeObjectURL(kurl);kurl=''});
+$('ko').onclick=()=>{const i=$('ki'),nw=i.naturalWidth,nh=i.naturalHeight,sw=Math.min(nw,nh/.6)/kr.z,sh=sw*.6,sx=nw/2-kr.x*sw-sw/2,sy=nh/2-kr.y*sw-sh/2;let d,q=.82;
+ try{const c=document.createElement('canvas');c.width=1000;c.height=600;const x=c.getContext('2d');x.fillStyle='#2c2c2e';x.fillRect(0,0,1000,600);x.imageSmoothingQuality='high';
+  const cx=Math.max(0,Math.min(nw-sw,sx)),cy=Math.max(0,Math.min(nh-sh,sy));x.drawImage(i,cx,cy,sw,sh,0,0,1000,600);do{d=c.toDataURL('image/jpeg',q);q-=.12}while(d.length>300000&&q>.2)}catch(x){$('dk').close();return toast('Не вдалося зберегти це фото. Спробуй інше')}
+ $('dk').close();const c=S.cars.find(c=>c.id===pcar);if(!c)return;const was=c.photo;c.photo=d;save();draw();toast(was?'Фото змінено':'Фото додано')};
 $('f-new').onclick=()=>{choose();$('df').close()};
 $('f-del').onclick=()=>{const id=pcar,c=S.cars.find(c=>c.id===id),was=c?.photo;$('df').close();if(!was)return;delete c.photo;save();draw();toast('Фото прибрано',()=>{const c=S.cars.find(c=>c.id===id);if(c)c.photo=was})};
 $('cars').onclick=e=>{const pb=e.target.closest('[data-ph]');if(pb){pcar=pb.dataset.ph;S.cars.find(c=>c.id===pcar)?.photo?$('df').showModal():choose();return}
