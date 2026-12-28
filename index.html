@@ -118,7 +118,7 @@ label .plin input{flex:1;min-height:0;border:0;border-radius:0;outline:0;backgro
 /* щоб свайп вправо не спрацьовував як «назад» у браузері */
 html,body{overscroll-behavior-x:none}
 /* крапки сторінок: під нижнім меню, вище за системну смужку iPhone */
-#dots{position:fixed;z-index:3;left:0;right:0;bottom:calc(max(5px,1px + var(--sb)*.6) + 66px);display:flex;justify-content:center;gap:7px;pointer-events:none}#dots[hidden]{display:none}#dots i{width:7px;height:7px;border-radius:50%;background:var(--dot);box-shadow:0 0 4px var(--bg)}#dots .on{background:var(--acc)}
+#dots{position:fixed;z-index:3;left:0;right:0;bottom:calc(max(5px,1px + var(--sb)*.6) + 66px);display:flex;justify-content:center;gap:7px;pointer-events:none;opacity:0;transition:opacity .8s ease}#dots.see{opacity:1;transition-duration:.15s}#dots[hidden]{display:none}#dots i{width:7px;height:7px;border-radius:50%;background:var(--dot);box-shadow:0 0 4px var(--bg)}#dots .on{background:var(--acc)}
 /* кнопка з назвою розтягнута на всю шапку, VIN лежить над нею */
 #now[hidden]{display:none}#now .nm{display:block;min-height:0;padding:0;border-radius:0;background:none;color:inherit;text-align:left;font:inherit}#now .nm::after{content:"";position:absolute;inset:-14px -16px;border-radius:0 0 22px 22px}
 #now .vin{position:relative;z-index:1;display:flex;align-items:center;gap:8px;min-height:44px;margin:-3px 0 -11px;padding:0;background:none;border-radius:8px;color:var(--ink);font:600 17px/1 "Roboto Condensed","Arial Narrow",sans-serif;letter-spacing:.02em;white-space:nowrap}
@@ -501,7 +501,9 @@ const specs=c=>{const p=split(c),R=[[_t('Марка'),p.brand],[_t('Модель
  return `<dl class="spec">${R.map(([a,b])=>`<div${a===_t('Шини ззаду')?' style="grid-column:2"':''}><dt>${a}</dt><dd${b?'':' class="no"'}>${b?esc(b):_t('Не вказано')}</dd></div>`).join('')}</dl>`};
 const room=()=>{const h=$('now').offsetHeight,d=document.documentElement.style;h?d.setProperty('--nt',h+18+'px'):d.removeProperty('--nt')};
 new ResizeObserver(room).observe($('now'));
-const go=v=>{noteO=false;if(v!=='car')spec=false;view=v;draw();PAGE.y=0};
+// крапки видно, коли відкрили авто або гортають між авто, потім вони плавно згасають
+let dtm=0;const dots=()=>{$('dots').classList.add('see');clearTimeout(dtm);dtm=setTimeout(()=>$('dots').classList.remove('see'),1500)};
+const go=v=>{if(v==='car')dots();noteO=false;if(v!=='car')spec=false;view=v;draw();PAGE.y=0};
 // держномер: дві літери, 4 цифри, дві літери; кирилицю замінюємо на такі самі латинські літери
 const LAT={А:'A',В:'B',С:'C',Е:'E',Н:'H',І:'I',К:'K',М:'M',О:'O',Р:'P',Т:'T',Х:'X',У:'Y',Д:'D'};
 const latin=v=>String(v).toUpperCase().replace(/[А-ЯІЇЄҐ]/g,c=>LAT[c]||c);
@@ -774,6 +776,7 @@ function flip(d){const n=S.cars.length;if(n<2)return;S.cur=S.cars[(S.cars.indexO
  // від самого краю екрана не ловимо: там системний жест «назад»
  m.addEventListener('touchstart',e=>{const t=e.touches[0],q=XY(t);t0=view==='car'&&e.touches.length===1&&q.x>20&&q.x<PAGE.w-20&&!e.target.closest?.('input,select,dialog,#nav,#toast,#notes .cbox')?[q.x,q.y,Date.now()]:null},{passive:true});
  m.addEventListener('touchcancel',()=>t0=null);
+ m.addEventListener('touchmove',e=>{if(!t0)return;const q=XY(e.touches[0]),x=Math.abs(q.x-t0[0]);if(x>12&&x>Math.abs(q.y-t0[1]))dots()},{passive:true});
  m.addEventListener('touchend',e=>{if(!t0)return;const t=XY(e.changedTouches[0]),x=t.x-t0[0],y=t.y-t0[1],ms=Date.now()-t0[2];t0=null;if(Math.abs(x)>50&&Math.abs(x)>2*Math.abs(y)&&ms<800)flip(x<0?1:-1)})}
 $('q').oninput=$('ft').onchange=draw;
 // звіт у PDF: бібліотеку й шрифти вантажимо лише тоді, коли звіт справді потрібен. Поширення вимагає окремого натискання, тому спершу готуємо файл
