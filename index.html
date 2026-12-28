@@ -308,7 +308,7 @@ input[type=date]{appearance:none;-webkit-appearance:none;text-align:left}
 <div id="vres" hidden><b id="vgot"></b><p class="mut">Звір кожен символ із номером на авто</p><canvas id="vshot" style="display:block;width:100%;border-radius:10px"></canvas><div class="two"><button type="button" id="vagain">Ще раз</button><button type="button" class="main" id="vuse">Використати</button></div></div></dialog>
 <input id="pf" type="file" accept="image/*" hidden>
 <style>
-#tpl{display:grid;gap:14px}#tpl .h{display:flex;align-items:center;gap:4px;min-height:44px}#tpl .h b{flex:1}#tpl .h button{padding:8px;background:none;color:var(--link);font-size:15px}#tpl .h .rm{color:var(--hot)}
+#tpd .top{gap:12px}#tpd .top h2{font-size:17px;line-height:1.3}#tpd .top button{flex:none}#tpl{display:grid;gap:14px}#tpl .h{display:flex;align-items:center;gap:4px;min-height:44px}#tpl .h b{flex:1}#tpl .h button{padding:8px;background:none;color:var(--link);font-size:15px}#tpl .h .rm{color:var(--hot)}
 #tpl .s{display:grid;place-items:center;align-content:center;gap:8px;width:100%;max-width:calc((var(--vh,100vh) - 370px)*.79);min-width:min(100%,240px);aspect-ratio:1.586;margin:auto;padding:0;border-radius:16px;overflow:hidden;background:var(--field2);color:var(--link)}#tpl .s.no{border:2px dashed var(--dash)}
 #tpl .s img{display:block;width:100%;height:100%;object-fit:contain}#tpl .s svg{width:34px;height:34px;fill:none;stroke:currentColor;stroke-width:1.800;stroke-linecap:round;stroke-linejoin:round}
 #tpmsg{margin-top:12px;text-align:center}#tpmsg:empty{display:none}#tpshare{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:52px;margin-top:16px}#tpshare svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}#tpshare[disabled]{opacity:.55}
@@ -318,13 +318,13 @@ input[type=date]{appearance:none;-webkit-appearance:none;text-align:left}
 #cpgo{width:76px;height:76px;padding:0;border-radius:50%;background:#fff;border:5px solid var(--fill);box-shadow:inset 0 0 0 3px var(--card)}#cpgo[disabled]{opacity:.4}
 #cpimg{display:block;max-width:100%;max-height:calc(var(--vh,100vh) - 260px);margin:auto;border-radius:12px}#cpres p{margin:12px 0;text-align:center}#cpres .two button{min-height:52px}
 </style>
-<dialog id="tpd" class="sheet" aria-labelledby="tph"><div class="top"><h2 id="tph">Техпаспорт</h2><button type="button" data-x>Закрити</button></div>
+<dialog id="tpd" class="sheet" aria-labelledby="tph"><div class="top"><h2 id="tph">Свідоцтво про реєстрацію транспортного засобу</h2><button type="button" data-x>Закрити</button></div>
 <div id="tpl"></div><p id="tpmsg" class="mut" role="status"></p>
 <button type="button" class="main" id="tpshare" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V4M7.500 8L12 3.500 16.500 8M6 12H5v8.500h14V12h-1"/></svg>Поширити</button></dialog>
 <dialog id="cpd" class="sheet" aria-labelledby="cph"><div class="ptop"><button type="button" id="cpx">Скасувати</button><h2 id="cph"></h2><i></i></div>
 <div id="cplive"><div id="cps"><video id="cpv" playsinline muted autoplay></video><i id="cpf"></i></div><p id="cpmsg" class="mut" role="status"></p>
 <div class="cpb"><button type="button" id="cpgal">З галереї</button><button type="button" id="cpgo" aria-label="Сфотографувати" disabled></button><button type="button" id="cptorch" hidden>Ліхтарик</button></div></div>
-<div id="cpres" hidden><img id="cpimg" alt="Знімок техпаспорта"><p class="mut">Перевір, чи добре читається текст</p><div class="two"><button type="button" id="cpagain">Ще раз</button><button type="button" class="main" id="cpuse">Зберегти</button></div></div></dialog>
+<div id="cpres" hidden><img id="cpimg" alt="Знімок свідоцтва"><p class="mut">Перевір, чи добре читається текст</p><div class="two"><button type="button" id="cpagain">Ще раз</button><button type="button" class="main" id="cpuse">Зберегти</button></div></div></dialog>
 <input id="cpin" type="file" accept="image/*" hidden>
 <style>
 #dk .ptop{padding:4px 0 14px}#dk .ptop .ok2{justify-self:end;background:var(--fill);color:#fff}
@@ -545,7 +545,7 @@ function draw(){
  if(!moving)$('cars').innerHTML=S.cars.map(x=>{const n=nexts(x)[0];return `<div class="cbox"><button class="del" data-del="${esc(x.id)}" aria-label="${_t('Видалити авто: ')}${esc(x.name)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6.500 7l1 13h9l1-13M10 11v5M14 11v5"/></svg>${_t('Видалити')}</button><button class="car${x===c?' on':''}" data-c="${esc(x.id)}">${pic(x)}<span class="d"><span class="n"><b>${esc(x.name)}</b>${x.plate?plate(x.plate):''}</span><span class="w ${insDue(x)||n?.late?'late':'mut'}">${insDue(x)?_t('Страхування: ')+insText(x):n?esc(n.r.title)+': '+when(n):_t('Нагадувань немає')}</span></span></button><button class="plus${x.photo?' ed':''}" data-ph="${esc(x.id)}" aria-label="${x.photo?_t('Змінити'):_t('Додати')}${_t(' фото: ')}${esc(x.name)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${x.photo?'M4 20l1-4.500L16 4.500l3.500 3.500L8.500 19z':'M4 7.500h3.500L9.200 5h5.600l1.700 2.500H20a1.500 1.500 0 0 1 1.500 1.500v9a1.500 1.500 0 0 1-1.500 1.500H4A1.500 1.500 0 0 1 2.500 18V9A1.500 1.500 0 0 1 4 7.500zM15.800 13.200a3.800 3.800 0 1 1-7.600 0a3.800 3.800 0 1 1 7.600 0'}"/></svg></button></div>`}).join('')||`<p class="mut empty">${wait?_t('Завантажую, потрібен інтернет…'):_t('Тут будуть твої авто. Додай перше, щоб почати вести записи.')}</p>`;
  const u=mode==='in'?Cloud.user():null;
  for(const i of ['wholbl','s-name','s-pass','s-del'])$(i).hidden=!u;say('whoname',u?.displayName||'');$('who').textContent=u?u.email:_t('Акаунта ще немає. Створи його, щоб записи зберігалися.');$('unver').hidden=!u||u.emailVerified;{const w=waitMail();say('newm',u&&w?.uid===u.uid&&w.mail!==u.email?_t('Нова пошта ')+w.mail+_t(' чекає підтвердження. Відкрий лист і натисни посилання, перевір також «Спам».'):'');if(!$('newm').hidden)$('unver').hidden=true}$('p-out').textContent=u?_t('Вийти'):_t('Створити акаунт');
- $('now').hidden=!c||view!=='car';$('now').classList.toggle('np',!c?.photo);$('now').classList.toggle('open',spec);if(c)$('now').innerHTML=`<div class="hd">${pic(c)}<span><button class="nm"><b>${esc(c.name)}</b></button>${c.plate?plate(c.plate):''}${vinRow(c)}</span><button class="more" aria-label="${_t('Технічні дані')}" aria-expanded="${spec}"><span><svg viewBox="0 0 24 16" aria-hidden="true"><path d="${spec?'M4 12l8-8 8 8':'M4 4l8 8 8-8'}"/></svg></span></button></div>${spec?specs(c)+`<div class="eds"><button class="edc tpb" aria-label="${_t('Техпаспорт')}"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="1.500" y="4" width="21" height="16" rx="3"/><path fill="currentColor" stroke="none" fill-rule="evenodd" d="M5.700 8.600Q5.900 8 6.500 8H10.700Q11.300 8 11.500 8.600L12.300 11Q12.800 11.300 12.800 11.900V15.200Q12.800 15.800 12.200 15.800H11.600Q11 15.800 11 15.200V14.700H6.200V15.200Q6.200 15.800 5.600 15.800H5Q4.400 15.800 4.400 15.200V11.900Q4.400 11.300 4.900 11ZM6.800 9.200L6.200 10.900H11L10.400 9.200Z"/><path d="M15.800 8.600h3M15.800 12h3M15.800 15.400h3"/></svg></button><button class="edc" aria-label="${_t('Змінити дані авто')}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1-4.500L16 4.500l3.500 3.500L8.500 19z"/></svg></button></div>`:''}`;
+ $('now').hidden=!c||view!=='car';$('now').classList.toggle('np',!c?.photo);$('now').classList.toggle('open',spec);if(c)$('now').innerHTML=`<div class="hd">${pic(c)}<span><button class="nm"><b>${esc(c.name)}</b></button>${c.plate?plate(c.plate):''}${vinRow(c)}</span><button class="more" aria-label="${_t('Технічні дані')}" aria-expanded="${spec}"><span><svg viewBox="0 0 24 16" aria-hidden="true"><path d="${spec?'M4 12l8-8 8 8':'M4 4l8 8 8-8'}"/></svg></span></button></div>${spec?specs(c)+`<div class="eds"><button class="edc tpb" aria-label="${_t('Свідоцтво про реєстрацію транспортного засобу')}"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="1.500" y="4" width="21" height="16" rx="3"/><path fill="currentColor" stroke="none" fill-rule="evenodd" d="M5.700 8.600Q5.900 8 6.500 8H10.700Q11.300 8 11.500 8.600L12.300 11Q12.800 11.300 12.800 11.900V15.200Q12.800 15.800 12.200 15.800H11.600Q11 15.800 11 15.200V14.700H6.200V15.200Q6.200 15.800 5.600 15.800H5Q4.400 15.800 4.400 15.200V11.900Q4.400 11.300 4.900 11ZM6.800 9.200L6.200 10.900H11L10.400 9.200Z"/><path d="M15.800 8.600h3M15.800 12h3M15.800 15.400h3"/></svg></button><button class="edc" aria-label="${_t('Змінити дані авто')}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1-4.500L16 4.500l3.500 3.500L8.500 19z"/></svg></button></div>`:''}`;
  room();
  $('dots').hidden=true;if($('dt').open)drawDrv();if($('tpd').open)tpDraw();
  if(view!=='car')return;
@@ -737,7 +737,7 @@ async function vfind(){const v=vinText($('c-vin').value);if(v.length!==17)return
  P={brand:cur.brand,model:cur.model,year:cur.year};showP();$('c-fuel').value=cur.fuel;$('c-vol').value=volText(cur.vol);showFuel();
  for(const [k,t] of [['brand',_t('марка')],['model',_t('модель')],['year',_t('рік')],['fuel',_t('двигун')],['vol',_t('обʼєм')]])if(D[k]&&cur[k]===D[k])got.push(t);
  vfull();$('vnote').hidden=false;
- $('vnote').textContent=(got.length?_L`Знайдено: ${got.join(', ')}. Звір із техпаспортом${got.length<5&&D.fuel!==FUEL[2]?_t(' і допиши решту'):''}.`:_t('За цим VIN нічого не знайшлося. Заповни дані вручну.'))+(off?_t(' База в інтернеті не відповіла, можна спробувати ще раз.'):'');
+ $('vnote').textContent=(got.length?_L`Знайдено: ${got.join(', ')}. Звір зі свідоцтвом про реєстрацію${got.length<5&&D.fuel!==FUEL[2]?_t(' і допиши решту'):''}.`:_t('За цим VIN нічого не знайшлося. Заповни дані вручну.'))+(off?_t(' База в інтернеті не відповіла, можна спробувати ще раз.'):'');
  if(opts.length&&!P.model){$('vopt').hidden=false;$('vopt').innerHTML=opts.map(m=>`<button type="button" data-m="${esc(m)}">${esc(m)}</button>`).join('');$('vnote').textContent+=_t(' Яка це модель?')}}
 $('vgo').onclick=vfind;$('vskip').onclick=()=>{vquit();$('cerr').hidden=true;vfull()};
 $('vopt').onclick=e=>{const b=e.target.closest('[data-m]');if(!b)return;P.model=vauto.model=b.dataset.m;showP();$('vopt').hidden=true;$('vnote').textContent=$('vnote').textContent.replace(_t(' Яка це модель?'),'')};
@@ -907,9 +907,11 @@ $('wbox').onclick=e=>{if(e.target.tagName!=='IMG')return;const b=$('wbox'),r=BOX
 $('dw').addEventListener('close',()=>{wrun++;$('wbox').innerHTML='';if(wurl)URL.revokeObjectURL(wurl);wurl='';wf=null});
 $('wsave').onclick=()=>{if(!wf)return;const u=URL.createObjectURL(wf),a=document.createElement('a');a.href=u;a.download=wf.name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000)};
 $('wshare').onclick=()=>{if(wf)navigator.share({files:[wf]}).catch(()=>{})};
-// ---- техпаспорт: c.files = до двох фото, side 0 = лицьовий бік, 1 = зворотний. Самі фото лежать там, де й документи до записів
+// ---- свідоцтво про реєстрацію: c.files = до двох фото, side 0 = лицьовий бік, 1 = зворотний. Самі фото лежать там, де й документи до записів
 const SIDE=[_t('Лицьовий бік'),_t('Зворотний бік')],CAM='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7.500h3.500L9.200 5h5.600l1.700 2.500H20a1.500 1.500 0 0 1 1.500 1.500v9a1.500 1.500 0 0 1-1.500 1.500H4A1.500 1.500 0 0 1 2.500 18V9A1.500 1.500 0 0 1 4 7.500zM15.800 13.200a3.800 3.800 0 1 1-7.600 0a3.800 3.800 0 1 1 7.600 0"/></svg>';
 let tpc=null,tpk='',tpwas='',tpout=null,tpbusy=false,tpe='',side=0;const tpu=new Map();
+// назву беремо за боком, а не з бази: у раніше збережених фото вона стара
+const tpName=s=>_t('Свідоцтво про реєстрацію транспортного засобу')+', '+SIDE[s].toLowerCase()+'.jpg',tpView=(f,cid)=>{openFile({...f,name:tpName(f.side)},cid);$('wh').textContent=SIDE[f.side]};
 const tpCar=()=>S.cars.find(c=>c.id===tpc),tpGet=(c,s)=>c?.files?.find(f=>f.side===s);
 function tpDraw(){const c=tpCar();if(!c)return $('tpd').close();
  const h=SIDE.map((t,s)=>{const f=tpGet(c,s);return `<section><div class="h"><b>${t}</b>${f?`<button type="button" data-cam="${s}" aria-label="${_t('Замінити: ')}${t}">${_t('Замінити')}</button><button type="button" class="rm" data-tr="${s}" aria-label="${_t('Видалити: ')}${t}">${_t('Видалити')}</button>`:''}</div>${f?`<button type="button" class="s" data-tv="${s}" aria-label="${_t('Відкрити: ')}${t}"><img src="${esc(tpu.get(f.id)||f.t)}" alt=""></button>`:`<button type="button" class="s no" data-cam="${s}">${CAM}<span>${_t('Сфотографувати')}</span></button>`}</section>`}).join('');
@@ -921,28 +923,28 @@ async function tpLoad(c){const k=tpk,L=[0,1].map(s=>tpGet(c,s)).filter(Boolean);
  try{const B=await Promise.all(L.map(f=>fblob(f,shOf(c.id)?.id)));if(k!==tpk||!$('tpd').open)return;
   L.forEach((f,i)=>{if(!tpu.has(f.id))tpu.set(f.id,URL.createObjectURL(B[i]))});$('tpmsg').textContent=tpe;tpDraw();
   const can=F=>{try{return !!navigator.share&&navigator.canShare({files:F})}catch(e){return false}};
-  let F=L.map((f,i)=>new File([B[i]],f.name,{type:f.type}));
+  let F=L.map((f,i)=>new File([B[i]],tpName(f.side),{type:f.type}));
   // де можна поширити лише один файл, складаємо обидва боки в одне фото
   if(F.length>1&&!can(F))F=[await tpJoin(L.map(f=>tpu.get(f.id)))];if(k!==tpk)return;
   if(can(F)){tpout=F;$('tpshare').disabled=false}else $('tpshare').hidden=true}
  catch(e){if(k===tpk){tpk='';$('tpmsg').textContent=e?.code==='gone'?_t('Файлу немає в хмарі. Можливо, його ще не надіслано з іншого пристрою.'):_t('Не вдалося відкрити. Перевір інтернет і спробуй ще раз.')}}}
 async function tpJoin(U){const I=await Promise.all(U.map(async u=>{const i=new Image();i.src=u;await i.decode();return i})),w=Math.min(1600,Math.max(...I.map(i=>i.naturalWidth))),H=I.map(i=>Math.round(i.naturalHeight*w/i.naturalWidth)),c=document.createElement('canvas');c.width=w;c.height=H[0]+H[1]+24;
  const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,w,c.height);x.drawImage(I[0],0,0,w,H[0]);x.drawImage(I[1],0,H[0]+24,w,H[1]);
- return new File([await new Promise(r=>c.toBlob(r,'image/jpeg',.85))],_t('Техпаспорт')+'.jpg',{type:'image/jpeg'})}
+ return new File([await new Promise(r=>c.toBlob(r,'image/jpeg',.85))],_t('Свідоцтво про реєстрацію транспортного засобу')+'.jpg',{type:'image/jpeg'})}
 function tpOpen(){const c=car();if(!c)return;tpc=c.id;tpk=tpwas=tpe='';$('tpmsg').textContent='';$('tpd').showModal();tpDraw()}
 $('tpd').addEventListener('close',()=>{tpk='';for(const u of tpu.values())URL.revokeObjectURL(u);tpu.clear();tpout=null;$('tpl').innerHTML=tpwas=''});
 $('tpshare').onclick=()=>{if(tpout)navigator.share({files:tpout}).catch(e=>{if(e.name!=='AbortError')$('tpmsg').textContent=_t('Не вдалося поширити. Відкрий фото й натисни «Завантажити»')})};
 $('tpl').onclick=e=>{const b=e.target.closest('button'),c=tpCar();if(!b||!c||tpbusy)return;
  if(b.dataset.cam)return cpOpen(+b.dataset.cam);
- if(b.dataset.tv)return openFile(tpGet(c,+b.dataset.tv),shOf(c.id)?.id);
- if(b.dataset.tr&&confirm(_t('Видалити це фото техпаспорта?')))tpSet(c.id,+b.dataset.tr,null)};
+ if(b.dataset.tv)return tpView(tpGet(c,+b.dataset.tv),shOf(c.id)?.id);
+ if(b.dataset.tr&&confirm(_t('Видалити це фото свідоцтва?')))tpSet(c.id,+b.dataset.tr,null)};
 // ставить фото на своє місце (null = прибрати), старе стираємо
 function tpSet(cid,s,m){const c=S.cars.find(c=>c.id===cid);if(!c)return;const old=tpGet(c,s),L=(c.files||[]).filter(f=>f.side!==s);if(m)L.push(m);
  if(L.length)c.files=L.sort((a,b)=>a.side-b.side);else delete c.files;if(m)tpSend(cid,m);save();if(old)dropFiles([old],cid);draw()}
 function tpSend(cid,f){if(mode!=='in')return;sent.add(f.id);fmem.get(f.id).arrayBuffer().then(b=>Cloud.putFile(f.id,new Uint8Array(b),shOf(cid)?.id)).catch(e=>{sent.delete(f.id);
  const c=S.cars.find(c=>c.files?.some(x=>x.id===f.id)),t=e?.code==='permission-denied'?_t('База не дозволила зберегти фото'):_t('Фото не збереглося. Додай його ще раз');tpe=t;if(c)tpSet(c.id,f.side,null);$('tpmsg').textContent=t;if(!$('tpd').open)toast(t)})}
 async function tpAdd(file){const cid=tpc,s=side;if(tpbusy)return;tpbusy=true;tpe='';$('tpmsg').textContent=_t('Зберігаю фото…');
- try{const m=await addFile(file);$('tpmsg').textContent='';tpSet(cid,s,{...m,side:s,name:_t('Техпаспорт')+', '+SIDE[s].toLowerCase()+'.jpg'})}
+ try{const m=await addFile(file);$('tpmsg').textContent='';tpSet(cid,s,{...m,side:s,name:tpName(s)})}
  catch(e){$('tpmsg').textContent=e.message||_t('Не вдалося зберегти це фото. Спробуй інше')}tpbusy=false}
 // ---- камера з рамкою як картка: у фото йде лише те, що в рамці, з невеликим запасом
 let cst=null,crun=0,cfile=null,curl='';
@@ -956,7 +958,7 @@ async function cpStart(){cstop();cdrop();const me=crun;$('cplive').hidden=false;
  cst=st;const v=$('cpv');v.srcObject=st;await v.play().catch(()=>{});if(me!==crun)return;
  const tr=st.getVideoTracks()[0];let on=false;$('cptorch').hidden=!tr.getCapabilities?.().torch;$('cptorch').setAttribute('aria-pressed','false');
  $('cptorch').onclick=()=>tr.applyConstraints({advanced:[{torch:!on}]}).then(()=>$('cptorch').setAttribute('aria-pressed',on=!on)).catch(()=>$('cptorch').hidden=true);
- $('cpgo').disabled=false;csay(_t('Тримай телефон вертикально, а техпаспорт у рамці'))}
+ $('cpgo').disabled=false;csay(_t('Тримай телефон вертикально, а свідоцтво в рамці'))}
 $('cpgo').onclick=async()=>{const v=$('cpv'),vw=v.videoWidth,vh=v.videoHeight,b=$('cps'),f=$('cpf');if(!cst||!vw)return;$('cpgo').disabled=true;const me=crun;
  // відео заповнює вікно з обрізанням, тому переводимо рамку в пікселі кадру
  const k=Math.max(b.clientWidth/vw,b.clientHeight/vh),p=f.offsetWidth*.02,W=(f.offsetWidth+2*p)/k,H=(f.offsetHeight+2*p)/k,x=vw/2+(f.offsetLeft-p-b.clientWidth/2)/k,y=vh/2+(f.offsetTop-p-b.clientHeight/2)/k;

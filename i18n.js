@@ -225,7 +225,7 @@ window.DICT={en:{
  "двигун": "engine",
  "обʼєм": "engine size",
  " і допиши решту": " and fill in the rest",
- "Знайдено: {0}. Звір із техпаспортом{1}.": "Found: {0}. Check against the registration document{1}.",
+ "Знайдено: {0}. Звір зі свідоцтвом про реєстрацію{1}.": "Found: {0}. Check against the registration document{1}.",
  "За цим VIN нічого не знайшлося. Заповни дані вручну.": "Nothing found for this VIN. Fill in the details manually.",
  " База в інтернеті не відповіла, можна спробувати ще раз.": " The online database didn’t respond, you can try again.",
  " Яка це модель?": " Which model is it?",
@@ -415,7 +415,7 @@ window.DICT={en:{
  "8 символів": "8 characters",
  "Код дає власник: на сторінці авто натискає кнопку поруч із пробігом, а потім «Запросити водія». Після цього історія авто буде спільною.": "The owner gets the code on the car’s page: the button next to the mileage, then “Invite a driver”. After that the car’s history is shared.",
  "Зникнуть акаунт, усі авто й записи. Повернути їх буде неможливо. Спільні авто залишаться в інших водіїв.": "Your account, all cars and records will be gone. This can’t be undone. Shared cars stay with the other drivers.",
- "Техпаспорт": "Registration certificate",
+ "Свідоцтво про реєстрацію транспортного засобу": "Vehicle registration certificate",
  "Лицьовий бік": "Front",
  "Зворотний бік": "Back",
  "Замінити: ": "Replace: ",
@@ -425,16 +425,16 @@ window.DICT={en:{
  "Сфотографувати": "Take a photo",
  "З галереї": "From gallery",
  "Ліхтарик": "Flashlight",
- "Знімок техпаспорта": "Photo of the registration certificate",
+ "Знімок свідоцтва": "Photo of the registration certificate",
  "Перевір, чи добре читається текст": "Check that the text is easy to read",
  "Не вдалося поширити. Відкрий фото й натисни «Завантажити»": "Couldn’t share. Open the photo and tap “Download”",
- "Видалити це фото техпаспорта?": "Delete this photo of the registration certificate?",
+ "Видалити це фото свідоцтва?": "Delete this photo of the registration certificate?",
  "База не дозволила зберегти фото": "The database didn’t allow saving the photo",
  "Фото не збереглося. Додай його ще раз": "The photo wasn’t saved. Add it again",
  "Зберігаю фото…": "Saving the photo…",
  "Немає доступу до камери. Дозволь його в налаштуваннях телефона або вибери фото з галереї": "No access to the camera. Allow it in your phone’s settings or choose a photo from the gallery",
  "Камера тут недоступна. Вибери фото з галереї": "The camera isn’t available here. Choose a photo from the gallery",
- "Тримай телефон вертикально, а техпаспорт у рамці": "Hold the phone upright and keep the document inside the frame"
+ "Тримай телефон вертикально, а свідоцтво в рамці": "Hold the phone upright and keep the document inside the frame"
 }};
 // _t('текст') перекладає рядок, _L`текст ${x}` перекладає рядок зі вставками: ключ 'текст {0}'
 window._t=s=>window.DICT[LANG]?.[s]??s;
