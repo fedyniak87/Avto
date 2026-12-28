@@ -130,7 +130,7 @@ html{scroll-padding-top:var(--nt,0px)}
 #now .hd{position:relative}#now .ph{position:absolute;z-index:-1;top:-14px;right:-16px;width:calc(48% + 16px);height:calc(100% + 28px);object-fit:cover;border-radius:0 0 22px 0;-webkit-mask-image:linear-gradient(90deg,#0000,#0003 14%,#000b 32%,#000 48%);mask-image:linear-gradient(90deg,#0000,#0003 14%,#000b 32%,#000 48%)}#now .hd>span{display:block;padding-bottom:20px}#now:not(.np) .hd>span{width:58%}#now.open .ph{border-radius:0}
 /* «…» розгортає технічні дані */
 #now .more{position:absolute;z-index:1;left:50%;bottom:-14px;width:56px;min-height:36px;margin-left:-28px;padding:0;background:none;display:grid;place-items:center}#now .more span{display:grid;padding:3px 11px;border-radius:12px;background:var(--pill);box-shadow:0 0 0 1px var(--edge2)}#now .more svg{display:block;width:24px;height:16px;fill:none;stroke:var(--ink);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}#now.open .more svg{stroke:var(--acc)}
-#now .spec{display:grid;grid-template-columns:1fr 1fr;gap:12px 16px;margin:14px -16px 0;padding:14px 16px 4px;border-top:1px solid var(--line);max-height:calc(var(--vh,100vh) - 380px);overflow:auto}#now .edc{display:grid;place-items:center;width:44px;height:44px;min-height:0;margin:0 -8px -8px auto;padding:0;background:none;color:var(--link)}#now .edc svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}#now .spec div{min-width:0}#now .spec dt{font-size:14px;color:var(--mut)}#now .spec dd{margin:0;font-weight:700;overflow-wrap:anywhere}#now .spec .no{color:var(--mut);font-weight:400}
+#now .spec{display:grid;grid-template-columns:1fr 1fr;gap:12px 16px;margin:14px -16px 0;padding:14px 16px 4px;border-top:1px solid var(--line);max-height:calc(var(--vh,100vh) - 380px);overflow:auto}#now .edc{display:grid;place-items:center;width:44px;height:44px;min-height:0;margin:0;padding:0;background:none;color:var(--link)}#now .eds{display:flex;justify-content:flex-end;gap:10px;margin:0 -8px -8px 0}#now .tpb svg{width:28px;height:28px;stroke-width:1.800}#now .edc:not(.tpb) svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}#now .tpb svg{fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round}#now .spec div{min-width:0}#now .spec dt{font-size:14px;color:var(--mut)}#now .spec dd{margin:0;font-weight:700;overflow-wrap:anywhere}#now .spec .no{color:var(--mut);font-weight:400}
 @media(max-width:339px),(orientation:landscape) and (max-height:339px){#now .more{left:57%}}#now b{display:block;font-size:22px;line-height:1.2;font-weight:800;overflow-wrap:anywhere;margin-bottom:5px}
 @media(max-width:379px),(orientation:landscape) and (max-height:379px){#now .vin{font-size:16px;gap:6px;letter-spacing:0}}
 @media(max-width:339px),(orientation:landscape) and (max-height:339px){#now .vin{font-size:15px}}
@@ -307,6 +307,25 @@ input[type=date]{appearance:none;-webkit-appearance:none;text-align:left}
 <div id="vlive"><div id="vs"><video id="vv" playsinline muted autoplay></video><i></i></div><p id="vmsg" class="mut" role="status"></p><button type="button" id="vtorch" hidden>Увімкнути ліхтарик</button></div>
 <div id="vres" hidden><b id="vgot"></b><p class="mut">Звір кожен символ із номером на авто</p><canvas id="vshot" style="display:block;width:100%;border-radius:10px"></canvas><div class="two"><button type="button" id="vagain">Ще раз</button><button type="button" class="main" id="vuse">Використати</button></div></div></dialog>
 <input id="pf" type="file" accept="image/*" hidden>
+<style>
+#tpl{display:grid;gap:14px}#tpl .h{display:flex;align-items:center;gap:4px;min-height:44px}#tpl .h b{flex:1}#tpl .h button{padding:8px;background:none;color:var(--link);font-size:15px}#tpl .h .rm{color:var(--hot)}
+#tpl .s{display:grid;place-items:center;align-content:center;gap:8px;width:100%;max-width:calc((var(--vh,100vh) - 370px)*.79);min-width:min(100%,240px);aspect-ratio:1.586;margin:auto;padding:0;border-radius:16px;overflow:hidden;background:var(--field2);color:var(--link)}#tpl .s.no{border:2px dashed var(--dash)}
+#tpl .s img{display:block;width:100%;height:100%;object-fit:contain}#tpl .s svg{width:34px;height:34px;fill:none;stroke:currentColor;stroke-width:1.800;stroke-linecap:round;stroke-linejoin:round}
+#tpmsg{margin-top:12px;text-align:center}#tpmsg:empty{display:none}#tpshare{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:52px;margin-top:16px}#tpshare svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}#tpshare[disabled]{opacity:.55}
+#cpd .ptop{padding:4px 0 14px}#cpd .ptop button{padding:8px 12px;font-size:15px}#cpd .ptop h2{font-size:17px}#cps{position:relative;display:grid;place-items:center;aspect-ratio:3/4;max-height:calc(var(--vh,100vh) - 290px);margin:auto;overflow:hidden;border-radius:16px;background:#000}
+#cpv{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}#cpf{position:relative;width:92%;aspect-ratio:1.586;border:2px solid var(--acc);border-radius:14px;box-shadow:0 0 0 999px #0008}
+#cpmsg{margin:12px 0;text-align:center;min-height:42px}.cpb{display:grid;grid-template-columns:1fr 76px 1fr;gap:10px;align-items:center}.cpb button{padding:8px;font-size:15px}
+#cpgo{width:76px;height:76px;padding:0;border-radius:50%;background:#fff;border:5px solid var(--fill);box-shadow:inset 0 0 0 3px var(--card)}#cpgo[disabled]{opacity:.4}
+#cpimg{display:block;max-width:100%;max-height:calc(var(--vh,100vh) - 260px);margin:auto;border-radius:12px}#cpres p{margin:12px 0;text-align:center}#cpres .two button{min-height:52px}
+</style>
+<dialog id="tpd" class="sheet" aria-labelledby="tph"><div class="top"><h2 id="tph">Техпаспорт</h2><button type="button" data-x>Закрити</button></div>
+<div id="tpl"></div><p id="tpmsg" class="mut" role="status"></p>
+<button type="button" class="main" id="tpshare" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V4M7.500 8L12 3.500 16.500 8M6 12H5v8.500h14V12h-1"/></svg>Поширити</button></dialog>
+<dialog id="cpd" class="sheet" aria-labelledby="cph"><div class="ptop"><button type="button" id="cpx">Скасувати</button><h2 id="cph"></h2><i></i></div>
+<div id="cplive"><div id="cps"><video id="cpv" playsinline muted autoplay></video><i id="cpf"></i></div><p id="cpmsg" class="mut" role="status"></p>
+<div class="cpb"><button type="button" id="cpgal">З галереї</button><button type="button" id="cpgo" aria-label="Сфотографувати" disabled></button><button type="button" id="cptorch" hidden>Ліхтарик</button></div></div>
+<div id="cpres" hidden><img id="cpimg" alt="Знімок техпаспорта"><p class="mut">Перевір, чи добре читається текст</p><div class="two"><button type="button" id="cpagain">Ще раз</button><button type="button" class="main" id="cpuse">Зберегти</button></div></div></dialog>
+<input id="cpin" type="file" accept="image/*" hidden>
 <style>
 #dk .ptop{padding:4px 0 14px}#dk .ptop .ok2{justify-self:end;background:var(--fill);color:#fff}
 #ks{position:relative;aspect-ratio:5/3;overflow:hidden;border-radius:16px;background:#000;touch-action:none;cursor:grab;-webkit-user-select:none;user-select:none}
@@ -526,9 +545,9 @@ function draw(){
  if(!moving)$('cars').innerHTML=S.cars.map(x=>{const n=nexts(x)[0];return `<div class="cbox"><button class="del" data-del="${esc(x.id)}" aria-label="${_t('Видалити авто: ')}${esc(x.name)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6.500 7l1 13h9l1-13M10 11v5M14 11v5"/></svg>${_t('Видалити')}</button><button class="car${x===c?' on':''}" data-c="${esc(x.id)}">${pic(x)}<span class="d"><span class="n"><b>${esc(x.name)}</b>${x.plate?plate(x.plate):''}</span><span class="w ${insDue(x)||n?.late?'late':'mut'}">${insDue(x)?_t('Страхування: ')+insText(x):n?esc(n.r.title)+': '+when(n):_t('Нагадувань немає')}</span></span></button><button class="plus${x.photo?' ed':''}" data-ph="${esc(x.id)}" aria-label="${x.photo?_t('Змінити'):_t('Додати')}${_t(' фото: ')}${esc(x.name)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${x.photo?'M4 20l1-4.500L16 4.500l3.500 3.500L8.500 19z':'M4 7.500h3.500L9.200 5h5.600l1.700 2.500H20a1.500 1.500 0 0 1 1.500 1.500v9a1.500 1.500 0 0 1-1.500 1.500H4A1.500 1.500 0 0 1 2.500 18V9A1.500 1.500 0 0 1 4 7.500zM15.800 13.200a3.800 3.800 0 1 1-7.600 0a3.800 3.800 0 1 1 7.600 0'}"/></svg></button></div>`}).join('')||`<p class="mut empty">${wait?_t('Завантажую, потрібен інтернет…'):_t('Тут будуть твої авто. Додай перше, щоб почати вести записи.')}</p>`;
  const u=mode==='in'?Cloud.user():null;
  for(const i of ['wholbl','s-name','s-pass','s-del'])$(i).hidden=!u;say('whoname',u?.displayName||'');$('who').textContent=u?u.email:_t('Акаунта ще немає. Створи його, щоб записи зберігалися.');$('unver').hidden=!u||u.emailVerified;{const w=waitMail();say('newm',u&&w?.uid===u.uid&&w.mail!==u.email?_t('Нова пошта ')+w.mail+_t(' чекає підтвердження. Відкрий лист і натисни посилання, перевір також «Спам».'):'');if(!$('newm').hidden)$('unver').hidden=true}$('p-out').textContent=u?_t('Вийти'):_t('Створити акаунт');
- $('now').hidden=!c||view!=='car';$('now').classList.toggle('np',!c?.photo);$('now').classList.toggle('open',spec);if(c)$('now').innerHTML=`<div class="hd">${pic(c)}<span><button class="nm"><b>${esc(c.name)}</b></button>${c.plate?plate(c.plate):''}${vinRow(c)}</span><button class="more" aria-label="${_t('Технічні дані')}" aria-expanded="${spec}"><span><svg viewBox="0 0 24 16" aria-hidden="true"><path d="${spec?'M4 12l8-8 8 8':'M4 4l8 8 8-8'}"/></svg></span></button></div>${spec?specs(c)+`<button class="edc" aria-label="${_t('Змінити дані авто')}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1-4.500L16 4.500l3.500 3.500L8.500 19z"/></svg></button>`:''}`;
+ $('now').hidden=!c||view!=='car';$('now').classList.toggle('np',!c?.photo);$('now').classList.toggle('open',spec);if(c)$('now').innerHTML=`<div class="hd">${pic(c)}<span><button class="nm"><b>${esc(c.name)}</b></button>${c.plate?plate(c.plate):''}${vinRow(c)}</span><button class="more" aria-label="${_t('Технічні дані')}" aria-expanded="${spec}"><span><svg viewBox="0 0 24 16" aria-hidden="true"><path d="${spec?'M4 12l8-8 8 8':'M4 4l8 8 8-8'}"/></svg></span></button></div>${spec?specs(c)+`<div class="eds"><button class="edc tpb" aria-label="${_t('Техпаспорт')}"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="1.500" y="4" width="21" height="16" rx="3"/><path fill="currentColor" stroke="none" fill-rule="evenodd" d="M5.700 8.600Q5.900 8 6.500 8H10.700Q11.300 8 11.500 8.600L12.300 11Q12.800 11.300 12.800 11.900V15.200Q12.800 15.800 12.200 15.800H11.600Q11 15.800 11 15.200V14.700H6.200V15.200Q6.200 15.800 5.600 15.800H5Q4.400 15.800 4.400 15.200V11.900Q4.400 11.300 4.900 11ZM6.800 9.200L6.200 10.900H11L10.400 9.200Z"/><path d="M15.800 8.600h3M15.800 12h3M15.800 15.400h3"/></svg></button><button class="edc" aria-label="${_t('Змінити дані авто')}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1-4.500L16 4.500l3.500 3.500L8.500 19z"/></svg></button></div>`:''}`;
  room();
- $('dots').hidden=true;if($('dt').open)drawDrv();
+ $('dots').hidden=true;if($('dt').open)drawDrv();if($('tpd').open)tpDraw();
  if(view!=='car')return;
  const ci=S.cars.indexOf(c),many=S.cars.length>1&&S.cars.length<9;$('dots').hidden=!many;$('dots').innerHTML=many?S.cars.map((x,i)=>`<i${i===ci?' class="on"':''}></i>`).join(''):'';$('dots').setAttribute('aria-label',_L`Авто ${ci+1} з ${S.cars.length}`);
  const km=kmNow();$('odo').innerHTML=[...String(km).padStart(6,'0')].map(d=>`<b>${d}</b>`).join('')+'<span>'+_t('км')+'</span>';$('odo').setAttribute('aria-label',_L`Пробіг ${km} км`);
@@ -756,7 +775,7 @@ $('f-del').onclick=()=>{const id=pcar,c=S.cars.find(c=>c.id===id),was=c?.photo;$
 $('cars').onclick=e=>{const pb=e.target.closest('[data-ph]');if(pb){pcar=pb.dataset.ph;S.cars.find(c=>c.id===pcar)?.photo?$('df').showModal():choose();return}
  const b=e.target.closest('[data-c]');if(b){S.cur=b.dataset.c;$('q').value=$('ft').value='';keepCur();go('car')}};
 document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{if($('dn').open)$('dn').close();if($('dr').open){const d=snap()!==was0?recNow():null;$('dr').close();if(d)toast(_t('Запис не збережено'),()=>setTimeout(()=>{openRec(d);was0=''}))}say('perr','');say('pok','');go(b.dataset.go);if(view==='profile')admCheck();const u=mode==='in'&&Cloud.user();if(view==='profile'&&u&&!u.emailVerified)u.reload().then(draw).catch(()=>{})});
-$('now').onclick=async e=>{if(e.target.closest('.more')){spec=!spec;draw();$('now').querySelector('.more').focus({preventScroll:true});return}if(e.target.closest('.edc'))return openCar(car());if(e.target.closest('.spec'))return;const b=e.target.closest('.vin');if(!b)return go('car');if(!b.dataset.vin)return openCar(car());toast(await copy(b.dataset.vin)?_t('VIN-код скопійовано'):_t('Не вдалося скопіювати VIN-код'))};
+$('now').onclick=async e=>{if(e.target.closest('.more')){spec=!spec;draw();$('now').querySelector('.more').focus({preventScroll:true});return}if(e.target.closest('.tpb'))return tpOpen();if(e.target.closest('.edc'))return openCar(car());if(e.target.closest('.spec'))return;const b=e.target.closest('.vin');if(!b)return go('car');if(!b.dataset.vin)return openCar(car());toast(await copy(b.dataset.vin)?_t('VIN-код скопійовано'):_t('Не вдалося скопіювати VIN-код'))};
 // тема: запам’ятовуємо на цьому пристрої, застосовує її скрипт на початку сторінки
 function theme(t){const h=document.documentElement;if(t){t==='light'?h.dataset.theme=t:delete h.dataset.theme;try{localStorage.setItem('svc-theme',t)}catch(e){}}
  const now=h.dataset.theme||'dark';document.querySelectorAll('[data-th]').forEach(b=>b.setAttribute('aria-checked',b.dataset.th===now));document.querySelector('meta[name=theme-color]').content=now==='light'?'#f1f3f7':'#262834'}
@@ -871,13 +890,15 @@ function sendFiles(n,was){if(mode!=='in')return;const had=new Set((was||[]).map(
   const r=S.recs.find(r=>r.files?.some(x=>x.id===f.id));if(r){r.files=r.files.filter(x=>x.id!==f.id);save();draw()}toast(e?.code==='permission-denied'?_t('База не дозволила зберегти документ. Запис збережено без нього'):_t('Документ не зберігся. Додай його ще раз'))})}}
 // прибрані файли стираємо не одразу, бо видалення можна скасувати: список чекає на пристрої
 const trash=v=>{try{if(v)localStorage.setItem('svc-trash',JSON.stringify(v));return JSON.parse(localStorage.getItem('svc-trash'))||[]}catch(e){return []}};
-function dropFiles(L,cid){if(mode!=='in'||!L?.length)return;const u=Cloud.user().uid,live=new Set(S.recs.flatMap(r=>(r.files||[]).map(f=>f.id))),D=L.filter(f=>!live.has(f.id)).map(f=>({u,id:f.id,n:f.n,at:Date.now(),c:shOf(cid)?.id||''}));if(D.length){trash(trash().concat(D));setTimeout(sweep,20000)}}
-function sweep(){const u=mode==='in'&&recsOk&&Cloud.user()?.uid;if(!u)return;const live=new Set(S.recs.flatMap(r=>(r.files||[]).map(f=>f.id))),keep=[];
+const liveF=()=>new Set([...S.recs,...S.cars].flatMap(x=>(x.files||[]).map(f=>f.id)));
+function dropFiles(L,cid){if(mode!=='in'||!L?.length)return;const u=Cloud.user().uid,live=liveF(),D=L.filter(f=>!live.has(f.id)).map(f=>({u,id:f.id,n:f.n,at:Date.now(),c:shOf(cid)?.id||''}));if(D.length){trash(trash().concat(D));setTimeout(sweep,20000)}}
+function sweep(){const u=mode==='in'&&recsOk&&Cloud.user()?.uid;if(!u)return;const live=liveF(),keep=[];
  for(const x of trash()){if(x.u!==u||Date.now()-x.at<15000||(x.c&&shOf(x.c)&&!Cloud.fresh(x.c))){keep.push(x);continue}if(x.c&&!shOf(x.c))continue;if(!live.has(x.id)){sent.delete(x.id);Cloud.dropFile(x.id,x.n,x.c).catch(()=>{})}}trash(keep)}
 // перегляд: фото одразу на екрані, дотик збільшує; PDF відкриває сам телефон
 let wf=null,wurl='',wrun=0;
-async function openFile(f){if(!f)return;const me=++wrun;wf=null;$('wh').textContent=f.name;$('wbtn').hidden=true;$('wbox').className='';$('wbox').innerHTML='<p class="mut">'+_t('Відкриваю…')+'</p>';$('dw').showModal();
- try{let b=fmem.get(f.id);if(!b){b=new Blob(await Cloud.getFile(f.id,f.n,shOf($('r-car').value)?.id),{type:f.type});fmem.set(f.id,b)}if(me!==wrun)return;
+const fblob=async(f,cid)=>{let b=fmem.get(f.id);if(!b){b=new Blob(await Cloud.getFile(f.id,f.n,cid),{type:f.type});fmem.set(f.id,b)}return b};
+async function openFile(f,cid=shOf($('r-car').value)?.id){if(!f)return;const me=++wrun;wf=null;$('wh').textContent=f.name;$('wbtn').hidden=true;$('wbox').className='';$('wbox').innerHTML='<p class="mut">'+_t('Відкриваю…')+'</p>';$('dw').showModal();
+ try{const b=await fblob(f,cid);if(me!==wrun)return;
   wf=new File([b],f.name,{type:f.type});if(wurl)URL.revokeObjectURL(wurl);wurl=URL.createObjectURL(b);
   if(f.type==='image/jpeg'){const i=new Image();i.alt=f.name;i.src=wurl;$('wbox').replaceChildren(i)}else $('wbox').innerHTML=`<p>PDF, ${fsize(f.size)}<br><span class="mut">${_t('Натисни «Завантажити», щоб відкрити його')}</span></p>`;
   let can=false;try{can=!!navigator.share&&navigator.canShare({files:[wf]})}catch(e){}$('wshare').hidden=!can;$('wbtn').classList.toggle('one',!can);$('wbtn').hidden=false}
@@ -886,6 +907,66 @@ $('wbox').onclick=e=>{if(e.target.tagName!=='IMG')return;const b=$('wbox'),r=BOX
 $('dw').addEventListener('close',()=>{wrun++;$('wbox').innerHTML='';if(wurl)URL.revokeObjectURL(wurl);wurl='';wf=null});
 $('wsave').onclick=()=>{if(!wf)return;const u=URL.createObjectURL(wf),a=document.createElement('a');a.href=u;a.download=wf.name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000)};
 $('wshare').onclick=()=>{if(wf)navigator.share({files:[wf]}).catch(()=>{})};
+// ---- техпаспорт: c.files = до двох фото, side 0 = лицьовий бік, 1 = зворотний. Самі фото лежать там, де й документи до записів
+const SIDE=[_t('Лицьовий бік'),_t('Зворотний бік')],CAM='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7.500h3.500L9.200 5h5.600l1.700 2.500H20a1.500 1.500 0 0 1 1.500 1.500v9a1.500 1.500 0 0 1-1.500 1.500H4A1.500 1.500 0 0 1 2.500 18V9A1.500 1.500 0 0 1 4 7.500zM15.800 13.200a3.800 3.800 0 1 1-7.600 0a3.800 3.800 0 1 1 7.600 0"/></svg>';
+let tpc=null,tpk='',tpwas='',tpout=null,tpbusy=false,tpe='',side=0;const tpu=new Map();
+const tpCar=()=>S.cars.find(c=>c.id===tpc),tpGet=(c,s)=>c?.files?.find(f=>f.side===s);
+function tpDraw(){const c=tpCar();if(!c)return $('tpd').close();
+ const h=SIDE.map((t,s)=>{const f=tpGet(c,s);return `<section><div class="h"><b>${t}</b>${f?`<button type="button" data-cam="${s}" aria-label="${_t('Замінити: ')}${t}">${_t('Замінити')}</button><button type="button" class="rm" data-tr="${s}" aria-label="${_t('Видалити: ')}${t}">${_t('Видалити')}</button>`:''}</div>${f?`<button type="button" class="s" data-tv="${s}" aria-label="${_t('Відкрити: ')}${t}"><img src="${esc(tpu.get(f.id)||f.t)}" alt=""></button>`:`<button type="button" class="s no" data-cam="${s}">${CAM}<span>${_t('Сфотографувати')}</span></button>`}</section>`}).join('');
+ if(h!==tpwas)$('tpl').innerHTML=tpwas=h;
+ const k=(c.files||[]).map(f=>f.id).join();$('tpshare').hidden=!k||!navigator.share;if(k!==tpk){tpk=k;tpLoad(c)}}
+// файли для «Поширити» готуємо наперед: iPhone дозволяє ділитися лише одразу після дотику
+async function tpLoad(c){const k=tpk,L=[0,1].map(s=>tpGet(c,s)).filter(Boolean);tpout=null;$('tpshare').disabled=true;if(!L.length)return $('tpmsg').textContent=tpe;
+ if(L.some(f=>!fmem.has(f.id)))$('tpmsg').textContent=_t('Відкриваю…');
+ try{const B=await Promise.all(L.map(f=>fblob(f,shOf(c.id)?.id)));if(k!==tpk||!$('tpd').open)return;
+  L.forEach((f,i)=>{if(!tpu.has(f.id))tpu.set(f.id,URL.createObjectURL(B[i]))});$('tpmsg').textContent=tpe;tpDraw();
+  const can=F=>{try{return !!navigator.share&&navigator.canShare({files:F})}catch(e){return false}};
+  let F=L.map((f,i)=>new File([B[i]],f.name,{type:f.type}));
+  // де можна поширити лише один файл, складаємо обидва боки в одне фото
+  if(F.length>1&&!can(F))F=[await tpJoin(L.map(f=>tpu.get(f.id)))];if(k!==tpk)return;
+  if(can(F)){tpout=F;$('tpshare').disabled=false}else $('tpshare').hidden=true}
+ catch(e){if(k===tpk){tpk='';$('tpmsg').textContent=e?.code==='gone'?_t('Файлу немає в хмарі. Можливо, його ще не надіслано з іншого пристрою.'):_t('Не вдалося відкрити. Перевір інтернет і спробуй ще раз.')}}}
+async function tpJoin(U){const I=await Promise.all(U.map(async u=>{const i=new Image();i.src=u;await i.decode();return i})),w=Math.min(1600,Math.max(...I.map(i=>i.naturalWidth))),H=I.map(i=>Math.round(i.naturalHeight*w/i.naturalWidth)),c=document.createElement('canvas');c.width=w;c.height=H[0]+H[1]+24;
+ const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,w,c.height);x.drawImage(I[0],0,0,w,H[0]);x.drawImage(I[1],0,H[0]+24,w,H[1]);
+ return new File([await new Promise(r=>c.toBlob(r,'image/jpeg',.85))],_t('Техпаспорт')+'.jpg',{type:'image/jpeg'})}
+function tpOpen(){const c=car();if(!c)return;tpc=c.id;tpk=tpwas=tpe='';$('tpmsg').textContent='';$('tpd').showModal();tpDraw()}
+$('tpd').addEventListener('close',()=>{tpk='';for(const u of tpu.values())URL.revokeObjectURL(u);tpu.clear();tpout=null;$('tpl').innerHTML=tpwas=''});
+$('tpshare').onclick=()=>{if(tpout)navigator.share({files:tpout}).catch(e=>{if(e.name!=='AbortError')$('tpmsg').textContent=_t('Не вдалося поширити. Відкрий фото й натисни «Завантажити»')})};
+$('tpl').onclick=e=>{const b=e.target.closest('button'),c=tpCar();if(!b||!c||tpbusy)return;
+ if(b.dataset.cam)return cpOpen(+b.dataset.cam);
+ if(b.dataset.tv)return openFile(tpGet(c,+b.dataset.tv),shOf(c.id)?.id);
+ if(b.dataset.tr&&confirm(_t('Видалити це фото техпаспорта?')))tpSet(c.id,+b.dataset.tr,null)};
+// ставить фото на своє місце (null = прибрати), старе стираємо
+function tpSet(cid,s,m){const c=S.cars.find(c=>c.id===cid);if(!c)return;const old=tpGet(c,s),L=(c.files||[]).filter(f=>f.side!==s);if(m)L.push(m);
+ if(L.length)c.files=L.sort((a,b)=>a.side-b.side);else delete c.files;if(m)tpSend(cid,m);save();if(old)dropFiles([old],cid);draw()}
+function tpSend(cid,f){if(mode!=='in')return;sent.add(f.id);fmem.get(f.id).arrayBuffer().then(b=>Cloud.putFile(f.id,new Uint8Array(b),shOf(cid)?.id)).catch(e=>{sent.delete(f.id);
+ const c=S.cars.find(c=>c.files?.some(x=>x.id===f.id)),t=e?.code==='permission-denied'?_t('База не дозволила зберегти фото'):_t('Фото не збереглося. Додай його ще раз');tpe=t;if(c)tpSet(c.id,f.side,null);$('tpmsg').textContent=t;if(!$('tpd').open)toast(t)})}
+async function tpAdd(file){const cid=tpc,s=side;if(tpbusy)return;tpbusy=true;tpe='';$('tpmsg').textContent=_t('Зберігаю фото…');
+ try{const m=await addFile(file);$('tpmsg').textContent='';tpSet(cid,s,{...m,side:s,name:_t('Техпаспорт')+', '+SIDE[s].toLowerCase()+'.jpg'})}
+ catch(e){$('tpmsg').textContent=e.message||_t('Не вдалося зберегти це фото. Спробуй інше')}tpbusy=false}
+// ---- камера з рамкою як картка: у фото йде лише те, що в рамці, з невеликим запасом
+let cst=null,crun=0,cfile=null,curl='';
+const cstop=()=>{crun++;cst?.getTracks().forEach(t=>t.stop());cst=null;$('cpv').srcObject=null;$('cpgo').disabled=true;$('cptorch').hidden=true},csay=t=>$('cpmsg').textContent=t;
+const cdrop=()=>{cfile=null;$('cpimg').removeAttribute('src');if(curl)URL.revokeObjectURL(curl);curl=''};
+function cpOpen(s){side=s;$('cph').textContent=SIDE[s];cpStart()}
+async function cpStart(){cstop();cdrop();const me=crun;$('cplive').hidden=false;$('cpres').hidden=true;csay(_t('Вмикаю камеру…'));if(!$('cpd').open)$('cpd').showModal();
+ let st;try{if(!navigator.mediaDevices?.getUserMedia)throw Error('no');st=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:'environment'},width:{ideal:2560},height:{ideal:1440}}})}
+ catch(e){if(me===crun)csay(e.name==='NotAllowedError'?_t('Немає доступу до камери. Дозволь його в налаштуваннях телефона або вибери фото з галереї'):_t('Камера тут недоступна. Вибери фото з галереї'));return}
+ if(me!==crun)return st.getTracks().forEach(t=>t.stop());
+ cst=st;const v=$('cpv');v.srcObject=st;await v.play().catch(()=>{});if(me!==crun)return;
+ const tr=st.getVideoTracks()[0];let on=false;$('cptorch').hidden=!tr.getCapabilities?.().torch;$('cptorch').setAttribute('aria-pressed','false');
+ $('cptorch').onclick=()=>tr.applyConstraints({advanced:[{torch:!on}]}).then(()=>$('cptorch').setAttribute('aria-pressed',on=!on)).catch(()=>$('cptorch').hidden=true);
+ $('cpgo').disabled=false;csay(_t('Тримай телефон вертикально, а техпаспорт у рамці'))}
+$('cpgo').onclick=async()=>{const v=$('cpv'),vw=v.videoWidth,vh=v.videoHeight,b=$('cps'),f=$('cpf');if(!cst||!vw)return;$('cpgo').disabled=true;const me=crun;
+ // відео заповнює вікно з обрізанням, тому переводимо рамку в пікселі кадру
+ const k=Math.max(b.clientWidth/vw,b.clientHeight/vh),p=f.offsetWidth*.02,W=(f.offsetWidth+2*p)/k,H=(f.offsetHeight+2*p)/k,x=vw/2+(f.offsetLeft-p-b.clientWidth/2)/k,y=vh/2+(f.offsetTop-p-b.clientHeight/2)/k;
+ const c=document.createElement('canvas');c.width=Math.round(W);c.height=Math.round(H);c.getContext('2d').drawImage(v,x,y,W,H,0,0,c.width,c.height);
+ const o=await new Promise(r=>c.toBlob(r,'image/jpeg',.95));if(me!==crun)return;cstop();if(!o)return cpStart();
+ cfile=new File([o],'photo.jpg',{type:'image/jpeg'});$('cpimg').src=curl=URL.createObjectURL(o);$('cplive').hidden=true;$('cpres').hidden=false};
+$('cpagain').onclick=cpStart;$('cpx').onclick=()=>$('cpd').close();$('cpd').addEventListener('close',()=>{cstop();cdrop()});
+$('cpuse').onclick=()=>{const f=cfile;$('cpd').close();if(f)tpAdd(f)};
+$('cpgal').onclick=()=>{picking=true;$('cpin').value='';$('cpin').click()};$('cpin').addEventListener('cancel',()=>picking=false);
+$('cpin').onchange=e=>{const f=e.target.files[0];picking=false;if(!f)return;$('cpd').close();tpAdd(f)};
 $('fr').onsubmit=e=>{e.preventDefault();if($('fr').classList.contains('ro'))return;const {v}=read();
  if(!v.date)return fail('rerr',_t('Вкажи дату'),'r-date');if(!int(v.km))return fail('rerr',_t('Вкажи пробіг'),'r-km');if(!v.title.trim())return fail('rerr',_t('Напиши, що зробили'),'r-title');
  const old=S.recs.find(r=>r.id===edit),n={id:edit||uid(),car:$('r-car').value,date:v.date,km:int(v.km),type:v.type,title:v.title.trim(),parts:parts().filter(p=>p.name||p.price).map(p=>({name:p.name||_t('Запчастина'),price:p.price})),work:num(v.work),shop:v.shop.trim(),nkm:int(v.nkm),ndate:v.ndate,note:v.note.trim()};
@@ -906,7 +987,7 @@ $('fc').onsubmit=e=>{e.preventDefault();if($('fc').classList.contains('vstep'))r
  const ex=ecar&&S.cars.find(c=>c.id===ecar);if(ecar&&!ex){$('dc').close();draw();return toast(_t('Цього авто вже немає у твоєму гаражі'))}
  if(ex)Object.assign(ex,n);else{n.id=uid();if(S.cars.length&&S.cars.every(c=>c.pos>=0))n.pos=Math.max(...S.cars.map(c=>c.pos))+1;S.cars.push(n);S.cur=n.id;view='car'}
  save();$('dc').close();draw();toast(_t('Збережено'))};
-const delCar=id=>{const oc=S.cars.filter(c=>c.id===id),or=S.recs.filter(r=>r.car===id),cur=S.cur;S.cars=S.cars.filter(c=>c.id!==id);S.recs=S.recs.filter(r=>r.car!==id);view='garage';save();dropFiles(or.flatMap(r=>r.files||[]));draw();toast(_t('Авто видалено'),()=>{S.cars=S.cars.concat(oc).sort(byPos);S.recs=S.recs.concat(or);S.cur=cur})};
+const delCar=id=>{const oc=S.cars.filter(c=>c.id===id),or=S.recs.filter(r=>r.car===id),cur=S.cur;S.cars=S.cars.filter(c=>c.id!==id);S.recs=S.recs.filter(r=>r.car!==id);view='garage';save();dropFiles([...or,...oc].flatMap(r=>r.files||[]));draw();toast(_t('Авто видалено'),()=>{S.cars=S.cars.concat(oc).sort(byPos);S.recs=S.recs.concat(or);S.cur=cur})};
 // спільне авто: виходимо, а історія лишається іншим водіям. Останній водій стирає його зовсім
 async function leaveCar(id){const c=shOf(id);if(!c)return;const rest=c.members.filter(m=>m!==myId()),own=c.owner===myId();
  if(!confirm(!rest.length?_L`Видалити ${c.name} і всю історію назавжди?`:own?_L`Прибрати ${c.name} зі свого гаража? Уся історія залишиться іншому водієві. Новий власник: ${nameOf(c,rest[0])}`:_L`Прибрати ${c.name} зі свого гаража? Історія разом із твоїми записами залишиться власнику.`))return;
@@ -1060,10 +1141,10 @@ if(!window.Cloud)$('ahint').textContent=_t('Не вдалося завантаж
 else Cloud.onUser(u=>{const bk=backTo();
  if(!u){if(bk==='demo'&&mode==='load'){Cloud.stop();S=demo();setMode('demo');go('profile');return}Cloud.stop();ready=false;S={cars:[],recs:[]};if(mode!=='demo'){setMode('out');authView(false);const w=waitMail();if(w)say('aok',_t('Якщо нову пошту ')+w.mail+_t(' уже підтверджено, входь із нею'))}return}
  if(waitMail()?.mail.toLowerCase()===u.email.toLowerCase())try{localStorage.removeItem('svc-mail')}catch(e){}
- const got={};ready=recsOk=false;S={cars:[],recs:[]};try{S.cur=localStorage.getItem('svc-cur')||undefined}catch(e){}
+ const got={},srv={};ready=recsOk=false;S={cars:[],recs:[]};try{S.cur=localStorage.getItem('svc-cur')||undefined}catch(e){}
  setMode('in');go(bk==='in'?'profile':'garage');if(bk==='in')admCheck();
  // порожня відповідь із кешу ще не означає, що записів немає: чекаємо на сервер
- Cloud.watch((k,list,server)=>{S[k]=k==='cars'?list.sort(byPos):list;got[k]=got[k]||server||list.length>0;if(k==='recs'&&server&&!recsOk){recsOk=true;setTimeout(sweep,4000)}const was=ready;ready=ready||!!got.cars;draw();if(ready!==was)offer()},
+ Cloud.watch((k,list,server)=>{S[k]=k==='cars'?list.sort(byPos):list;got[k]=got[k]||server||list.length>0;if(server)srv[k]=true;if(srv.cars&&srv.recs&&!recsOk){recsOk=true;setTimeout(sweep,4000)}const was=ready;ready=ready||!!got.cars;draw();if(ready!==was)offer()},
   ()=>toast(_t('Немає доступу до записів. Вийди й увійди знову')));
 });
 // без масштабування пальцями: iOS не зважає на user-scalable, тому зупиняємо сам жест. Кадрування фото працює окремо, через pointer-події

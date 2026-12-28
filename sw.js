@@ -1,4 +1,4 @@
-const C='avto-v72',F=['./','index.html','cloud.js','i18n.js','tyres.js','manifest.webmanifest','icon-192.png','icon-512.png','icon-maskable.png','apple-touch-icon.png','pdf/jspdf.min.js','pdf/report.js','pdf/regular.ttf','pdf/bold.ttf','pdf/logo.jpg','fonts/mulish-cyrillic.woff2','fonts/mulish-latin.woff2','fonts/mulish-cyrillic-ext.woff2','fonts/mulish-latin-ext.woff2'];
+const C='avto-v73',F=['./','index.html','cloud.js','i18n.js','tyres.js','manifest.webmanifest','icon-192.png','icon-512.png','icon-maskable.png','apple-touch-icon.png','pdf/jspdf.min.js','pdf/report.js','pdf/regular.ttf','pdf/bold.ttf','pdf/logo.jpg','fonts/mulish-cyrillic.woff2','fonts/mulish-latin.woff2','fonts/mulish-cyrillic-ext.woff2','fonts/mulish-latin-ext.woff2'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(F.map(f=>new Request(f,{cache:'reload'})))));self.skipWaiting()});
 self.addEventListener('activate',e=>e.waitUntil(self.clients.claim()));
 // на тому ж сайті живе ще один додаток, тому чистимо лише свої кеші

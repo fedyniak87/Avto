@@ -54,14 +54,14 @@ function carOps(cid,was,now){const u={},ops=[];
  if(Object.keys(u).length)ops.push([sref(cid),u,true]);
  if(add.length)ops.push([sref(cid),{notes:arrayUnion(...add)},true]);
  return ops}
-// записи з users у shared: спершу документи, потім самі записи
-async function copyIn(cid,recs){for(const r of recs)for(const f of r.files||[])for(let i=0;i<f.n;i++){
+// записи з users у shared: спершу документи (own = фото техпаспорта самого авто), потім самі записи
+async function copyIn(cid,recs,own=[]){for(const r of [...recs,{files:own}])for(const f of r.files||[])for(let i=0;i<f.n;i++){
   const x=await lim(getDoc(part(f.id,i)));if(x.exists())await lim(setDoc(part(f.id,i,cid),{d:x.data().d,by:me()}),90000)}
  await lim(commit(recs.map(({id,...r})=>[sref(cid,'recs',id),{...r,id,car:cid,by:me()}]),10),60000)}
 const privRecs=async id=>(await lim(getDocsFromServer(query(col('recs'),where('car','==',id))))).docs.map(d=>({...d.data(),id:d.id}));
 // авто стираємо першим: з цієї миті показуємо спільне, а решту вже можна прибирати не поспішаючи
-async function dropPriv(id,recs){await lim(commit([[doc(col('cars'),id),null],...recs.map(r=>[doc(col('recs'),r.id),null])]),60000);
- commit(recs.flatMap(r=>(r.files||[]).flatMap(f=>Array.from({length:f.n},(_,i)=>[part(f.id,i),null])))).catch(()=>{})}
+async function dropPriv(id,recs,own=[]){await lim(commit([[doc(col('cars'),id),null],...recs.map(r=>[doc(col('recs'),r.id),null])]),60000);
+ commit([...recs,{files:own}].flatMap(r=>(r.files||[]).flatMap(f=>Array.from({length:f.n},(_,i)=>[part(f.id,i),null])))).catch(()=>{})}
 async function destroy(cid){await lim(commit((await lim(getDocsFromServer(scol(cid,'recs')))).docs.map(d=>[d.ref,null]),10),60000);
  for(let q;!(q=await lim(getDocsFromServer(query(scol(cid,'files'),limit(5))),60000)).empty;)await lim(commit(q.docs.map(d=>[d.ref,null])));
  await lim(deleteDoc(sref(cid)))}
@@ -111,10 +111,10 @@ window.Cloud={
   try{const c=await lim(getDocFromServer(doc(col('cars'),id)));if(!c.exists())throw err('gone');
    const recs=await privRecs(id),{pos,...d}=c.data(),u=me();
    await lim(setDoc(sref(id),{...d,owner:u,members:[u],names:{[u]:myName()},ord:pos===undefined?{}:{[u]:pos}}));
-   await copyIn(id,recs);
+   await copyIn(id,recs,d.files);
    // спершу дочекатися спільних записів, а тоді прибрати старе: авто не блимає й не зникає з екрана
    hide.delete(id);listen(id);for(let i=0;i<100&&!(kc.has(id)&&fresh.has(id));i++)await new Promise(r=>setTimeout(r,100));
-   if(!fresh.has(id))throw err('net');await dropPriv(id,recs)}
+   if(!fresh.has(id))throw err('net');await dropPriv(id,recs,d.files)}
   finally{hide.delete(id);listen(id);emit()}},
  async invite(cid){const A='ABCDEFGHJKMNPQRSTUVWXYZ23456789',b=crypto.getRandomValues(new Uint32Array(8)),code=[...b].map(x=>A[x%A.length]).join(''),exp=Date.now()+864e5;
   await lim(runTransaction(db,async t=>{t.set(doc(db,'invites',code),{car:cid,by:me(),exp:Timestamp.fromMillis(exp)})}));return {code,exp}},
@@ -127,10 +127,10 @@ window.Cloud={
  async merge(from,to){await settled();const [a,b,recs,has]=await Promise.all([lim(getDocFromServer(doc(col('cars'),from))),lim(getDocFromServer(sref(to))),privRecs(from),lim(getDocsFromServer(scol(to,'recs')))]);
   if(!a.exists()||!b.exists())throw err('gone');const x=a.data(),y=b.data(),u={};
   for(const k of ['brand','model','year','plate','vin','fuel','vol','tyre','tyre2','ins','photo'])if(x[k]&&!y[k]&&!(k==='tyre2'&&y.tyre))u[k]=x[k];
-  if((x.km||0)>(y.km||0))u.km=x.km;if(x.notes?.length)u.notes=arrayUnion(...x.notes.map(n=>({...n,by:me()})));
+  if((x.km||0)>(y.km||0))u.km=x.km;const own=x.files?.length&&!y.files?.length?x.files:[];if(own.length)u.files=own;if(x.notes?.length)u.notes=arrayUnion(...x.notes.map(n=>({...n,by:me()})));
   // той самий запис, внесений обома, не подвоюємо
   const key=r=>str([r.date,r.km,String(r.title).trim().toLowerCase(),r.parts.reduce((s,p)=>s+p.price,0)+r.work]),dup=new Set(has.docs.map(d=>key(d.data())));
-  await copyIn(to,recs.filter(r=>r.files?.length||!dup.has(key(r))));if(Object.keys(u).length)await lim(updateDoc(sref(to),u));await dropPriv(from,recs)},
+  await copyIn(to,recs.filter(r=>r.files?.length||!dup.has(key(r))),own);if(Object.keys(u).length)await lim(updateDoc(sref(to),u));await dropPriv(from,recs,x.files)},
  // вийти зі спільного авто. Власник передає його наступному водієві; останній водій стирає зовсім
  async leave(cid,forget){const u=me(),solo=await lim(runTransaction(db,async t=>{const d=(await t.get(sref(cid))).data(),rest=d.members.filter(x=>x!==u);if(!rest.length)return true;
    t.update(sref(cid),{members:arrayRemove(u),owner:d.owner===u?rest[0]:d.owner,['ord.'+u]:deleteField(),...(forget?{['names.'+u]:deleteField()}:{})});return false}));
