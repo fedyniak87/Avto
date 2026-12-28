@@ -860,16 +860,16 @@ $('cars').onclick=e=>{const pb=e.target.closest('[data-ph]');if(pb){pcar=pb.data
 const recQuit=()=>{if($('dr').open){const d=snap()!==was0?recNow():null;$('dr').close();if(d)toast(_t('Запис не збережено'),()=>setTimeout(()=>{openRec(d);was0=''}))}};
 document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{tpQuit();if($('dc').open){vquit();$('dc').close()}if($('dn').open)$('dn').close();recQuit();say('perr','');say('pok','');go(b.dataset.go);if(view==='profile')admCheck();const u=mode==='in'&&Cloud.user();if(view==='profile'&&u&&!u.emailVerified)u.reload().then(draw).catch(()=>{})});
 $('now').onclick=async e=>{if(e.target.closest('.more')){spec=!spec;specY=PAGE.y;draw();$('now').querySelector('.more').focus({preventScroll:true});return}if(e.target.closest('.tpb'))return tpOpen();if(e.target.closest('.edc'))return openCar(car());if(e.target.closest('.sw'))return;const b=e.target.closest('.vin');if(!b)return go('car');if(!b.dataset.vin)return openCar(car());toast(await copy(b.dataset.vin)?_t('VIN-код скопійовано'):_t('Не вдалося скопіювати VIN-код'))};
-// відкриті технічні дані згортаються, щойно сторінку почали гортати. Цей свайп лише закриває вікно, сторінку не рухає:
+// відкриті технічні дані згортає лише свайп угору (або стрілка), свайп вниз їх не чіпає. Цей свайп лише закриває вікно, сторінку не рухає:
 // інакше вона коротшає під пальцем і на iPhone пружинить. Непасивний touchmove висить тільки поки вікно відкрите
 {let q0=null,on=false;const D=document,shut=()=>{if(spec){spec=false;draw()}};
- const move=e=>{if(!q0)return;if(e.touches.length>1){q0=null;return}if(e.cancelable)e.preventDefault();if(q0.done)return;const q=XY(e.touches[0]),dx=Math.abs(q.x-q0.x),dy=Math.abs(q.y-q0.y);if(dx>24&&dx>dy)q0.done=true;else if(dy>16&&dy>dx){q0.done=true;shut()}};
+ const move=e=>{if(!q0)return;if(e.touches.length>1){q0=null;return}if(e.cancelable)e.preventDefault();if(q0.done)return;const q=XY(e.touches[0]),dx=Math.abs(q.x-q0.x),dy=q0.y-q.y;if(dx>24&&dx>Math.abs(dy))q0.done=true;else if(dy>16&&dy>dx){q0.done=true;shut()}};
  const arm=()=>{const o=spec||!!q0;if(o===on)return;on=o;D[o?'addEventListener':'removeEventListener']('touchmove',move,{capture:true,passive:false})};
  new MutationObserver(arm).observe($('now'),{attributes:true,attributeFilter:['class']});
- D.addEventListener('scroll',()=>{if(spec&&!q0&&view==='car'&&!D.querySelector('dialog[open]')&&Math.abs(Math.max(0,PAGE.y)-specY)>24)shut()},{capture:true,passive:true});
+ D.addEventListener('scroll',()=>{if(spec&&!q0&&view==='car'&&!D.querySelector('dialog[open]')&&PAGE.y-specY>24)shut()},{capture:true,passive:true});
  D.addEventListener('touchstart',e=>{const t=e.target,l=t.closest('.spec');q0=spec&&e.touches.length===1&&t.closest('#now,[data-page=car]')&&!t.closest('dialog')&&!(l&&l.scrollHeight>l.clientHeight+1)?{...XY(e.touches[0])}:null},{passive:true});
  // свайп вниз, коли сторінка вже вгорі, розгортає технічні дані. Нижче по сторінці він, як і завжди, просто гортає.
- // q0.done: решта цього ж руху вже нічого не робить; відʼємну прокрутку (iPhone пружинить) вище рахуємо як 0
+ // q0.done: решта цього ж руху вже нічого не робить; відʼємна прокрутка (iPhone пружинить) вікна не закриває
  let p0=null;
  D.addEventListener('touchstart',e=>{const a=D.activeElement;p0=!spec&&view==='car'&&!$('now').hidden&&e.touches.length===1&&PAGE.y<=0&&!e.target.closest('dialog,#nav,#toast,input,select,textarea')&&!a?.matches('input,textarea')?XY(e.touches[0]):null},{passive:true});
  D.addEventListener('touchmove',e=>{if(!p0)return;if(pull||e.touches.length>1){p0=null;return}const q=XY(e.touches[0]),dx=Math.abs(q.x-p0.x),dy=q.y-p0.y;if(dy<-12||dx>24&&dx>dy)p0=null;else if(dy>48&&dy>2*dx){p0=null;q0={done:true};spec=true;specY=0;draw()}},{passive:true});
