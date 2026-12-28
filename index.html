@@ -2,6 +2,32 @@
 <html lang="uk"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Odo: сервісна книжка авто</title>
+<script>
+// вертикальний екран на iPhone, який лежить. lie: 0 = стоїть, 1 = верх телефона ліворуч, 2 = праворуч
+// XY, BOX, PAGE дають дотики, рамки й прокрутку у координатах вертикального екрана; clientX, scrollY напряму не беремо
+let lie=0,LW=0,LH=0;
+const XY=e=>lie===1?{x:LW-e.clientY,y:e.clientX}:lie===2?{x:e.clientY,y:LH-e.clientX}:{x:e.clientX,y:e.clientY};
+const BOX=el=>{const r=el.getBoundingClientRect();if(!lie)return r;const [left,top]=lie===1?[LW-r.bottom,r.left]:[r.top,LH-r.right];return {left,top,width:r.height,height:r.width,right:left+r.height,bottom:top+r.width}};
+const PAGE={get y(){return lie?document.body.scrollTop:scrollY},set y(v){lie?document.body.scrollTop=v:scrollTo(0,v)},get w(){return lie?LW:innerWidth},get h(){return lie?LH:innerHeight}};
+const SCR=d=>lie&&/^d[rn]$/.test(d.id)?d.firstElementChild:d;
+if(navigator.standalone&&Math.min(screen.width,screen.height)<=500){const h=document.documentElement;let was=0;
+ const turn=()=>{const W=h.clientWidth,H=h.clientHeight,a=window.orientation,n=W>H&&Math.abs(a)===90?(a===90?1:2):0;if(n===lie&&(!n||W===LH&&H===LW))return;
+  const y=lie?PAGE.y:was,D=[...document.querySelectorAll('dialog[open]')].map(d=>[d,SCR(d).scrollTop]);lie=n;LW=H;LH=W;h.classList.toggle('lie',!!n);h.classList.toggle('cw',n===2);
+  for(const [k,v] of [['--w',H],['--h',W],['--vh',W]])n?h.style.setProperty(k,v+'px'):h.style.removeProperty(k);
+  if(n)scrollTo(0,0);if(document.body)PAGE.y=y;for(const [d,t] of D)SCR(d).scrollTop=t};
+ addEventListener('scroll',()=>{if(!lie&&h.clientHeight>h.clientWidth)was=scrollY},{passive:true});
+ addEventListener('resize',turn);addEventListener('orientationchange',()=>{turn();setTimeout(turn,100);setTimeout(turn,500)});
+ // запасна прокрутка: якщо палець уже помітно пройшов, а система повернуту сторінку не гортає, гортаємо самі
+ let T=null,go=0;const own=t=>{for(let e=t;e&&e.nodeType===1;e=e.parentElement){if(e.scrollHeight>e.clientHeight+1&&/auto|scroll/.test(getComputedStyle(e).overflowY))return e;if(e.tagName==='DIALOG')return null}return null};
+ document.addEventListener('touchstart',e=>{cancelAnimationFrame(go);T=null;if(!lie||e.touches.length>1||e.target.closest('#ks,#kz'))return;const el=own(e.target),q=XY(e.touches[0]);if(el)T={el,q,y:q.y,t:e.timeStamp,t0:e.timeStamp,v:0,me:false}},{passive:true});
+ document.addEventListener('scroll',()=>{if(T&&!T.me)T=null},{capture:true,passive:true});
+ document.addEventListener('touchmove',e=>{if(!T)return;if(e.defaultPrevented||e.touches.length>1){T=null;return}const q=XY(e.touches[0]),dy=q.y-T.q.y,dx=q.x-T.q.x;
+  if(!T.me){if(Math.abs(dx)>30&&Math.abs(dx)>Math.abs(dy)){T=null;return}if(Math.abs(dy)>40&&e.timeStamp-T.t0>120)T.me=true}
+  else{T.el.scrollTop-=q.y-T.y;T.v=(q.y-T.y)/Math.max(1,e.timeStamp-T.t)}T.y=q.y;T.t=e.timeStamp},{passive:true});
+ document.addEventListener('touchend',e=>{const m=T;T=null;if(!m?.me||e.timeStamp-m.t>80)return;let v=m.v,l=performance.now();const f=n=>{const d=n-l;l=n;m.el.scrollTop-=v*d;v*=Math.pow(.997,d);if(lie&&Math.abs(v)>.03)go=requestAnimationFrame(f)};go=requestAnimationFrame(f)},{passive:true});
+ // клавіатура могла зсунути повернуту сторінку
+ addEventListener('focusout',()=>setTimeout(()=>{if(lie&&!/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName))scrollTo(0,0)},100));turn()}
+</script>
 <script>try{if(localStorage.getItem('svc-theme')==='light')document.documentElement.dataset.theme='light';if(localStorage.getItem('svc-lang')==='en')document.documentElement.lang='en'}catch(e){}</script>
 <meta name="description" content="Дата, пробіг, вид ремонту, запчастини з цінами, історія та витрати на авто.">
 <link rel="manifest" href="manifest.webmanifest">
@@ -22,13 +48,18 @@
 /* світла тема. Смуги під годинником немає навмисно: сторінка прокручується аж за край екрана */
 :root[data-theme=light]{color-scheme:light;--bg:#f1f3f7;--card:#fff;--ink:#1b1d22;--mut:#5d616b;--line:#d9dce3;--soft:#e2e5ec;--acc:#0a6fdc;--fill:#0a6fdc;--hot:#c4261d;--link:#0a62c4;--head:#fff;--field:#fff;--field2:#f1f3f7;--edge:#1b1d2214;--edge2:#1b1d2224;--nav:#ffffff8c;--navon:#dfe8f5b3;--chip:#e9eef6;--pill:#ffffffd9;--dash:#a9afbb;--grab:#b9bdc7;--ring:#0a6fdc;--good:#187a42;--plr:#0003;--dim:#0007;--sh1:#26303f2b;--sh2:#26303f38;--dot:#9a9fab}
 *{box-sizing:border-box;min-width:0;touch-action:pan-x pan-y}[hidden]{display:none!important}
-/* iPhone не дозволяє вебдодатку заблокувати поворот, тому лежачий екран закриваємо підказкою. Android блокують маніфест і оболонка */
-@supports(-webkit-touch-callout:none){@media(orientation:landscape) and (max-height:500px) and (pointer:coarse){
-html::after{content:"Поверни телефон вертикально";position:fixed;inset:0;z-index:2147483647;display:grid;place-content:center;text-align:center;padding:24px;background:var(--bg);color:var(--ink);font:800 22px/1.3 Mulish,system-ui,sans-serif}
-html:lang(en)::after{content:"Turn your phone upright"}
-dialog,dialog::backdrop{opacity:0!important;pointer-events:none!important}}}
 /* iOS: на коротких сторінках додаток із головного екрана вкорочує екран на висоту рядка стану, і нижня панель підскакує; тому сторінка завжди трохи вища за екран */
 @media(display-mode:standalone){html{min-height:max(100vh,calc(100% + var(--st)))}}
+/* iPhone лежить: вебдодаток не може заблокувати поворот, тому повертаємо сторінку й вікна назад самі (клас і розміри ставить скрипт нижче).
+   --w і --h: ширина й висота вертикального екрана. Вікна dialog лежать поза сторінкою, тож кожне повертаємо окремо */
+html.lie{--sb:min(34px,env(safe-area-inset-right,0px));--st:env(safe-area-inset-left,0px);--turn:translateY(var(--w)) rotate(-90deg);width:var(--w);height:var(--h);min-height:0;overflow:hidden;transform-origin:0 0;transform:var(--turn)}
+html.lie.cw{--sb:min(34px,env(safe-area-inset-left,0px));--st:env(safe-area-inset-right,0px);--turn:translateX(var(--h)) rotate(90deg)}
+html.lie body{height:100%;overflow:hidden auto;overscroll-behavior:none}
+html.lie dialog{inset:0 auto auto 0;width:var(--w);max-width:none;height:var(--h);max-height:var(--h);margin:0;transform-origin:0 0;transform:var(--turn)}
+html.lie dialog.sheet{height:fit-content}html.lie #dp{height:calc(var(--h) - var(--st) - 20px)}
+html.lie dialog.sheet,html.lie #dp{margin:0;transform:var(--turn) translateY(calc(var(--h) - 100%))}
+/* fixed усередині повернутого вікна гортався б разом із ним, тому у вікнах із меню гортається форма, а не саме вікно (SCR) */
+html.lie :is(#dr,#dn){overflow:hidden}html.lie :is(#fr,#fn){height:100%;overflow:hidden auto;align-content:start;overscroll-behavior:contain}
 body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.5 Mulish,system-ui,sans-serif;overflow-x:clip;padding-bottom:calc(100px + var(--sb))}
 .in{max-width:720px;margin:auto;padding:0 16px}
 h1,h2,p{margin:0}h2{font-size:22px;line-height:1.2;margin:32px 0 12px}
@@ -99,10 +130,10 @@ html{scroll-padding-top:var(--nt,0px)}
 #now .hd{position:relative}#now .ph{position:absolute;z-index:-1;top:-14px;right:-16px;width:calc(48% + 16px);height:calc(100% + 28px);object-fit:cover;border-radius:0 0 22px 0;-webkit-mask-image:linear-gradient(90deg,#0000,#0003 14%,#000b 32%,#000 48%);mask-image:linear-gradient(90deg,#0000,#0003 14%,#000b 32%,#000 48%)}#now .hd>span{display:block;padding-bottom:20px}#now:not(.np) .hd>span{width:58%}#now.open .ph{border-radius:0}
 /* «…» розгортає технічні дані */
 #now .more{position:absolute;z-index:1;left:50%;bottom:-14px;width:56px;min-height:36px;margin-left:-28px;padding:0;background:none;display:grid;place-items:center}#now .more span{display:grid;padding:3px 11px;border-radius:12px;background:var(--pill);box-shadow:0 0 0 1px var(--edge2)}#now .more svg{display:block;width:24px;height:16px;fill:none;stroke:var(--ink);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}#now.open .more svg{stroke:var(--acc)}
-#now .spec{display:grid;grid-template-columns:1fr 1fr;gap:12px 16px;margin:14px -16px 0;padding:14px 16px 4px;border-top:1px solid var(--line);max-height:calc(100vh - 380px);overflow:auto}#now .edc{display:grid;place-items:center;width:44px;height:44px;min-height:0;margin:0 -8px -8px auto;padding:0;background:none;color:var(--link)}#now .edc svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}#now .spec div{min-width:0}#now .spec dt{font-size:14px;color:var(--mut)}#now .spec dd{margin:0;font-weight:700;overflow-wrap:anywhere}#now .spec .no{color:var(--mut);font-weight:400}
-@media(max-width:339px){#now .more{left:57%}}#now b{display:block;font-size:22px;line-height:1.2;font-weight:800;overflow-wrap:anywhere;margin-bottom:5px}
-@media(max-width:379px){#now .vin{font-size:16px;gap:6px;letter-spacing:0}}
-@media(max-width:339px){#now .vin{font-size:15px}}
+#now .spec{display:grid;grid-template-columns:1fr 1fr;gap:12px 16px;margin:14px -16px 0;padding:14px 16px 4px;border-top:1px solid var(--line);max-height:calc(var(--vh,100vh) - 380px);overflow:auto}#now .edc{display:grid;place-items:center;width:44px;height:44px;min-height:0;margin:0 -8px -8px auto;padding:0;background:none;color:var(--link)}#now .edc svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}#now .spec div{min-width:0}#now .spec dt{font-size:14px;color:var(--mut)}#now .spec dd{margin:0;font-weight:700;overflow-wrap:anywhere}#now .spec .no{color:var(--mut);font-weight:400}
+@media(max-width:339px),(orientation:landscape) and (max-height:339px){#now .more{left:57%}}#now b{display:block;font-size:22px;line-height:1.2;font-weight:800;overflow-wrap:anywhere;margin-bottom:5px}
+@media(max-width:379px),(orientation:landscape) and (max-height:379px){#now .vin{font-size:16px;gap:6px;letter-spacing:0}}
+@media(max-width:339px),(orientation:landscape) and (max-height:339px){#now .vin{font-size:15px}}
 .car,.rec,.next,.note,.rows,.box{border:1px solid var(--edge)}
 .car.on::after{content:"";position:absolute;inset:0;border-radius:19px;box-shadow:inset 0 0 0 2px var(--acc);pointer-events:none}
 #nav{position:fixed;z-index:3;left:16px;right:16px;bottom:calc(14px + var(--sb)*.6);max-width:380px;margin:auto;padding:4px;border-radius:40px;background:var(--nav);-webkit-backdrop-filter:blur(18px) saturate(1.5);backdrop-filter:blur(18px) saturate(1.5);border:1px solid var(--edge2);box-shadow:0 8px 28px var(--sh2)}
@@ -136,7 +167,7 @@ html{scroll-padding-top:var(--nt,0px)}
 #notes button{display:block;width:100%;padding:14px 16px;border-radius:0;background:none;text-align:left;font-weight:400}#notes .cbox,#notes .na{border-top:1px solid var(--line)}#notes .cbox{overflow:hidden}#notes .nt{position:relative;background:var(--card)}#notes .del{display:grid;width:98px;padding:0;background:#d32f2f;font-weight:700}#notes button:focus-visible{outline-offset:-3px}
 #notes .nh{display:flex;align-items:center;gap:12px;min-height:58px;font-size:17px;font-weight:600}#notes .nh span{margin-left:auto;font-size:15px;font-weight:400}#notes svg{flex:none;width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}#notes .nh .ch{width:20px;height:14px;stroke:var(--mut)}
 #notes b{display:block;font-weight:700;overflow-wrap:anywhere}#notes p{white-space:pre-wrap;overflow-wrap:anywhere;font-size:15px;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:4;overflow:hidden}#notes .na{color:var(--link);font-weight:700}
-#n-text{min-height:38vh;line-height:1.5;resize:vertical}
+#n-text{min-height:calc(var(--vh,100vh)*.38);line-height:1.5;resize:vertical}
 #find{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px}
 input,select.f,textarea{width:100%;min-height:46px;padding:9px 12px;border:1px solid var(--line);border-radius:10px;background:var(--field)}
 .yr{display:flex;align-items:center;gap:12px;margin:22px 0 12px;font-weight:800;font-size:17px}.yr::before{content:"";order:1;flex:1;height:1px;background:var(--line)}.yr span+span{order:2;font-weight:600;font-size:15px;color:var(--mut)}
@@ -189,10 +220,10 @@ input,select.f,textarea{width:100%;min-height:46px;padding:9px 12px;border:1px s
 <style>
 /* contain: на краю вікна жест не переходить на сторінку позаду, інакше iPhone на мить «заморожує» прокрутку */
 dialog{overscroll-behavior:contain;border:0;padding:0;width:100%;max-width:560px;max-height:100%;height:100%;margin:auto;background:var(--bg);color:var(--ink)}
-@media(min-width:600px){dialog{height:auto;max-height:92%;border-radius:16px}}
+@media(min-width:600px) and (min-height:501px){dialog{height:auto;max-height:92%;border-radius:16px}}
 dialog::backdrop{background:var(--dim)}
 dialog.sheet{height:fit-content;margin:auto auto 0;border-radius:22px 22px 0 0;background:var(--card);padding:16px 16px calc(20px + var(--sb))}.sheet .top{background:none;border:0;padding:0 0 12px}.sheet form{padding:0}
-@media(min-width:600px){dialog .top{padding-top:12px}dialog.sheet{margin:auto;border-radius:22px}}
+@media(min-width:600px) and (min-height:501px){dialog .top{padding-top:12px}dialog.sheet{margin:auto;border-radius:22px}}
 form{padding:0 16px 24px;display:grid;gap:14px}#fr,#fn{padding-bottom:calc(96px + var(--sb)*.6)}
 .top{position:sticky;top:0;z-index:1;background:var(--bg);display:flex;justify-content:space-between;align-items:center;padding:calc(12px + var(--st)) 0 12px;border-bottom:1px solid var(--line)}.top h2{margin:0}
 :root[data-theme=light] dialog:not(.sheet) .top{margin:0 -16px;padding-left:16px;padding-right:16px}
@@ -249,7 +280,7 @@ input[type=date]{appearance:none;-webkit-appearance:none;text-align:left}
 .sheet input,.sheet select.f{background:var(--field2)}
 .pickrows{margin:4px 0 0}#c-fuelrow{position:relative;font-size:16px;cursor:pointer}#c-fuelrow select{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}#c-fuelrow select option{color:#000;background:#fff}#c-volrow{font-size:16px;padding-top:4px;padding-bottom:4px}#c-volrow[hidden]{display:none}#c-volrow input{width:96px;min-height:44px;text-align:right}#c-fuelrow:focus-within{outline:3px solid var(--ring);outline-offset:-3px}.pickrows b{flex:none}.pickrows span{color:var(--link);text-align:right;overflow-wrap:anywhere}.pickrows span::after{content:" ›";color:var(--mut)}.pickrows .none span{color:var(--mut)}
 #dp{height:calc(100% - var(--st) - 20px);margin:auto auto 0;border-radius:28px 28px 0 0;overflow:hidden}#dp[open]{display:flex;flex-direction:column}
-@media(min-width:600px){#dp{height:80%;margin:auto;border-radius:28px}}
+@media(min-width:600px) and (min-height:501px){#dp{height:80%;margin:auto;border-radius:28px}}
 #dp::before{content:"";flex:none;width:54px;height:4px;border-radius:2px;background:var(--grab);margin:6px auto 0}
 .ptop{flex:none;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:10px 16px}.ptop h2{margin:0;font-size:18px}
 .ptop button{justify-self:start;border-radius:24px;color:var(--link);border:1px solid var(--edge2)}
@@ -470,7 +501,7 @@ const specs=c=>{const p=split(c),R=[[_t('Марка'),p.brand],[_t('Модель
  return `<dl class="spec">${R.map(([a,b])=>`<div${a===_t('Шини ззаду')?' style="grid-column:2"':''}><dt>${a}</dt><dd${b?'':' class="no"'}>${b?esc(b):_t('Не вказано')}</dd></div>`).join('')}</dl>`};
 const room=()=>{const h=$('now').offsetHeight,d=document.documentElement.style;h?d.setProperty('--nt',h+18+'px'):d.removeProperty('--nt')};
 new ResizeObserver(room).observe($('now'));
-const go=v=>{noteO=false;if(v!=='car')spec=false;view=v;draw();scrollTo(0,0)};
+const go=v=>{noteO=false;if(v!=='car')spec=false;view=v;draw();PAGE.y=0};
 // держномер: дві літери, 4 цифри, дві літери; кирилицю замінюємо на такі самі латинські літери
 const LAT={А:'A',В:'B',С:'C',Е:'E',Н:'H',І:'I',К:'K',М:'M',О:'O',Р:'P',Т:'T',Х:'X',У:'Y',Д:'D'};
 const latin=v=>String(v).toUpperCase().replace(/[А-ЯІЇЄҐ]/g,c=>LAT[c]||c);
@@ -533,7 +564,7 @@ let was0='';const recNow=()=>{const d=read();d.v.car=$('r-car').value;return d},
 function openRec(d){edit=d.edit;const was=edit&&S.recs.find(r=>r.id===edit),sc=was&&shOf(was.car),ro=!!was&&!canEdit(was),
  // запис спільного авто не переносимо в інше авто: у нього інша база
  L=!was?S.cars:sc?[sc]:S.cars.filter(c=>!c.owner);$('r-car').innerHTML=L.map(c=>`<option value="${esc(c.id)}">${esc(c.name)}</option>`).join('');$('r-car').value=d.v.car||car().id;$('carpick').hidden=L.length<2;$('frh').textContent=edit?_t('Запис'):_t('Сервісний запис');$('delrec').hidden=!edit||ro;$('fr').classList.toggle('ro',ro);$('rwho').hidden=!sc||!was.by;if(sc&&was.by)$('rwho').innerHTML=MAN+'<span>'+esc(_t('Додано: ')+nameOf(sc,was.by)+(ro?_t('. Змінити запис може лише той, хто його вніс, або власник авто'):''))+'</span>';$('rerr').hidden=true;att=(d.files||[]).slice();drawFiles();
- F.forEach(k=>$('r-'+k).value=d.v[k]||'');$('parts').innerHTML='';(d.parts.length?d.parts:[undefined]).forEach(p=>partRow(p));total();$('fr').querySelectorAll('input,select,textarea').forEach(e=>e.disabled=ro);if(!$('dr').open)$('dr').showModal();$('dr').scrollTop=0;was0=snap()}
+ F.forEach(k=>$('r-'+k).value=d.v[k]||'');$('parts').innerHTML='';(d.parts.length?d.parts:[undefined]).forEach(p=>partRow(p));total();$('fr').querySelectorAll('input,select,textarea').forEach(e=>e.disabled=ro);if(!$('dr').open)$('dr').showModal();SCR($('dr')).scrollTop=0;was0=snap()}
 // вибір марки, моделі й року зі списку
 const norm=s=>String(s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[\s-]+/g,' ').trim();
 let P={brand:'',model:'',year:''},pk='',pit=[];
@@ -700,9 +731,9 @@ const kdraw=()=>{const i=$('ki'),W=$('ks').clientWidth,H=W*.6,b=Math.max(W/i.nat
  kr.x=Math.min(mx,Math.max(-mx,kr.x));kr.y=Math.min(my,Math.max(-my,kr.y));i.style.width=w+'px';i.style.height=h+'px';i.style.transform=`translate(calc(-50% + ${kr.x*W}px),calc(-50% + ${kr.y*W}px))`;$('kz').value=kr.z};
 // збільшуємо навколо точки (px, py) від центра рамки
 const zoom=(z,px=0,py=0)=>{z=Math.min(5,Math.max(1,z));const k=z/kr.z;kr.x=px-(px-kr.x)*k;kr.y=py-(py-kr.y)*k;kr.z=z};
-const mid=()=>{const a=[...fing.values()],b=$('ks').getBoundingClientRect(),n=a.length;return {x:(a.reduce((s,p)=>s+p[0],0)/n-b.left-b.width/2)/b.width,y:(a.reduce((s,p)=>s+p[1],0)/n-b.top-b.height/2)/b.width,d:n>1?Math.hypot(a[0][0]-a[1][0],a[0][1]-a[1][1]):0}};
-$('ks').onpointerdown=e=>{if(fing.size<2){fing.set(e.pointerId,[e.clientX,e.clientY]);try{e.target.setPointerCapture(e.pointerId)}catch(x){}}};
-$('ks').onpointermove=e=>{if(!fing.has(e.pointerId))return;const a=mid();fing.set(e.pointerId,[e.clientX,e.clientY]);const b=mid();if(a.d&&b.d)zoom(kr.z*b.d/a.d,a.x,a.y);kr.x+=b.x-a.x;kr.y+=b.y-a.y;kdraw()};
+const mid=()=>{const a=[...fing.values()],b=BOX($('ks')),n=a.length;return {x:(a.reduce((s,p)=>s+p[0],0)/n-b.left-b.width/2)/b.width,y:(a.reduce((s,p)=>s+p[1],0)/n-b.top-b.height/2)/b.width,d:n>1?Math.hypot(a[0][0]-a[1][0],a[0][1]-a[1][1]):0}};
+$('ks').onpointerdown=e=>{if(fing.size<2){fing.set(e.pointerId,Object.values(XY(e)));try{e.target.setPointerCapture(e.pointerId)}catch(x){}}};
+$('ks').onpointermove=e=>{if(!fing.has(e.pointerId))return;const a=mid();fing.set(e.pointerId,Object.values(XY(e)));const b=mid();if(a.d&&b.d)zoom(kr.z*b.d/a.d,a.x,a.y);kr.x+=b.x-a.x;kr.y+=b.y-a.y;kdraw()};
 $('ks').onpointerup=$('ks').onpointercancel=e=>fing.delete(e.pointerId);
 $('ks').onkeydown=e=>{const d={ArrowLeft:[-.03,0],ArrowRight:[.03,0],ArrowUp:[0,-.03],ArrowDown:[0,.03]}[e.key];if(d){e.preventDefault();kr.x+=d[0];kr.y+=d[1];kdraw()}};
 $('kz').oninput=e=>{zoom(+e.target.value);kdraw()};
@@ -741,9 +772,9 @@ function flip(d){const n=S.cars.length;if(n<2)return;S.cur=S.cars[(S.cars.indexO
  if(!matchMedia('(prefers-reduced-motion:reduce)').matches)[...$('now').children,document.querySelector('[data-page=car]')].forEach(x=>x.animate([{transform:`translateX(${d*56}px)`,opacity:0},{transform:'none',opacity:1}],{duration:240,easing:'ease-out'}))}
 {let t0=null;const m=document;
  // від самого краю екрана не ловимо: там системний жест «назад»
- m.addEventListener('touchstart',e=>{const t=e.touches[0];t0=view==='car'&&e.touches.length===1&&t.clientX>20&&t.clientX<innerWidth-20&&!e.target.closest?.('input,select,dialog,#nav,#toast,#notes .cbox')?[t.clientX,t.clientY,Date.now()]:null},{passive:true});
+ m.addEventListener('touchstart',e=>{const t=e.touches[0],q=XY(t);t0=view==='car'&&e.touches.length===1&&q.x>20&&q.x<PAGE.w-20&&!e.target.closest?.('input,select,dialog,#nav,#toast,#notes .cbox')?[q.x,q.y,Date.now()]:null},{passive:true});
  m.addEventListener('touchcancel',()=>t0=null);
- m.addEventListener('touchend',e=>{if(!t0)return;const t=e.changedTouches[0],x=t.clientX-t0[0],y=t.clientY-t0[1],ms=Date.now()-t0[2];t0=null;if(Math.abs(x)>50&&Math.abs(x)>2*Math.abs(y)&&ms<800)flip(x<0?1:-1)})}
+ m.addEventListener('touchend',e=>{if(!t0)return;const t=XY(e.changedTouches[0]),x=t.x-t0[0],y=t.y-t0[1],ms=Date.now()-t0[2];t0=null;if(Math.abs(x)>50&&Math.abs(x)>2*Math.abs(y)&&ms<800)flip(x<0?1:-1)})}
 $('q').oninput=$('ft').onchange=draw;
 // звіт у PDF: бібліотеку й шрифти вантажимо лише тоді, коли звіт справді потрібен. Поширення вимагає окремого натискання, тому спершу готуємо файл
 let gfile=null,grun=0,glib=null;
@@ -770,14 +801,14 @@ $('gshare').onclick=()=>{if(gfile)navigator.share({files:[gfile]}).catch(e=>{if(
 $('addcar').onclick=()=>openCar();
 const newRec=()=>{const c=car();openRec({edit:null,parts:[],v:{car:c.id,date:iso(new Date()),km:kmOf(c)||'',type:TYPES[0]}})};
 // «+» завжди новий сервісний запис; без авто спершу просимо додати авто
-$('add').onclick=()=>{if($('dn').open){const v=$('n-text').value;if(v.trim()&&v!==nwas&&!confirm(_t('Нотатку не збережено. Відкрити новий запис?')))return;$('n-text').value=nwas;$('dn').close()}if($('dr').open){if(!edit)return $('dr').scrollTo({top:0,behavior:'smooth'});if(snap()!==was0&&!confirm(_t('Зміни в цьому записі не збережено. Відкрити новий запис?')))return}car()?newRec():openCar()};
+$('add').onclick=()=>{if($('dn').open){const v=$('n-text').value;if(v.trim()&&v!==nwas&&!confirm(_t('Нотатку не збережено. Відкрити новий запис?')))return;$('n-text').value=nwas;$('dn').close()}if($('dr').open){if(!edit)return SCR($('dr')).scrollTo({top:0,behavior:'smooth'});if(snap()!==was0&&!confirm(_t('Зміни в цьому записі не збережено. Відкрити новий запис?')))return}car()?newRec():openCar()};
 // відкритий запис або нотатка перекриває сторінку, тому на цей час переносимо меню всередину нього
 {const nav=$('nav'),home=nav.nextSibling;const mo=new MutationObserver(()=>{const d=[$('dr'),$('dn')].find(d=>d.open);if(d){if(nav.parentNode!==d)d.append(nav);nav.querySelectorAll('[aria-current]').forEach(b=>b.removeAttribute('aria-current'))}else if(nav.parentNode!==home.parentNode){home.parentNode.insertBefore(nav,home);draw()}});for(const i of ['dr','dn'])mo.observe($(i),{attributes:true,attributeFilter:['open']})}
 $('r-car').onchange=e=>{if(!edit)$('r-km').value=kmOf(S.cars.find(c=>c.id===e.target.value))||''};
 // поки відкрите вікно, сторінка позаду не рухається. Меню лежить поверх запису, тож жест, початий на ньому, гортає запис
 {let y=0,d=null,own=false,moved=false;const box=(t,d)=>{for(let e=t;e&&e!==d.parentNode;e=e.parentElement)if(e.scrollHeight>e.clientHeight+1&&/auto|scroll/.test(getComputedStyle(e).overflowY))return true;return false};
- document.addEventListener('touchstart',e=>{const L=document.querySelectorAll('dialog[open]');d=L[L.length-1]||null;moved=false;if(!d)return;const t=e.target,nav=!!t.closest('#nav');y=e.touches[0].clientY;own=!nav&&(e.touches.length>1||!!t.closest('input,textarea,select,#ks')||d.contains(t)&&box(t,d));if(nav)d.dataset.nv=1;else delete d.dataset.nv},{passive:true});
- document.addEventListener('touchmove',e=>{if(!d||own||e.touches.length>1)return;const n=e.touches[0].clientY;if(e.cancelable)e.preventDefault();if(d.dataset.nv&&(moved||Math.abs(n-y)>8)){moved=true;d.scrollTop+=y-n;y=n}},{passive:false});
+ document.addEventListener('touchstart',e=>{const L=document.querySelectorAll('dialog[open]');d=L[L.length-1]||null;moved=false;if(!d)return;const t=e.target,nav=!!t.closest('#nav');y=XY(e.touches[0]).y;own=!nav&&(e.touches.length>1||!!t.closest('input,textarea,select,#ks')||d.contains(t)&&box(t,d));if(nav)d.dataset.nv=1;else delete d.dataset.nv},{passive:true});
+ document.addEventListener('touchmove',e=>{if(!d||own||e.touches.length>1)return;const n=XY(e.touches[0]).y;if(e.cancelable)e.preventDefault();if(d.dataset.nv&&(moved||Math.abs(n-y)>8)){moved=true;SCR(d).scrollTop+=y-n;y=n}},{passive:false});
  document.addEventListener('touchend',e=>{if(moved&&e.cancelable)e.preventDefault();moved=false},{passive:false})}
 $('addpart').onclick=()=>partRow().focus();
 $('fr').oninput=total;
@@ -796,7 +827,7 @@ const insIcs=c=>{const [y,m,d]=c.ins.split('-').map(Number),day=iso(new Date(y,m
 const insCal=()=>{const c=car(),u=URL.createObjectURL(new Blob([insIcs(c)],{type:'text/calendar;charset=utf-8'})),a=document.createElement('a');a.href=u;a.download='strahuvannia.ics';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000);toast(_t('Відкрий файл і додай подію в календар'))};
 $('ins').onclick=e=>{if(e.target.closest('[data-ins]'))openIns();else if(e.target.closest('[data-cal]'))insCal()};
 let nedit=null,ncar=null,nwas='';
-const openNote=(id,text)=>{const c=S.cars.find(c=>c.id===ncar);if(!c)return;const n=notesOf(c).find(n=>n.id===id);nedit=n?.id||null;nwas=n?.text||'';$('nh').textContent=n?_t('Нотатка'):_t('Нова нотатка');$('n-text').value=text??nwas;$('n-del').hidden=!n;$('nerr').hidden=true;$('dn').showModal();$('dn').scrollTop=0;(n?$('nh'):$('n-text')).focus()};
+const openNote=(id,text)=>{const c=S.cars.find(c=>c.id===ncar);if(!c)return;const n=notesOf(c).find(n=>n.id===id);nedit=n?.id||null;nwas=n?.text||'';$('nh').textContent=n?_t('Нотатка'):_t('Нова нотатка');$('n-text').value=text??nwas;$('n-del').hidden=!n;$('nerr').hidden=true;$('dn').showModal();SCR($('dn')).scrollTop=0;(n?$('nh'):$('n-text')).focus()};
 $('notes').onclick=e=>{const b=e.target.closest('button');if(!b)return;ncar=car().id;if('n' in b.dataset)return openNote(b.dataset.n);if(!car().notes?.length)return openNote('');noteO=!noteO;draw();$('notes').querySelector('.nh').focus({preventScroll:true})};
 $('fn').onsubmit=e=>{e.preventDefault();const text=$('n-text').value.trim(),c=S.cars.find(c=>c.id===ncar);if(!text)return fail('nerr',_t('Напиши щось у нотатці'),'n-text');
  if(c&&text!==nwas){const L=(c.notes||[]).filter(n=>n.id!==nedit);
@@ -848,7 +879,7 @@ async function openFile(f){if(!f)return;const me=++wrun;wf=null;$('wh').textCont
   if(f.type==='image/jpeg'){const i=new Image();i.alt=f.name;i.src=wurl;$('wbox').replaceChildren(i)}else $('wbox').innerHTML=`<p>PDF, ${fsize(f.size)}<br><span class="mut">${_t('Натисни «Завантажити», щоб відкрити його')}</span></p>`;
   let can=false;try{can=!!navigator.share&&navigator.canShare({files:[wf]})}catch(e){}$('wshare').hidden=!can;$('wbtn').classList.toggle('one',!can);$('wbtn').hidden=false}
  catch(e){if(me===wrun)$('wbox').innerHTML=`<p class="mut">${e?.code==='gone'?_t('Файлу немає в хмарі. Можливо, його ще не надіслано з іншого пристрою.'):_t('Не вдалося відкрити. Перевір інтернет і спробуй ще раз.')}</p>`}}
-$('wbox').onclick=e=>{if(e.target.tagName!=='IMG')return;const b=$('wbox'),r=e.target.getBoundingClientRect(),x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height;b.classList.toggle('z');if(b.classList.contains('z')){b.scrollLeft=x*b.scrollWidth-b.clientWidth/2;b.scrollTop=y*b.scrollHeight-b.clientHeight/2}};
+$('wbox').onclick=e=>{if(e.target.tagName!=='IMG')return;const b=$('wbox'),r=BOX(e.target),q=XY(e),x=(q.x-r.left)/r.width,y=(q.y-r.top)/r.height;b.classList.toggle('z');if(b.classList.contains('z')){b.scrollLeft=x*b.scrollWidth-b.clientWidth/2;b.scrollTop=y*b.scrollHeight-b.clientHeight/2}};
 $('dw').addEventListener('close',()=>{wrun++;$('wbox').innerHTML='';if(wurl)URL.revokeObjectURL(wurl);wurl='';wf=null});
 $('wsave').onclick=()=>{if(!wf)return;const u=URL.createObjectURL(wf),a=document.createElement('a');a.href=u;a.download=wf.name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000)};
 $('wshare').onclick=()=>{if(wf)navigator.share({files:[wf]}).catch(()=>{})};
@@ -914,15 +945,15 @@ $('fj').onsubmit=e=>{e.preventDefault();say('jerr','');const code=latin($('j-cod
 const byPos=(a,b)=>(a.pos??1e9)-(b.pos??1e9);
 // утримання картки в гаражі 0,4 с, далі тягнемо вище або нижче. Поки moving, draw не чіпає картки
 {const G=$('cars');let p=null,tm=0,raf=0,mute=0;
- const place=()=>{const {b,i,R,gap}=p,d=p.y-p.y0+scrollY-p.s0,top=R[i].top+d,bot=R[i].bottom+d,h=R[i].height+gap;let to=i;
+ const place=()=>{const {b,i,R,gap}=p,d=p.y-p.y0+PAGE.y-p.s0,top=R[i].top+d,bot=R[i].bottom+d,h=R[i].height+gap;let to=i;
   p.L.forEach((x,j)=>{if(j===i)return;const m=(R[j].top+R[j].bottom)/2,up=j>i&&bot>m,dn=j<i&&top<m;if(up)to=Math.max(to,j);if(dn)to=Math.min(to,j);x.style.transform=up?`translateY(${-h}px)`:dn?`translateY(${h}px)`:''});
   p.to=to;b.style.transform=`translateY(${d}px) scale(1.03)`};
  // біля верхнього або нижнього краю екрана сторінка гортається сама
- const auto=()=>{if(!p?.on)return;const a=90-p.y,z=p.y-(innerHeight-130),v=a>0?-a:z>0?z:0;if(v){const was=scrollY;scrollBy(0,Math.max(-14,Math.min(14,v/6)));if(scrollY!==was)place()}raf=requestAnimationFrame(auto)};
+ const auto=()=>{if(!p?.on)return;const a=90-p.y,z=p.y-(PAGE.h-130),v=a>0?-a:z>0?z:0;if(v){const was=PAGE.y;PAGE.y=was+Math.max(-14,Math.min(14,v/6));if(PAGE.y!==was)place()}raf=requestAnimationFrame(auto)};
  const lift=()=>{const L=[...G.querySelectorAll('.cbox')],i=L.indexOf(p.b);if(i<0||L.length<2||G.querySelector('.sw')){p=null;return}
-  const R=L.map(x=>x.getBoundingClientRect());Object.assign(p,{on:true,L,i,to:i,R,gap:R[1].top-R[0].bottom,y0:p.y,s0:scrollY});moving=true;G.classList.add('sort');p.b.classList.add('lift');try{p.b.setPointerCapture(p.id)}catch(x){}navigator.vibrate?.(15);place();auto()};
- G.addEventListener('pointerdown',e=>{mute=0;if(p||moving||e.button||!e.isPrimary)return;const b=e.target.closest('.cbox');if(!b||e.target.closest('.del'))return;p={b,id:e.pointerId,x:e.clientX,y:e.clientY};clearTimeout(tm);tm=setTimeout(lift,400)});
- G.addEventListener('pointermove',e=>{if(!p||e.pointerId!==p.id)return;if(!p.on){if(Math.hypot(e.clientX-p.x,e.clientY-p.y)>8){clearTimeout(tm);p=null}return}e.stopPropagation();p.y=e.clientY;place()},true);
+  const R=L.map(BOX);Object.assign(p,{on:true,L,i,to:i,R,gap:R[1].top-R[0].bottom,y0:p.y,s0:PAGE.y});moving=true;G.classList.add('sort');p.b.classList.add('lift');try{p.b.setPointerCapture(p.id)}catch(x){}navigator.vibrate?.(15);place();auto()};
+ G.addEventListener('pointerdown',e=>{mute=0;if(p||moving||e.button||!e.isPrimary)return;const b=e.target.closest('.cbox');if(!b||e.target.closest('.del'))return;p={b,id:e.pointerId,...XY(e)};clearTimeout(tm);tm=setTimeout(lift,400)});
+ G.addEventListener('pointermove',e=>{if(!p||e.pointerId!==p.id)return;if(!p.on){if(Math.hypot(XY(e).x-p.x,XY(e).y-p.y)>8){clearTimeout(tm);p=null}return}e.stopPropagation();p.y=XY(e).y;place()},true);
  const end=e=>{if(!p||e.pointerId!==p.id)return;clearTimeout(tm);const q=p;p=null;if(!q.on)return;cancelAnimationFrame(raf);mute=Date.now()+500;
   const {b,i,R,L}=q,to=e.type==='pointercancel'?i:q.to;if(to===i)L.forEach(x=>{if(x!==b)x.style.transform=''});
   b.classList.add('drop');b.style.transform=`translateY(${to>i?R[to].bottom-R[i].bottom:R[to].top-R[i].top}px)`;
@@ -936,10 +967,10 @@ const byPos=(a,b)=>(a.pos??1e9)-(b.pos??1e9);
 // свайп картки в гаражі або нотатки: вліво показує «Видалити», вправо або дотик деінде ховає
 function swipe(G,del){const MAX=98;let g=null,open=null,mute=false;
  const set=(b,x)=>{b.style.setProperty('--sx',x+'px');b.classList.toggle('sw',x<0)},shut=()=>{if(open){set(open,0);open=null}};
- G.addEventListener('pointerdown',e=>{mute=false;const b=e.target.closest('.cbox');if(!b||e.button||!e.isPrimary||e.target.closest('.del'))return;g={b,x:e.clientX,y:e.clientY,from:b===open?-MAX:0,at:0,on:false,id:e.pointerId}});
- G.addEventListener('pointermove',e=>{if(!g||e.pointerId!==g.id)return;const dx=e.clientX-g.x,dy=e.clientY-g.y;
+ G.addEventListener('pointerdown',e=>{mute=false;const b=e.target.closest('.cbox');if(!b||e.button||!e.isPrimary||e.target.closest('.del'))return;g={b,...XY(e),from:b===open?-MAX:0,at:0,on:false,id:e.pointerId}});
+ G.addEventListener('pointermove',e=>{if(!g||e.pointerId!==g.id)return;const {x,y}=XY(e),dx=x-g.x,dy=y-g.y;
   if(!g.on){if(Math.abs(dy)>10&&Math.abs(dy)>=Math.abs(dx)){g=null;return}if(Math.abs(dx)<10)return;g.on=true;g.x+=Math.sign(dx)*10;if(open!==g.b)shut();g.b.classList.add('drag');try{g.b.setPointerCapture(g.id)}catch(x){}}
-  g.at=Math.max(-MAX-14,Math.min(0,g.from+e.clientX-g.x));set(g.b,g.at)});
+  g.at=Math.max(-MAX-14,Math.min(0,g.from+dx));set(g.b,g.at)});
  const end=e=>{if(!g||e.pointerId!==g.id)return;const {b,on,at,from}=g;g=null;if(!on)return;mute=true;b.classList.remove('drag');const o=e.type==='pointercancel'?from<0:from<0?at<-MAX*.75:at<-MAX*.35;set(b,o?-MAX:0);open=o?b:open===b?null:open};
  G.addEventListener('pointerup',end);G.addEventListener('pointercancel',end);
  // дотик після свайпу не має відкривати авто
