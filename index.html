@@ -145,6 +145,8 @@ html{scroll-padding-top:var(--nt,0px)}
 #nav svg{width:30px;height:30px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
 #nav [aria-current]{color:var(--acc);background:var(--navon)}
 #nav #add span{width:44px;height:44px;border-radius:50%;background:var(--fill);color:#fff;display:grid;place-items:center}#nav #add svg{width:25px;height:25px;stroke-width:2}#nav #add[disabled]{opacity:.4}
+/* новий запис лише на сторінці авто; місце лишається, щоб сусідні іконки не стрибали */
+#nav #add.off,dialog #nav #add{visibility:hidden}
 .rows{background:var(--card);border-radius:16px;overflow:hidden;margin-bottom:16px}
 .rows>*{display:flex;width:100%;justify-content:space-between;align-items:center;gap:12px;padding:14px 16px;min-height:54px;background:none;border-radius:0;text-align:left}.rows>*+*{border-top:1px solid var(--line)}
 .rows:empty{display:none}.rows span{color:var(--mut)}.rows b{font-weight:700}
@@ -215,7 +217,7 @@ input,select.f,textarea{width:100%;min-height:46px;padding:9px 12px;border:1px s
 </main>
 <nav id="nav" aria-label="Меню"><div>
 <button data-go="garage" aria-label="Гараж"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M1.100 19.500V11.300q0-.8.6-1.400L3.600 8l1.700-3.300q.4-.7 1.200-.8 5.500-.4 11 0 .8.1 1.200.8L20.400 8l1.900 1.900q.6.6.6 1.400v8.200q0 .8-.8.800h-2.200q-.8 0-.8-.8v-1.700q0-.8-.8-.8H5.700q-.8 0-.8.8v1.700q0 .8-.8.800H1.900q-.8 0-.8-.8zM3.900 12.300h2.800M17.300 12.300h2.800M.9 7.600h.6M22.500 7.600h.6"/></svg></button>
-<button id="add" aria-label="Новий сервісний запис"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.500 4H6a3 3 0 0 0-3 3v11a3 3 0 0 0 3 3h11a3 3 0 0 0 3-3v-4.500M9.200 14.800v-2.900q0-.6.4-1l7.700-7.700a2.150 2.150 0 0 1 3.050 0l.45.45a2.150 2.150 0 0 1 0 3.050l-7.700 7.700q-.4.4-1 .4z"/></svg></span></button>
+<button id="add" class="off" aria-label="Новий сервісний запис"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.500 4H6a3 3 0 0 0-3 3v11a3 3 0 0 0 3 3h11a3 3 0 0 0 3-3v-4.500M9.200 14.800v-2.900q0-.6.4-1l7.700-7.700a2.150 2.150 0 0 1 3.050 0l.45.45a2.150 2.150 0 0 1 0 3.050l-7.700 7.700q-.4.4-1 .4z"/></svg></span></button>
 <button data-go="profile" aria-label="Профіль"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="7" r="4"/><path d="M8.600 12.900q3.400 2.200 6.800 0l3.200 1.700q.9.5.9 1.500v2.900q0 2-2 2h-11q-2 0-2-2v-2.900q0-1 .9-1.500z"/></svg></button>
 </div></nav>
 <span id="dots" role="img" hidden></span>
@@ -559,7 +561,7 @@ function draw(){
  const wait=mode==='in'&&!ready,Y=iso(new Date()).slice(0,4);
  document.querySelectorAll('[data-page]').forEach(x=>x.hidden=x.dataset.page!==view);
  document.querySelectorAll('[data-go]').forEach(b=>b.dataset.go===({car:'garage',admin:'profile'}[view]||view)?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
- $('add').disabled=wait;$('addcar').hidden=wait;$('demo').hidden=!S.demo||view!=='garage';
+ $('add').disabled=wait;$('add').classList.toggle('off',view!=='car');$('addcar').hidden=wait;$('demo').hidden=!S.demo||view!=='garage';
  if(view==='garage'&&!moving)put('cars',S.cars.map(x=>{const n=nexts(x)[0];return `<div class="cbox"><button class="del" data-del="${esc(x.id)}" aria-label="${_t('Видалити авто: ')}${esc(x.name)}">${BIN}${_t('Видалити')}</button><button class="car${x===c?' on':''}" data-c="${esc(x.id)}">${pic(x)}<span class="d"><span class="n"><b>${esc(x.name)}</b>${x.plate?plate(x.plate):''}</span><span class="w ${insDue(x)||n?.late?'late':'mut'}">${insDue(x)?_t('Страхування: ')+insText(x):n?esc(n.r.title)+': '+when(n):_t('Нагадувань немає')}</span></span></button><button class="plus${x.photo?' ed':''}" data-ph="${esc(x.id)}" aria-label="${x.photo?_t('Змінити'):_t('Додати')}${_t(' фото: ')}${esc(x.name)}">${x.photo?PEN:CAM}</button></div>`}).join('')||`<p class="mut empty">${wait?_t('Завантажую, потрібен інтернет…'):_t('Тут будуть твої авто. Додай перше, щоб почати вести записи.')}</p>`);
  const u=mode==='in'?Cloud.user():null;
  for(const i of ['wholbl','s-name','s-pass','s-del'])$(i).hidden=!u;say('whoname',u?.displayName||'');$('who').textContent=u?u.email:_t('Акаунта ще немає. Створи його, щоб записи зберігалися.');$('unver').hidden=!u||u.emailVerified;{const w=waitMail();say('newm',u&&w?.uid===u.uid&&w.mail!==u.email?_t('Нова пошта ')+w.mail+_t(' чекає підтвердження. Відкрий лист і натисни посилання, перевір також «Спам».'):'');if(!$('newm').hidden)$('unver').hidden=true}$('p-out').textContent=u?_t('Вийти'):_t('Створити акаунт');
@@ -844,7 +846,7 @@ $('gsave').onclick=()=>{if(gfile)dl(gfile,gfile.name)};
 $('gshare').onclick=()=>{if(gfile)navigator.share({files:[gfile]}).catch(e=>{if(e.name!=='AbortError')$('gmsg').textContent=_t('Не вдалося поширити. Натисни «Завантажити».')})};
 $('addcar').onclick=()=>openCar();
 const newRec=()=>{const c=car();openRec({edit:null,parts:[],v:{car:c.id,date:iso(new Date()),km:kmOf(c)||'',type:TYPES[0]}})};
-// «+» завжди новий сервісний запис; без авто спершу просимо додати авто
+// новий сервісний запис; кнопку видно лише на сторінці авто
 $('add').onclick=()=>{tpQuit();if($('dn').open){const v=$('n-text').value;if(v.trim()&&v!==nwas&&!confirm(_t('Нотатку не збережено. Відкрити новий запис?')))return;$('n-text').value=nwas;$('dn').close()}if($('dr').open){if(!edit)return SCR($('dr')).scrollTo({top:0,behavior:'smooth'});if(snap()!==was0&&!confirm(_t('Зміни в цьому записі не збережено. Відкрити новий запис?')))return}car()?newRec():openCar()};
 // відкритий запис, нотатка або фото свідоцтва перекриває сторінку, тому на цей час переносимо меню всередину нього
 {const nav=$('nav'),home=nav.nextSibling;const mo=new MutationObserver(()=>{const d=[$('dr'),$('dn'),$('dw'),$('tpd')].find(d=>d.open&&(d.id!=='dw'||tv));if(d){if(nav.parentNode!==d)d.append(nav);nav.querySelectorAll('[aria-current]').forEach(b=>b.removeAttribute('aria-current'))}else if(nav.parentNode!==home.parentNode){home.parentNode.insertBefore(nav,home);draw()}});for(const i of ['dr','dn','dw','tpd'])mo.observe($(i),{attributes:true,attributeFilter:['open']})}
