@@ -193,7 +193,6 @@ input,select.f,textarea{width:100%;min-height:46px;padding:9px 12px;border:1px s
 .rec{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 14px;width:100%;text-align:left;background:var(--card);border-radius:20px;padding:16px;margin-bottom:12px;font-weight:400;font-size:15px}
 .rec b{font-weight:600;font-size:17px;line-height:1.3;overflow-wrap:anywhere}.rec i{font-style:normal;text-align:right;white-space:nowrap}.rec .c{font-weight:700;color:var(--acc)}
 .by{display:flex;align-items:center;gap:6px;min-width:0;color:var(--mut);font-size:14px;overflow-wrap:anywhere}.rec .by{grid-column:1/-1;margin-top:2px}.by svg{flex:none;width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.bar{margin:10px 0}.bar p{display:flex;justify-content:space-between;gap:12px}.bar i{display:block;height:12px;border-radius:6px;background:var(--acc);min-width:3px}
 #sum{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px}#sum b{display:block;font-size:26px;line-height:1.2}
 #report{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:54px;margin-top:28px;border-radius:16px}#report svg,#dpdf .two svg{flex:none;width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 #dpdf .two button{display:flex;align-items:center;justify-content:center;gap:8px;min-height:52px;padding:8px}#dpdf .two.one{grid-template-columns:1fr}#gname{font-weight:700;overflow-wrap:anywhere}#dpdf .two{margin-top:16px}
@@ -212,7 +211,7 @@ input,select.f,textarea{width:100%;min-height:46px;padding:9px 12px;border:1px s
 <h2>Історія</h2>
 <div id="find"><input id="q" type="search" placeholder="Пошук" aria-label="Пошук"><select id="ft" class="f" aria-label="Вид робіт"></select></div>
 <div id="list"></div>
-<div id="money"><h2>Витрати</h2><div id="sum"></div><div id="bars"></div></div>
+<div id="money"><h2>Витрати</h2><div id="sum"></div></div>
 <button type="button" id="report"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8zM14 3v5h5M8.500 13h7M8.500 17h5"/></svg>Звіт у PDF</button>
 </section>
 <section data-page="profile" hidden><div class="head"><h1>Профіль</h1></div>
@@ -628,8 +627,6 @@ function draw(){
  $('find').hidden=!all.length;$('money').hidden=!all.length;
  const T=sum(all);
  put('sum',`<div><small>${_L`За ${Y} рік`}</small><b>${uah(sum(all.filter(r=>r.date.startsWith(Y))))}</b></div><div><small>${_t('За весь час')}</small><b>${uah(T)}</b></div>`);
- const by=TYPES.map(t=>[t,sum(all.filter(r=>r.type===t))]).filter(x=>x[1]).sort((a,b)=>b[1]-a[1]);
- put('bars',by.map(([t,v])=>`<div class="bar"><p><span>${_t(t)}</span><b>${uah(v)}</b></p><i style="width:${v/by[0][1]*100}%"></i></div>`).join(''));
 }
 // історія з пошуком і фільтром; all = записи авто, нові зверху
 function drawList(all){
