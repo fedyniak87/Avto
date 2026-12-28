@@ -150,6 +150,13 @@ html{scroll-padding-top:var(--nt,0px)}
 #nav .off,dialog #nav :is(#addcar,#add){visibility:hidden}
 /* у сервісному записі на тому самому місці «Зберегти»; чужий запис лише для перегляду, тож без неї */
 #nav button{grid-row:1}#nav :is(#addcar,#add,#save){grid-column:2}#nav [data-go=profile]{grid-column:3}#nav #save{visibility:hidden}#fr:not(.ro)~#nav #save{visibility:visible}
+/* скляна лінза, що перекочується між вкладками: всередині збільшена копія іконок, а під нею в панелі отвір, щоб іконки не двоїлися */
+#nav.mv [aria-current]{color:var(--ink);background:none}
+#nav .lens{position:absolute;left:0;top:0;border-radius:34px;overflow:hidden;pointer-events:none;background:var(--navon);color:var(--acc);will-change:transform}
+#nav .lens i{position:absolute;left:0;top:0}#nav .lens .lc{display:grid;place-items:center}
+#nav .lens span{width:44px;height:44px;border-radius:50%;background:var(--fill);color:#fff;display:grid;place-items:center}
+#nav .lens .gl{inset:0;border-radius:inherit;background:linear-gradient(#ffffff2e,#fff0 45%,#ffffff1a);box-shadow:inset 0 0 0 1px #ffffff59,inset 5px 0 7px -4px #4fc3ff99,inset -5px 0 7px -4px #ff8fb399,inset 0 -6px 9px -6px #ffffff8c}
+:root[data-theme=light] #nav .lens .gl{background:linear-gradient(#ffffffd9,#ffffff73);box-shadow:inset 0 0 0 1px #1b1d221f,inset 5px 0 7px -4px #2aa8ff80,inset -5px 0 7px -4px #ff6f9c80,inset 0 -6px 9px -6px #1b1d2226}
 /* помилка в шапці запису, щоб її було видно з будь-якого місця форми */
 #fr .top{flex-wrap:wrap}#rerr{flex-basis:100%;margin-top:8px}#fr :is(input,select){scroll-margin-top:calc(150px + var(--st))}
 .rows{background:var(--card);border-radius:16px;overflow:hidden;margin-bottom:16px}
@@ -559,6 +566,34 @@ async function copy(t){try{await navigator.clipboard.writeText(t);return true}ca
 const pic=c=>c.photo?`<img class="ph" src="${esc(c.photo)}" alt="">`:'';
 const when=({r,left})=>[r.nkm?(left>0?_L`через ${fmt(left)} км`:_L`пора: пробіг ${fmt(r.nkm)} км уже минув`):'',r.ndate?(r.ndate<=iso(new Date())?_t('термін минув '):_t('до '))+dmy(r.ndate):''].filter(Boolean).join(', ');
 function toast(t,u){back=u||null;$('toast').firstChild.textContent=t;$('undo').hidden=!u;$('toast').hidden=false;clearTimeout(tm);tm=setTimeout(()=>$('toast').hidden=true,7000)}
+// лінза нижньої панелі: пружно їде до нової вкладки, дорогою піднімається й збільшує іконки під собою
+var navT=null,navL=null;
+function navTo(t){
+ const was=navT;navT=t;if(!was||was===t||matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+ const nav=$('nav'),tab=k=>nav.querySelector(`button[data-go=${k}]`);
+ const from=navL?navL.x:null,lift0=navL?navL.m:0;navL?.end();
+ const L=navL={x:from,m:lift0,end(){cancelAnimationFrame(L.f);L.el?.remove();nav.classList.remove('mv');nav.style.transform=base.style.clipPath='';if(navL===L)navL=null}},base=nav.querySelector('div');
+ // наступний кадр: панель уже повернулася з вікна на місце, а середня кнопка відповідає новій сторінці
+ L.f=requestAnimationFrame(t0=>{
+  const a=tab(was),b=tab(t);if(!nav.offsetWidth||!b.hasAttribute('aria-current'))return L.end();
+  const el=L.el=document.createElement('i'),inn=document.createElement('i'),gl=document.createElement('i');
+  el.className='lens';el.ariaHidden='true';gl.className='gl';el.append(gl,inn);
+  for(const q of base.children){if(getComputedStyle(q).visibility==='hidden')continue;
+   const c=document.createElement('i'),v=q.querySelector('svg').cloneNode(true),g=getComputedStyle(q.querySelector('svg'));c.className='lc';
+   c.style.cssText=`left:${q.offsetLeft}px;top:${q.offsetTop}px;width:${q.offsetWidth}px;height:${q.offsetHeight}px`;
+   v.style.cssText=`width:${g.width};height:${g.height};stroke-width:${g.strokeWidth}`;
+   if(q.querySelector('span')){const s=document.createElement('span');s.append(v);c.append(s)}else c.append(v);inn.append(c)}
+  const W=b.offsetWidth,H=b.offsetHeight,Y=b.offsetTop,x0=L.x??a.offsetLeft,x1=b.offsetLeft,bx=base.offsetLeft,by=base.offsetTop,T=560;
+  const sm=k=>(k=Math.min(1,Math.max(0,k)),k*k*(3-2*k));
+  const step=now=>{
+   const k=Math.max(0,now-t0)/T;if(k>=1||!b.hasAttribute('aria-current'))return L.end();
+   const x=L.x=x1+(x0-x1)*Math.exp(-8*k)*(Math.cos(7*k)+8/7*Math.sin(7*k)),m=L.m=Math.max(sm(k/.2),lift0*(1-k))*(1-sm((k-.45)/.45));
+   const w=W*(1-.22*m),h=H,s=1+.18*m,l=x+(W-w)/2,sw=w*s,sh=h*s,hx=l-(sw-w)/2-bx,hy=Y-(sh-h)/2-by,R=Math.min(34*s,sh/2);
+   el.style.width=w+'px';el.style.height=h+'px';el.style.transform=`translate(${l}px,${Y}px) scale(${s})`;el.style.boxShadow=`0 4px 14px rgba(0,0,0,${.22*m})`;
+   inn.style.transform=`translate(${-l}px,${-Y}px)`;gl.style.opacity=m;nav.style.transform=`scale(${1+.015*m})`;
+   base.style.clipPath=`path(evenodd,"M-40 -40H${nav.offsetWidth+40}V${H+80}H-40ZM${hx+R} ${hy}H${hx+sw-R}A${R} ${R} 0 0 1 ${hx+sw-R} ${hy+sh}H${hx+R}A${R} ${R} 0 0 1 ${hx+R} ${hy}Z")`;
+   L.f=requestAnimationFrame(step)};
+  nav.append(el);nav.classList.add('mv');step(t0)})}
 let drawQ=false;const drawSoon=()=>{if(!drawQ){drawQ=true;queueMicrotask(()=>{drawQ=false;draw()})}};
 function draw(){
  if(mode!=='in'&&mode!=='demo')return;
@@ -567,6 +602,7 @@ function draw(){
  const wait=mode==='in'&&!ready,Y=iso(new Date()).slice(0,4);
  document.querySelectorAll('[data-page]').forEach(x=>x.hidden=x.dataset.page!==view);
  document.querySelectorAll('[data-go]').forEach(b=>b.dataset.go===({car:'garage',admin:'profile'}[view]||view)?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
+ navTo({car:'garage',admin:'profile'}[view]||view);
  $('add').disabled=wait;$('add').classList.toggle('off',view!=='car');$('addcar').disabled=wait;$('addcar').classList.toggle('off',view!=='garage');$('demo').hidden=!S.demo||view!=='garage';
  if(view==='garage'&&!moving)put('cars',S.cars.map(x=>{const n=nexts(x)[0];return `<div class="cbox"><button class="del" data-del="${esc(x.id)}" aria-label="${_t('Видалити авто: ')}${esc(x.name)}">${BIN}${_t('Видалити')}</button><button class="car${x===c?' on':''}" data-c="${esc(x.id)}">${pic(x)}<span class="d"><span class="n"><b>${esc(x.name)}</b>${x.plate?plate(x.plate):''}</span><span class="w ${insDue(x)||n?.late?'late':'mut'}">${insDue(x)?_t('Страхування: ')+insText(x):n?esc(n.r.title)+': '+when(n):_t('Нагадувань немає')}</span></span></button><button class="plus${x.photo?' ed':''}" data-ph="${esc(x.id)}" aria-label="${x.photo?_t('Змінити'):_t('Додати')}${_t(' фото: ')}${esc(x.name)}">${x.photo?PEN:CAM}</button></div>`}).join('')||`<p class="mut empty">${wait?_t('Завантажую, потрібен інтернет…'):_t('Тут будуть твої авто. Натисни «+» внизу, щоб додати перше.')}</p>`);
  const u=mode==='in'?Cloud.user():null;
