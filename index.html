@@ -144,9 +144,13 @@ html{scroll-padding-top:var(--nt,0px)}
 #nav button{width:100%;background:none;border-radius:34px;padding:2px 4px;min-height:48px;display:grid;justify-items:center;align-content:center;color:var(--ink)}
 #nav svg{width:30px;height:30px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
 #nav [aria-current]{color:var(--acc);background:var(--navon)}
-#nav #add span{width:44px;height:44px;border-radius:50%;background:var(--fill);color:#fff;display:grid;place-items:center}#nav #add svg{width:25px;height:25px;stroke-width:2}#nav #add[disabled]{opacity:.4}
+#nav :is(#add,#save) span{width:44px;height:44px;border-radius:50%;background:var(--fill);color:#fff;display:grid;place-items:center}#nav :is(#add,#save) svg{width:25px;height:25px;stroke-width:2}#nav #add[disabled]{opacity:.4}
 /* новий запис лише на сторінці авто; місце лишається, щоб сусідні іконки не стрибали */
 #nav #add.off,dialog #nav #add{visibility:hidden}
+/* у сервісному записі на тому самому місці «Зберегти»; чужий запис лише для перегляду, тож без неї */
+#nav button{grid-row:1}#nav #add,#nav #save{grid-column:2}#nav [data-go=profile]{grid-column:3}#nav #save{visibility:hidden}#fr:not(.ro)~#nav #save{visibility:visible}
+/* помилка в шапці запису, щоб її було видно з будь-якого місця форми */
+#fr .top{flex-wrap:wrap}#rerr{flex-basis:100%;margin-top:8px}#fr :is(input,select){scroll-margin-top:calc(150px + var(--st))}
 .rows{background:var(--card);border-radius:16px;overflow:hidden;margin-bottom:16px}
 .rows>*{display:flex;width:100%;justify-content:space-between;align-items:center;gap:12px;padding:14px 16px;min-height:54px;background:none;border-radius:0;text-align:left}.rows>*+*{border-top:1px solid var(--line)}
 .rows:empty{display:none}.rows span{color:var(--mut)}.rows b{font-weight:700}
@@ -218,6 +222,7 @@ input,select.f,textarea{width:100%;min-height:46px;padding:9px 12px;border:1px s
 <nav id="nav" aria-label="Меню"><div>
 <button data-go="garage" aria-label="Гараж"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M1.100 19.500V11.300q0-.8.6-1.400L3.600 8l1.700-3.300q.4-.7 1.200-.8 5.500-.4 11 0 .8.1 1.200.8L20.400 8l1.900 1.900q.6.6.6 1.400v8.200q0 .8-.8.800h-2.200q-.8 0-.8-.8v-1.700q0-.8-.8-.8H5.700q-.8 0-.8.8v1.700q0 .8-.8.800H1.900q-.8 0-.8-.8zM3.900 12.300h2.800M17.300 12.300h2.800M.9 7.600h.6M22.500 7.600h.6"/></svg></button>
 <button id="add" class="off" aria-label="Новий сервісний запис"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.500 4H6a3 3 0 0 0-3 3v11a3 3 0 0 0 3 3h11a3 3 0 0 0 3-3v-4.500M9.200 14.800v-2.900q0-.6.4-1l7.700-7.700a2.150 2.150 0 0 1 3.050 0l.45.45a2.150 2.150 0 0 1 0 3.050l-7.700 7.700q-.4.4-1 .4z"/></svg></span></button>
+<button id="save" form="fr" aria-label="Зберегти"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.750 3.750h10l4.500 4v10.500a2 2 0 0 1-2 2H5.750a2 2 0 0 1-2-2V5.750a2 2 0 0 1 2-2zM7.250 3.750v3.500a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1v-3.500M6.750 20.250v-6.500a1 1 0 0 1 1-1h8.500a1 1 0 0 1 1 1v6.500"/></svg></span></button>
 <button data-go="profile" aria-label="Профіль"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="7" r="4"/><path d="M8.600 12.900q3.400 2.200 6.800 0l3.200 1.700q.9.5.9 1.500v2.900q0 2-2 2h-11q-2 0-2-2v-2.900q0-1 .9-1.500z"/></svg></button>
 </div></nav>
 <span id="dots" role="img" hidden></span>
@@ -241,7 +246,7 @@ fieldset{border:0;margin:0;padding:0}legend{font-weight:700;font-size:15px;paddi
 input[type=date]{appearance:none;-webkit-appearance:none;text-align:left}
 </style>
 <dialog id="dr"><form id="fr" novalidate>
-<div class="top"><h2 id="frh">Сервісний запис</h2><button type="button" data-x>Закрити</button></div>
+<div class="top"><h2 id="frh">Сервісний запис</h2><button type="button" data-x>Закрити</button><p id="rerr" class="err" role="alert" hidden></p></div>
 <p id="rwho" class="by" hidden></p>
 <label id="carpick">Авто<select id="r-car" class="f"></select></label>
 <div class="two"><label>Дата<input id="r-date" type="date"></label><label>Пробіг, км<input id="r-km" inputmode="numeric" autocomplete="off"></label></div>
@@ -253,8 +258,7 @@ input[type=date]{appearance:none;-webkit-appearance:none;text-align:left}
 <fieldset><legend>Коли повторити (за бажанням)</legend><div class="two"><label class="mut">На пробігу, км<input id="r-nkm" inputmode="numeric" autocomplete="off"></label><label class="mut">До дати<input id="r-ndate" type="date"></label></div></fieldset>
 <label>Нотатка<textarea id="r-note" rows="2"></textarea></label>
 <fieldset><legend>Документи: чек, накладна</legend><div id="rfiles"></div><button type="button" id="addfile"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11.500l-8 8a5 5 0 0 1-7-7l8.500-8.500a3.300 3.300 0 0 1 4.700 4.700L9.800 17a1.700 1.700 0 0 1-2.400-2.400L15 7"/></svg>Прикріпити фото або PDF</button><small id="fwait" class="mut" role="status" hidden>Готую файл…</small></fieldset>
-<p id="rerr" class="err" role="alert" hidden></p>
-<button class="main">Зберегти</button><button type="button" id="delrec" class="txt">Видалити запис</button>
+<button type="button" id="delrec" class="txt">Видалити запис</button>
 </form></dialog>
 <dialog id="dw" aria-labelledby="wh"><div class="top"><h2 id="wh"></h2><button type="button" data-x>Закрити</button></div><div id="wbox"></div><div id="wdots" aria-hidden="true" hidden></div>
 <div class="two" id="wbtn" hidden><button type="button" id="wsave">Завантажити</button><button type="button" class="main" id="wshare">Поширити</button></div></dialog>
@@ -352,7 +356,7 @@ input[type=date]{appearance:none;-webkit-appearance:none;text-align:left}
 <div class="two" id="gbtn" hidden><button type="button" id="gsave"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10.500l5 5 5-5M5 20h14"/></svg>Завантажити</button><button type="button" class="main" id="gshare"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V4M7.500 8L12 3.500 16.500 8M6 12H5v8.500h14V12h-1"/></svg>Поширити</button></div>
 <button type="button" id="gagain" class="main" style="width:100%;margin-top:16px" hidden>Спробувати ще раз</button></dialog>
 <style>
-#fr.ro #addpart,#fr.ro #addfile,#fr.ro .part button,#fr.ro .fl [data-rm],#fr.ro button.main{display:none}#fr.ro .part{grid-template-columns:1fr 100px}#fr.ro .fl{grid-template-columns:1fr}#fr.ro :disabled{opacity:1;-webkit-text-fill-color:currentColor}
+#fr.ro #addpart,#fr.ro #addfile,#fr.ro .part button,#fr.ro .fl [data-rm]{display:none}#fr.ro .part{grid-template-columns:1fr 100px}#fr.ro .fl{grid-template-columns:1fr}#fr.ro :disabled{opacity:1;-webkit-text-fill-color:currentColor}
 #dt .rows{background:var(--soft);margin:0 0 14px}#dt .rows b{overflow-wrap:anywhere}#dt .rows button{padding:4px 12px;color:var(--hot);background:var(--card);flex:none}#dt>button{width:100%;margin-top:10px}#dt button[disabled],#jgo[disabled]{opacity:.55}
 #tcode{display:block;text-align:center;font-size:30px;letter-spacing:.08em;margin:6px 0}#tbox{margin-top:12px;padding:14px;border-radius:16px;background:var(--soft);text-align:center}#tbox .two{margin-top:12px}#tbox .two button:not(.main){background:var(--card)}#tbox .one{grid-template-columns:1fr}
 #j-code{text-align:center;font-size:24px;letter-spacing:.08em;text-transform:uppercase}#j-code::placeholder{text-transform:none}
@@ -859,7 +863,7 @@ $('r-car').onchange=e=>{if(!edit)$('r-km').value=kmOf(S.cars.find(c=>c.id===e.ta
  let on=false;const mo=new MutationObserver(()=>{const o=!!document.querySelector('dialog[open]');if(o===on)return;on=o;const f=o?'addEventListener':'removeEventListener';document[f]('touchmove',move,{passive:false});document[f]('touchend',end,{passive:false})});
  document.querySelectorAll('dialog').forEach(x=>mo.observe(x,{attributes:true,attributeFilter:['open']}))}
 $('addpart').onclick=()=>partRow().focus();
-$('fr').oninput=total;
+$('fr').oninput=()=>{total();$('rerr').hidden=true};
 document.querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>b.closest('dialog').close());
 $('list').onclick=e=>{const b=e.target.closest('[data-r]');if(!b)return;const r=S.recs.find(x=>x.id===b.dataset.r);openRec({edit:r.id,parts:r.parts,v:r,files:r.files})};
 // страхування: дата і подія для календаря телефона (сайт сам не може нагадати, коли він закритий)
