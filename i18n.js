@@ -374,6 +374,7 @@ window.DICT={en:{
  "Ти": "You",
  "Колишній водій": "Former driver",
  "Додано: ": "Added by: ",
+ "Спільне авто, водії": "Shared car, drivers",
  "Поділитися авто з іншим водієм": "Share the car with another driver",
  "Відкрити": "Open",
  ". Змінити запис може лише той, хто його вніс, або власник авто": ". Only the person who added it or the car’s owner can change it",

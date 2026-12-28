@@ -48,7 +48,7 @@ body[data-mode=in]>#auth,body[data-mode=demo]>#auth{display:none}
 .show input{width:20px;min-height:20px;height:20px;vertical-align:-4px;margin-right:6px}.show{font-weight:400}
 #who{overflow-wrap:anywhere;font-weight:700}
 #odorow{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:14px 0 12px}#odo{display:flex;flex:1;gap:3px;align-items:center}
-#s-drv{flex:none;width:48px;height:44px;padding:0;display:grid;place-items:center;color:var(--link);background:var(--card);border:1px solid var(--edge)}#s-drv svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#s-drv{flex:none;width:48px;height:44px;padding:0;display:grid;place-items:center;color:var(--ink);background:var(--card);border:1px solid var(--edge)}#s-drv.on{color:var(--link)}#s-drv svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 #odo b{flex:0 1 28px;height:38px;display:grid;place-items:center;border-radius:5px;font-size:22px;font-weight:800;color:#fff;background:linear-gradient(#05080c,#343c46 48%,#1a2028 52%,#05080c);box-shadow:inset 0 0 0 1px #0008}
 #odo span{margin-left:7px;font-size:15px;font-weight:700}
 .note{background:var(--card);border-radius:14px;padding:10px 10px 10px 14px;margin-bottom:16px;display:flex;gap:10px;align-items:center;justify-content:space-between}.note button{flex:none}
@@ -495,6 +495,7 @@ function draw(){
  const ci=S.cars.indexOf(c),many=S.cars.length>1&&S.cars.length<9;$('dots').hidden=!many;$('dots').innerHTML=many?S.cars.map((x,i)=>`<i${i===ci?' class="on"':''}></i>`).join(''):'';$('dots').setAttribute('aria-label',_L`Авто ${ci+1} з ${S.cars.length}`);
  const km=kmNow();$('odo').innerHTML=[...String(km).padStart(6,'0')].map(d=>`<b>${d}</b>`).join('')+'<span>'+_t('км')+'</span>';$('odo').setAttribute('aria-label',_L`Пробіг ${km} км`);
  const due=insDue(c);$('ins').innerHTML=`<div><b>${_t('Страхування')}</b><span class="${due?'late':'mut'}">${c.ins?cap(insText(c)):_t('Впиши, до якої дати діє поліс')}</span></div><button data-ins>${!c.ins?_t('Додати'):due?_t('Поновити'):_t('Змінити')}</button>${c.ins&&!due?'<button class="cal" data-cal>'+_t('Нагадати в календарі за 10 днів')+'</button>':''}`;
+ {const two=c.members?.length>1;$('s-drv').classList.toggle('on',two);$('s-drv').setAttribute('aria-label',two?_t('Спільне авто, водії'):_t('Поділитися авто з іншим водієм'))}
  drawNotes(c);
  const all=recs().sort((a,b)=>b.date.localeCompare(a.date)||b.km-a.km);
  const nx=nexts(c);
