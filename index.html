@@ -153,6 +153,7 @@ html{scroll-padding-top:var(--nt,0px)}
 #nav button{grid-row:1}#nav :is(#addcar,#add,#save){grid-column:2}#nav [data-go=profile]{grid-column:3}#nav #save{visibility:hidden}#fr:not(.ro)~#nav #save{visibility:visible}
 /* скляна лінза, що перекочується між вкладками: всередині збільшена копія іконок, а під нею в панелі отвір, щоб іконки не двоїлися */
 #nav.mv [aria-current]{color:var(--ink);background:none}
+html.kb :is(#nav,#dots){visibility:hidden}/* відкрита клавіатура: панель лишається за нею */
 #nav .lens{position:absolute;left:0;top:0;border-radius:34px;overflow:hidden;pointer-events:none;background:var(--navon);color:var(--acc);will-change:transform}
 #nav .lens i{position:absolute;left:0;top:0}#nav .lens .lc{display:grid;place-items:center}
 #nav .lens span{width:44px;height:44px;border-radius:50%;background:var(--fill);color:#fff;display:grid;place-items:center}
@@ -859,6 +860,14 @@ $('ko').onclick=()=>{const i=$('ki'),nw=i.naturalWidth,nh=i.naturalHeight,sw=Mat
  try{const c=document.createElement('canvas');c.width=1000;c.height=600;const x=c.getContext('2d');x.fillStyle='#393b47';x.fillRect(0,0,1000,600);x.imageSmoothingQuality='high';
   const cx=Math.max(0,Math.min(nw-sw,sx)),cy=Math.max(0,Math.min(nh-sh,sy));x.drawImage(i,cx,cy,sw,sh,0,0,1000,600);do{d=c.toDataURL('image/jpeg',q);q-=.12}while(d.length>300000&&q>.2)}catch(x){$('dk').close();return toast(_t('Не вдалося зберегти це фото. Спробуй інше'))}
  $('dk').close();const c=S.cars.find(c=>c.id===pcar);if(!c)return;const was=c.photo;c.photo=d;save();draw();toast(was?_t('Фото змінено'):_t('Фото додано'))};
+// iPhone разом зі сторінкою піднімає над клавіатурою і нижню панель, тож поки клавіатура відкрита, панелі не видно.
+// Клавіатуру впізнаємо за висотою видимої частини екрана; одразу після дотику до поля й після виходу з нього трохи чекаємо на її рух
+{const V=window.visualViewport,D=document,TXT='textarea,input:not([type=checkbox],[type=radio],[type=range],[type=file],[type=date])';let W=0,full=0,hold=0,tm=0;
+ const upd=()=>{const w=Math.round(V.width);if(w!==W){W=w;full=0}full=Math.max(full,V.height);const low=full-V.height>120,typing=!!D.activeElement?.matches(TXT),wait=Date.now()<hold;
+  D.documentElement.classList.toggle('kb',typing?low||wait:low&&wait)};
+ const soon=ms=>{hold=Date.now()+ms;upd();clearTimeout(tm);tm=setTimeout(upd,ms+20)};
+ if(V&&matchMedia('(pointer:coarse)').matches){upd();V.addEventListener('resize',upd);
+  D.addEventListener('focusin',e=>{if(e.target.matches(TXT))soon(900)});D.addEventListener('focusout',()=>setTimeout(()=>{if(!D.activeElement?.matches(TXT))soon(600)}))}}
 // дотик до затемненої сторінки над цими вікнами (фото авто, страхування, водії, звіт у PDF, імʼя та пошта) = «Закрити»
 for(const d of [$('df'),$('di'),$('dt'),$('dpdf'),$('dm')])d.addEventListener('click',e=>{if(e.target!==d)return;const b=BOX(d),q=XY(e);if(q.y<b.top||q.y>b.top+b.height||q.x<b.left||q.x>b.left+b.width)d.close()});
 $('f-new').onclick=()=>{choose();$('df').close()};
