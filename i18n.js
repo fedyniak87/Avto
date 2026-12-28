@@ -215,7 +215,6 @@ window.DICT={en:{
  "Типові для {0} {1} {2} року. Торкнись свого, але спершу звір із написом на шині.": "Typical for {0} {1} {2}. Tap yours, but check it against the tyre first.",
  "Для цього авто підказок ще немає. Розмір написано на боці шини.": "No suggestions for this car yet. The size is on the side of the tyre.",
  "{0} спереду, {1} ззаду": "{0} front, {1} rear",
- "Нове авто": "New car",
  "У VIN-коді має бути 17 символів, а зараз {0}": "A VIN has 17 characters, you’ve entered {0}",
  "Впиши VIN-код або натисни «Заповнити вручну»": "Enter the VIN or tap “Fill in manually”",
  "Шукаю…": "Searching…",

@@ -243,7 +243,7 @@ dialog{overscroll-behavior:contain;border:0;padding:0;width:100%;max-width:560px
 dialog::backdrop{background:var(--dim)}
 dialog.sheet{height:fit-content;margin:auto auto 0;border-radius:22px 22px 0 0;background:var(--card);padding:16px 16px calc(20px + var(--sb))}.sheet .top{background:none;border:0;padding:0 0 12px}.sheet form{padding:0}
 @media(min-width:600px) and (min-height:501px){dialog .top{padding-top:12px}dialog.sheet{margin:auto;border-radius:22px}}
-form{padding:0 16px 24px;display:grid;gap:14px}#fr,#fn{padding-bottom:calc(96px + var(--sb)*.6)}
+form{padding:0 16px 24px;display:grid;gap:14px}#fr,#fn,#fc{padding-bottom:calc(96px + var(--sb)*.6)}
 .top{position:sticky;top:0;z-index:1;background:var(--bg);display:flex;justify-content:space-between;align-items:center;padding:calc(12px + var(--st)) 0 12px;border-bottom:1px solid var(--line)}.top h2{margin:0}
 :root[data-theme=light] dialog:not(.sheet) .top{margin:0 -16px;padding-left:16px;padding-right:16px}
 label{display:grid;gap:4px;font-weight:700;font-size:15px}label input,label textarea,label select{font-weight:400;font-size:16px}
@@ -753,7 +753,7 @@ function tyreHint(){$('thint').hidden=!P.brand||!P.model;const L=P.year?tyreList
 $('topt').onclick=e=>{const b=e.target.closest('[data-t]');if(!b)return;const [a,z]=b.dataset.t.split('+').map(tyreOf);$('c-tyre').value=a;$('c-tyre2').value=z||'';$('c-diff').checked=!!z;$('cerr').hidden=true;showDiff();tyreHint()};
 $('c-diff').onchange=()=>{showDiff();tyreHint();$('cerr').hidden=true;if($('c-diff').checked)$('c-tyre'+($('c-tyre').value?'2':'')).focus()};
 for(const k of ['c-tyre','c-tyre2']){$(k).oninput=()=>{$('cerr').hidden=true;tyreHint()};$(k).onblur=e=>{const t=tyreOf(e.target.value);if(t)e.target.value=t}}
-function openCar(c){$('c-tyre').value=c?.tyre||'';$('c-tyre2').value=c?.tyre2||'';$('c-diff').checked=!!c?.tyre2;showDiff();vquit();vauto={};$('fc').classList.toggle('vstep',!c);$('c-fuel').value=c?.fuel||'';$('c-vol').value=volText(c?.vol);showFuel();ecar=c?.id||null;$('fch').textContent=c?_t('Автомобіль'):_t('Нове авто');$('delcar').hidden=!c;$('delcar').textContent=c?.owner&&c.members.length>1?_t('Прибрати авто зі свого гаража'):_t('Видалити авто і всі його записи');$('cerr').hidden=true;P=c?split(c):{brand:'',model:'',year:''};showP();$('c-plate').value=plateText(c?.plate||'');$('c-vin').value=c?.vin||'';vinCount();$('c-km').value=c?kmOf(c):'';$('dc').showModal()}
+function openCar(c){$('c-tyre').value=c?.tyre||'';$('c-tyre2').value=c?.tyre2||'';$('c-diff').checked=!!c?.tyre2;showDiff();vquit();vauto={};$('fc').classList.toggle('vstep',!c);$('c-fuel').value=c?.fuel||'';$('c-vol').value=volText(c?.vol);showFuel();ecar=c?.id||null;$('fch').textContent=c?_t('Автомобіль'):_t('Додати авто');$('delcar').hidden=!c;$('delcar').textContent=c?.owner&&c.members.length>1?_t('Прибрати авто зі свого гаража'):_t('Видалити авто і всі його записи');$('cerr').hidden=true;P=c?split(c):{brand:'',model:'',year:''};showP();$('c-plate').value=plateText(c?.plate||'');$('c-vin').value=c?.vin||'';vinCount();$('c-km').value=c?kmOf(c):'';$('dc').showModal()}
 // ---- дані за VIN: частину розшифровуємо самі, решту питаємо у відкритій базі NHTSA (добре знає авто для США, європейські погано)
 const WMI=`Audi:WAU WA1 WUA TRU|Volkswagen:WVW WVG WV1 WV2 WV3 1VW 3VW|Skoda:TMB|Seat:VSS|Porsche:WP0 WP1|BMW:WBA WBS WBY WBX 5UX 5YM 4US|Mini:WMW|Mercedes-Benz:WDB WDD WDC WDF W1K W1N W1V WMX 4JG 55S VSA|Smart:WME|Ford:WF0 NM0 X9F|Opel:W0L W0V|Renault:VF1 X7L|Dacia:UU1|Peugeot:VF3 VR3|Citroën:VF7 VR7|DS:VR1|Fiat:ZFA|Alfa Romeo:ZAR|Lancia:ZLA|Ferrari:ZFF|Lamborghini:ZHW|Maserati:ZAM|Volvo:YV1 YV4 LYV|Saab:YS3|Land Rover:SAL|Jaguar:SAJ|Nissan:SJN VSK JN1 JN8|Infiniti:JNK|Toyota:SB1 VNK NMT JTD JTE JTM JTN JTB|Lexus:JTH JTJ|Honda:SHH SHS JHM JHL|Hyundai:NLH TMA KMH|Kia:U5Y U6Y KNA KNE KNC KND|Chevrolet:KL1|SsangYong:KPT KPB|Mazda:JMZ JM1|Mitsubishi:JMB JA3 JA4|Subaru:JF1 JF2|Suzuki:JSA TSM|Tesla:5YJ 7SA XP7 LRW|MG:LSJ SDP|BYD:LGX LC0|Chery:LVV|ВАЗ / Lada:XTA`.split('|').map(x=>{const [b,w]=x.split(':');return [b,w.split(' ')]});
 // група VW: символи 7 і 8 це код моделі; де код спільний, пропонуємо варіанти
@@ -841,7 +841,7 @@ $('f-new').onclick=()=>{choose();$('df').close()};
 $('f-del').onclick=()=>{const id=pcar,c=S.cars.find(c=>c.id===id),was=c?.photo;$('df').close();if(!was)return;delete c.photo;save();draw();toast(_t('Фото прибрано'),()=>{const c=S.cars.find(c=>c.id===id);if(c)c.photo=was})};
 $('cars').onclick=e=>{const pb=e.target.closest('[data-ph]');if(pb){pcar=pb.dataset.ph;S.cars.find(c=>c.id===pcar)?.photo?$('df').showModal():choose();return}
  const b=e.target.closest('[data-c]');if(b){S.cur=b.dataset.c;$('q').value=$('ft').value='';keepCur();go('car')}};
-document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{tpQuit();if($('dn').open)$('dn').close();if($('dr').open){const d=snap()!==was0?recNow():null;$('dr').close();if(d)toast(_t('Запис не збережено'),()=>setTimeout(()=>{openRec(d);was0=''}))}say('perr','');say('pok','');go(b.dataset.go);if(view==='profile')admCheck();const u=mode==='in'&&Cloud.user();if(view==='profile'&&u&&!u.emailVerified)u.reload().then(draw).catch(()=>{})});
+document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{tpQuit();if($('dc').open){vquit();$('dc').close()}if($('dn').open)$('dn').close();if($('dr').open){const d=snap()!==was0?recNow():null;$('dr').close();if(d)toast(_t('Запис не збережено'),()=>setTimeout(()=>{openRec(d);was0=''}))}say('perr','');say('pok','');go(b.dataset.go);if(view==='profile')admCheck();const u=mode==='in'&&Cloud.user();if(view==='profile'&&u&&!u.emailVerified)u.reload().then(draw).catch(()=>{})});
 $('now').onclick=async e=>{if(e.target.closest('.more')){spec=!spec;specY=PAGE.y;draw();$('now').querySelector('.more').focus({preventScroll:true});return}if(e.target.closest('.tpb'))return tpOpen();if(e.target.closest('.edc'))return openCar(car());if(e.target.closest('.sw'))return;const b=e.target.closest('.vin');if(!b)return go('car');if(!b.dataset.vin)return openCar(car());toast(await copy(b.dataset.vin)?_t('VIN-код скопійовано'):_t('Не вдалося скопіювати VIN-код'))};
 // відкриті технічні дані згортаються, щойно сторінку почали гортати. Цей свайп лише закриває вікно, сторінку не рухає:
 // інакше вона коротшає під пальцем і на iPhone пружинить. Непасивний touchmove висить тільки поки вікно відкрите
@@ -873,6 +873,16 @@ function flip(d){const n=S.cars.length;if(n<2)return;S.cur=S.cars[(S.cars.indexO
  m.addEventListener('touchcancel',()=>t0=null);
  m.addEventListener('touchmove',e=>{if(!t0)return;const q=XY(e.touches[0]),x=Math.abs(q.x-t0[0]);if(x>12&&x>Math.abs(q.y-t0[1]))dots()},{passive:true});
  m.addEventListener('touchend',e=>{if(!t0)return;const t=XY(e.changedTouches[0]),x=t.x-t0[0],y=t.y-t0[1],ms=Date.now()-t0[2];t0=null;if(Math.abs(x)>50&&Math.abs(x)>2*Math.abs(y)&&ms<800)flip(x<0?1:-1)})}
+// свайп вправо у вікні авто = «Назад»: з ручного заповнення нового авто до кроку з VIN, далі до попередньої сторінки
+{let t0=null,busy=false;const d=$('dc'),f=$('fc');
+ const back=()=>{vquit();$('cerr').hidden=true;if(!ecar&&!f.classList.contains('vstep')){f.classList.add('vstep');vinCount();SCR(d).scrollTop=0}else d.close()};
+ d.addEventListener('touchstart',e=>{const t=e.target;t0=!busy&&e.touches.length===1&&!t.closest('#nav')&&t!==document.activeElement?{...XY(e.touches[0]),t:Date.now()}:null},{passive:true});
+ d.addEventListener('touchcancel',()=>t0=null);
+ d.addEventListener('touchend',e=>{const s=t0;t0=null;if(!s)return;const q=XY(e.changedTouches[0]),x=q.x-s.x,y=q.y-s.y;if(x<=50||x<=2*Math.abs(y)||Date.now()-s.t>800)return;
+  if(e.cancelable)e.preventDefault();document.activeElement?.blur?.();
+  if(matchMedia('(prefers-reduced-motion:reduce)').matches)return back();
+  busy=true;const a=f.animate([{transform:'none',opacity:1},{transform:'translateX(56px)',opacity:0}],{duration:140,easing:'ease-in',fill:'forwards'});
+  a.onfinish=()=>{busy=false;if(d.open)back();a.cancel()}})}
 $('q').oninput=$('ft').onchange=()=>drawList(byDate(recs()));
 // звіт у PDF: бібліотеку й шрифти вантажимо лише тоді, коли звіт справді потрібен. Поширення вимагає окремого натискання, тому спершу готуємо файл
 let gfile=null,grun=0,glib=null;
@@ -900,7 +910,7 @@ const newRec=()=>{const c=car();openRec({edit:null,parts:[],v:{car:c.id,date:iso
 // новий сервісний запис; кнопку видно лише на сторінці авто
 $('add').onclick=()=>{tpQuit();if($('dn').open){const v=$('n-text').value;if(v.trim()&&v!==nwas&&!confirm(_t('Нотатку не збережено. Відкрити новий запис?')))return;$('n-text').value=nwas;$('dn').close()}if($('dr').open){if(!edit)return SCR($('dr')).scrollTo({top:0,behavior:'smooth'});if(snap()!==was0&&!confirm(_t('Зміни в цьому записі не збережено. Відкрити новий запис?')))return}car()?newRec():openCar()};
 // відкритий запис, нотатка або фото свідоцтва перекриває сторінку, тому на цей час переносимо меню всередину нього
-{const nav=$('nav'),home=nav.nextSibling;const mo=new MutationObserver(()=>{const d=[$('dr'),$('dn'),$('dw'),$('tpd')].find(d=>d.open&&(d.id!=='dw'||tv));if(d){if(nav.parentNode!==d)d.append(nav);nav.querySelectorAll('[aria-current]').forEach(b=>b.removeAttribute('aria-current'))}else if(nav.parentNode!==home.parentNode){home.parentNode.insertBefore(nav,home);draw()}});for(const i of ['dr','dn','dw','tpd'])mo.observe($(i),{attributes:true,attributeFilter:['open']})}
+{const nav=$('nav'),home=nav.nextSibling;const mo=new MutationObserver(()=>{const d=[$('dr'),$('dn'),$('dc'),$('dw'),$('tpd')].find(d=>d.open&&(d.id!=='dw'||tv));if(d){if(nav.parentNode!==d)d.append(nav);nav.querySelectorAll('[aria-current]').forEach(b=>b.removeAttribute('aria-current'))}else if(nav.parentNode!==home.parentNode){home.parentNode.insertBefore(nav,home);draw()}});for(const i of ['dr','dn','dc','dw','tpd'])mo.observe($(i),{attributes:true,attributeFilter:['open']})}
 $('r-car').onchange=e=>{if(!edit)$('r-km').value=kmOf(S.cars.find(c=>c.id===e.target.value))||''};
 // поки відкрите вікно, сторінка позаду не рухається. Меню лежить поверх запису, тож жест, початий на ньому, гортає запис
 {let y=0,d=null,own=false,moved=false;const box=(t,d)=>{for(let e=t;e&&e!==d.parentNode;e=e.parentElement)if(e.scrollHeight>e.clientHeight+1&&/auto|scroll/.test(getComputedStyle(e).overflowY))return true;return false};
