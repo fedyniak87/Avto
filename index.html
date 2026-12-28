@@ -251,7 +251,7 @@ input[type=date]{appearance:none;-webkit-appearance:none;text-align:left}
 <p id="rerr" class="err" role="alert" hidden></p>
 <button class="main">Зберегти</button><button type="button" id="delrec" class="txt">Видалити запис</button>
 </form></dialog>
-<dialog id="dw" aria-labelledby="wh"><div class="top"><h2 id="wh"></h2><button type="button" data-x>Закрити</button></div><div id="wbox"></div>
+<dialog id="dw" aria-labelledby="wh"><div class="top"><h2 id="wh"></h2><button type="button" data-x>Закрити</button></div><div id="wbox"></div><div id="wdots" aria-hidden="true" hidden></div>
 <div class="two" id="wbtn" hidden><button type="button" id="wsave">Завантажити</button><button type="button" class="main" id="wshare">Поширити</button></div></dialog>
 <input id="ff" type="file" accept="image/*,application/pdf" multiple hidden>
 <dialog id="dc"><form id="fc" novalidate>
@@ -274,7 +274,12 @@ input[type=date]{appearance:none;-webkit-appearance:none;text-align:left}
 #rfiles{display:grid;gap:8px}#rfiles:not(:empty){margin-bottom:8px}.fl{display:grid;grid-template-columns:minmax(0,1fr) 44px;gap:6px}.fl button{padding:0}.fl .o{display:flex;align-items:center;gap:12px;text-align:left;padding:6px 12px 6px 6px;min-height:56px;font-weight:600;background:var(--card);border:1px solid var(--edge2)}
 .fl .o>i{flex:none;width:44px;height:44px;border-radius:7px;background:var(--soft) center/cover;display:grid;place-items:center;font:800 12px/1 Mulish,sans-serif;color:var(--hot)}.fl .o span{min-width:0}.fl .o b{display:block;font-weight:600;font-size:15px;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.fl small{color:var(--mut)}
 #addfile{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:48px}#addfile svg,.rec .clip svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.rec .clip{color:var(--mut);white-space:nowrap;margin-left:6px;font-size:14px}.rec .clip svg{width:16px;height:16px;vertical-align:-2px}
-#dw{max-width:none}#dw .top{padding-left:16px;padding-right:16px;gap:12px}#dw .top h2{font-size:17px;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#dw .top button{flex:none}#dw[open]{display:flex;flex-direction:column}#wbox{flex:1;min-height:0;overflow:auto;display:flex;touch-action:pan-x pan-y}#wbox img{display:block;margin:auto;max-width:100%;max-height:100%;cursor:zoom-in}#wbox.z img{max-width:none;max-height:none;width:250%;cursor:zoom-out}#wbox p{margin:auto;padding:24px;text-align:center}#wbtn{flex:none;padding:12px 16px calc(14px + var(--sb))}#wbtn.one{grid-template-columns:1fr}
+#dw{max-width:none}#dw .top{padding-left:16px;padding-right:16px;gap:12px}#dw .top h2{font-size:17px;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#dw .top button{flex:none}#dw[open]{display:flex;flex-direction:column}#wbox{flex:1;min-height:0;overflow:auto;display:flex;touch-action:pan-x pan-y}#wbox img{display:block;margin:auto;max-width:100%;max-height:100%;cursor:zoom-in}#wbox.z img{flex:none;max-width:none;max-height:none;width:250%;cursor:zoom-out}#wbox p{margin:auto;padding:24px;text-align:center}#wbtn{flex:none;padding:12px 16px calc(14px + var(--sb))}#wbtn.one{grid-template-columns:1fr}
+#dw.tp{padding-bottom:calc(70px + var(--sb)*.6)}#dw.tp #wbtn{padding-bottom:10px}#dw.tp #wbox:not(.z){overflow:hidden;touch-action:none}
+.tr{flex:0 0 100%;min-width:0;display:flex;transform:translateX(calc(var(--i)*-100% + var(--x,0px)));transition:transform .25s ease-out}.tr.drag{transition:none}.sl{flex:0 0 100%;min-width:0;height:100%;display:flex}
+#wbox.z :is(.tr,.sl.on){display:contents}#wbox.z .sl:not(.on){display:none}
+#wdots{flex:none;display:flex;justify-content:center;gap:8px;padding-top:10px}#wdots[hidden]{display:none}#wdots i{width:8px;height:8px;border-radius:50%;background:var(--dot);opacity:.45}#wdots .on{background:var(--acc);opacity:1}
+@media(prefers-reduced-motion:reduce){.tr{transition:none}}
 #thint{display:grid;gap:8px;margin-top:4px}#topt{display:flex;flex-wrap:wrap;gap:8px}#topt:empty{display:none}#topt button{padding:8px 12px;color:var(--link);border:1px solid var(--edge2);font-size:15px}#topt [aria-pressed=true]{background:var(--fill);color:#fff}
 #tyres input{color:var(--ink)}#tyres input::placeholder{color:var(--mut)}#tyres .show{margin-top:6px;min-height:44px;align-items:center}#tyres:not(.diff) .two{grid-template-columns:1fr}
 .sheet input,.sheet select.f{background:var(--field2)}
@@ -774,7 +779,7 @@ $('f-new').onclick=()=>{choose();$('df').close()};
 $('f-del').onclick=()=>{const id=pcar,c=S.cars.find(c=>c.id===id),was=c?.photo;$('df').close();if(!was)return;delete c.photo;save();draw();toast(_t('Фото прибрано'),()=>{const c=S.cars.find(c=>c.id===id);if(c)c.photo=was})};
 $('cars').onclick=e=>{const pb=e.target.closest('[data-ph]');if(pb){pcar=pb.dataset.ph;S.cars.find(c=>c.id===pcar)?.photo?$('df').showModal():choose();return}
  const b=e.target.closest('[data-c]');if(b){S.cur=b.dataset.c;$('q').value=$('ft').value='';keepCur();go('car')}};
-document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{if($('dn').open)$('dn').close();if($('dr').open){const d=snap()!==was0?recNow():null;$('dr').close();if(d)toast(_t('Запис не збережено'),()=>setTimeout(()=>{openRec(d);was0=''}))}say('perr','');say('pok','');go(b.dataset.go);if(view==='profile')admCheck();const u=mode==='in'&&Cloud.user();if(view==='profile'&&u&&!u.emailVerified)u.reload().then(draw).catch(()=>{})});
+document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{tpQuit();if($('dn').open)$('dn').close();if($('dr').open){const d=snap()!==was0?recNow():null;$('dr').close();if(d)toast(_t('Запис не збережено'),()=>setTimeout(()=>{openRec(d);was0=''}))}say('perr','');say('pok','');go(b.dataset.go);if(view==='profile')admCheck();const u=mode==='in'&&Cloud.user();if(view==='profile'&&u&&!u.emailVerified)u.reload().then(draw).catch(()=>{})});
 $('now').onclick=async e=>{if(e.target.closest('.more')){spec=!spec;draw();$('now').querySelector('.more').focus({preventScroll:true});return}if(e.target.closest('.tpb'))return tpOpen();if(e.target.closest('.edc'))return openCar(car());if(e.target.closest('.spec'))return;const b=e.target.closest('.vin');if(!b)return go('car');if(!b.dataset.vin)return openCar(car());toast(await copy(b.dataset.vin)?_t('VIN-код скопійовано'):_t('Не вдалося скопіювати VIN-код'))};
 // тема: запам’ятовуємо на цьому пристрої, застосовує її скрипт на початку сторінки
 function theme(t){const h=document.documentElement;if(t){t==='light'?h.dataset.theme=t:delete h.dataset.theme;try{localStorage.setItem('svc-theme',t)}catch(e){}}
@@ -823,13 +828,13 @@ $('gshare').onclick=()=>{if(gfile)navigator.share({files:[gfile]}).catch(e=>{if(
 $('addcar').onclick=()=>openCar();
 const newRec=()=>{const c=car();openRec({edit:null,parts:[],v:{car:c.id,date:iso(new Date()),km:kmOf(c)||'',type:TYPES[0]}})};
 // «+» завжди новий сервісний запис; без авто спершу просимо додати авто
-$('add').onclick=()=>{if($('dn').open){const v=$('n-text').value;if(v.trim()&&v!==nwas&&!confirm(_t('Нотатку не збережено. Відкрити новий запис?')))return;$('n-text').value=nwas;$('dn').close()}if($('dr').open){if(!edit)return SCR($('dr')).scrollTo({top:0,behavior:'smooth'});if(snap()!==was0&&!confirm(_t('Зміни в цьому записі не збережено. Відкрити новий запис?')))return}car()?newRec():openCar()};
-// відкритий запис або нотатка перекриває сторінку, тому на цей час переносимо меню всередину нього
-{const nav=$('nav'),home=nav.nextSibling;const mo=new MutationObserver(()=>{const d=[$('dr'),$('dn')].find(d=>d.open);if(d){if(nav.parentNode!==d)d.append(nav);nav.querySelectorAll('[aria-current]').forEach(b=>b.removeAttribute('aria-current'))}else if(nav.parentNode!==home.parentNode){home.parentNode.insertBefore(nav,home);draw()}});for(const i of ['dr','dn'])mo.observe($(i),{attributes:true,attributeFilter:['open']})}
+$('add').onclick=()=>{tpQuit();if($('dn').open){const v=$('n-text').value;if(v.trim()&&v!==nwas&&!confirm(_t('Нотатку не збережено. Відкрити новий запис?')))return;$('n-text').value=nwas;$('dn').close()}if($('dr').open){if(!edit)return SCR($('dr')).scrollTo({top:0,behavior:'smooth'});if(snap()!==was0&&!confirm(_t('Зміни в цьому записі не збережено. Відкрити новий запис?')))return}car()?newRec():openCar()};
+// відкритий запис, нотатка або фото свідоцтва перекриває сторінку, тому на цей час переносимо меню всередину нього
+{const nav=$('nav'),home=nav.nextSibling;const mo=new MutationObserver(()=>{const d=[$('dr'),$('dn'),$('dw')].find(d=>d.open&&(d.id!=='dw'||tv));if(d){if(nav.parentNode!==d)d.append(nav);nav.querySelectorAll('[aria-current]').forEach(b=>b.removeAttribute('aria-current'))}else if(nav.parentNode!==home.parentNode){home.parentNode.insertBefore(nav,home);draw()}});for(const i of ['dr','dn','dw'])mo.observe($(i),{attributes:true,attributeFilter:['open']})}
 $('r-car').onchange=e=>{if(!edit)$('r-km').value=kmOf(S.cars.find(c=>c.id===e.target.value))||''};
 // поки відкрите вікно, сторінка позаду не рухається. Меню лежить поверх запису, тож жест, початий на ньому, гортає запис
 {let y=0,d=null,own=false,moved=false;const box=(t,d)=>{for(let e=t;e&&e!==d.parentNode;e=e.parentElement)if(e.scrollHeight>e.clientHeight+1&&/auto|scroll/.test(getComputedStyle(e).overflowY))return true;return false};
- document.addEventListener('touchstart',e=>{const L=document.querySelectorAll('dialog[open]');d=L[L.length-1]||null;moved=false;if(!d)return;const t=e.target,nav=!!t.closest('#nav');y=XY(e.touches[0]).y;own=!nav&&(e.touches.length>1||!!t.closest('input,textarea,select,#ks')||d.contains(t)&&box(t,d));if(nav)d.dataset.nv=1;else delete d.dataset.nv},{passive:true});
+ document.addEventListener('touchstart',e=>{const L=document.querySelectorAll('dialog[open]');d=L[L.length-1]||null;moved=false;if(!d)return;const t=e.target,nav=!!t.closest('#nav');y=XY(e.touches[0]).y;own=!nav&&(e.touches.length>1||!!t.closest('input,textarea,select,#ks,#wbox.z')||d.contains(t)&&box(t,d));if(nav)d.dataset.nv=1;else delete d.dataset.nv},{passive:true});
  document.addEventListener('touchmove',e=>{if(!d||own||e.touches.length>1)return;const n=XY(e.touches[0]).y;if(e.cancelable)e.preventDefault();if(d.dataset.nv&&(moved||Math.abs(n-y)>8)){moved=true;SCR(d).scrollTop+=y-n;y=n}},{passive:false});
  document.addEventListener('touchend',e=>{if(moved&&e.cancelable)e.preventDefault();moved=false},{passive:false})}
 $('addpart').onclick=()=>partRow().focus();
@@ -895,23 +900,41 @@ function dropFiles(L,cid){if(mode!=='in'||!L?.length)return;const u=Cloud.user()
 function sweep(){const u=mode==='in'&&recsOk&&Cloud.user()?.uid;if(!u)return;const live=liveF(),keep=[];
  for(const x of trash()){if(x.u!==u||Date.now()-x.at<15000||(x.c&&shOf(x.c)&&!Cloud.fresh(x.c))){keep.push(x);continue}if(x.c&&!shOf(x.c))continue;if(!live.has(x.id)){sent.delete(x.id);Cloud.dropFile(x.id,x.n,x.c).catch(()=>{})}}trash(keep)}
 // перегляд: фото одразу на екрані, дотик збільшує; PDF відкриває сам телефон
-let wf=null,wurl='',wrun=0;
+let wf=null,wurl='',wrun=0,tv=null;
+const wbar=()=>{let can=false;try{can=!!wf&&!!navigator.share&&navigator.canShare({files:[wf]})}catch(e){}$('wshare').hidden=!can;$('wbtn').classList.toggle('one',!can);$('wbtn').hidden=!wf};
+const werr=e=>`<p class="mut">${e?.code==='gone'?_t('Файлу немає в хмарі. Можливо, його ще не надіслано з іншого пристрою.'):_t('Не вдалося відкрити. Перевір інтернет і спробуй ще раз.')}</p>`;
 const fblob=async(f,cid)=>{let b=fmem.get(f.id);if(!b){b=new Blob(await Cloud.getFile(f.id,f.n,cid),{type:f.type});fmem.set(f.id,b)}return b};
-async function openFile(f,cid=shOf($('r-car').value)?.id){if(!f)return;const me=++wrun;wf=null;$('wh').textContent=f.name;$('wbtn').hidden=true;$('wbox').className='';$('wbox').innerHTML='<p class="mut">'+_t('Відкриваю…')+'</p>';$('dw').showModal();
+async function openFile(f,cid=shOf($('r-car').value)?.id){if(!f)return;const me=++wrun;wf=null;tv=null;$('dw').classList.remove('tp');$('wdots').hidden=true;$('wh').textContent=f.name;$('wbtn').hidden=true;$('wbox').className='';$('wbox').innerHTML='<p class="mut">'+_t('Відкриваю…')+'</p>';$('dw').showModal();
  try{const b=await fblob(f,cid);if(me!==wrun)return;
   wf=new File([b],f.name,{type:f.type});if(wurl)URL.revokeObjectURL(wurl);wurl=URL.createObjectURL(b);
   if(f.type==='image/jpeg'){const i=new Image();i.alt=f.name;i.src=wurl;$('wbox').replaceChildren(i)}else $('wbox').innerHTML=`<p>PDF, ${fsize(f.size)}<br><span class="mut">${_t('Натисни «Завантажити», щоб відкрити його')}</span></p>`;
-  let can=false;try{can=!!navigator.share&&navigator.canShare({files:[wf]})}catch(e){}$('wshare').hidden=!can;$('wbtn').classList.toggle('one',!can);$('wbtn').hidden=false}
- catch(e){if(me===wrun)$('wbox').innerHTML=`<p class="mut">${e?.code==='gone'?_t('Файлу немає в хмарі. Можливо, його ще не надіслано з іншого пристрою.'):_t('Не вдалося відкрити. Перевір інтернет і спробуй ще раз.')}</p>`}}
-$('wbox').onclick=e=>{if(e.target.tagName!=='IMG')return;const b=$('wbox'),r=BOX(e.target),q=XY(e),x=(q.x-r.left)/r.width,y=(q.y-r.top)/r.height;b.classList.toggle('z');if(b.classList.contains('z')){b.scrollLeft=x*b.scrollWidth-b.clientWidth/2;b.scrollTop=y*b.scrollHeight-b.clientHeight/2}};
-$('dw').addEventListener('close',()=>{wrun++;$('wbox').innerHTML='';if(wurl)URL.revokeObjectURL(wurl);wurl='';wf=null});
+  wbar()}
+ catch(e){if(me===wrun)$('wbox').innerHTML=werr(e)}}
+$('wbox').onclick=e=>{if(e.target.tagName!=='IMG')return;const b=$('wbox'),r=BOX(e.target),q=XY(e),x=(q.x-r.left)/r.width,y=(q.y-r.top)/r.height;b.classList.toggle('z');if(b.classList.contains('z')){b.scrollLeft=x*b.scrollWidth-b.clientWidth/2;b.scrollTop=y*b.scrollHeight-b.clientHeight/2}else b.scrollLeft=b.scrollTop=0};
+$('dw').addEventListener('close',()=>{wrun++;$('wbox').innerHTML='';if(wurl)URL.revokeObjectURL(wurl);wurl='';wf=null;tv?.L.forEach(p=>p.url&&URL.revokeObjectURL(p.url));tv=null});
 $('wsave').onclick=()=>{if(!wf)return;const u=URL.createObjectURL(wf),a=document.createElement('a');a.href=u;a.download=wf.name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000)};
 $('wshare').onclick=()=>{if(wf)navigator.share({files:[wf]}).catch(()=>{})};
 // ---- свідоцтво про реєстрацію: c.files = до двох фото, side 0 = лицьовий бік, 1 = зворотний. Самі фото лежать там, де й документи до записів
 const SIDE=[_t('Лицьовий бік'),_t('Зворотний бік')],CAM='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7.500h3.500L9.200 5h5.600l1.700 2.500H20a1.500 1.500 0 0 1 1.500 1.500v9a1.500 1.500 0 0 1-1.500 1.500H4A1.500 1.500 0 0 1 2.500 18V9A1.500 1.500 0 0 1 4 7.500zM15.800 13.200a3.800 3.800 0 1 1-7.600 0a3.800 3.800 0 1 1 7.600 0"/></svg>';
 let tpc=null,tpk='',tpwas='',tpout=null,tpbusy=false,tpe='',side=0;const tpu=new Map();
 // назву беремо за боком, а не з бази: у раніше збережених фото вона стара
-const tpName=s=>_t('Свідоцтво про реєстрацію транспортного засобу')+', '+SIDE[s].toLowerCase()+'.jpg',tpView=(f,cid)=>{openFile({...f,name:tpName(f.side)},cid);$('wh').textContent=SIDE[f.side]};
+const tpName=s=>_t('Свідоцтво про реєстрацію транспортного засобу')+', '+SIDE[s].toLowerCase()+'.jpg';
+// перегляд свідоцтва: обидва боки поруч, гортаємо пальцем; збільшене фото палець рухає, а не гортає
+function tvGo(i){if(!tv)return;tv.i=i=Math.max(0,Math.min(tv.L.length-1,i));const p=tv.L[i],t=$('wbox').firstChild;t.classList.remove('drag');t.style.setProperty('--i',i);t.style.setProperty('--x','0px');
+ [...t.children].forEach((e,k)=>{e.classList.toggle('on',k===i);e.setAttribute('aria-hidden',k!==i)});[...$('wdots').children].forEach((e,k)=>e.classList.toggle('on',k===i));$('wh').textContent=SIDE[p.f.side];wf=p.file||null;wbar()}
+function tpView(c,s){const me=++wrun,cid=shOf(c.id)?.id,L=[0,1].map(k=>tpGet(c,k)).filter(Boolean).map(f=>({f}));if(!L.length)return;tv={L,i:0};
+ $('dw').classList.add('tp');$('wbox').className='';$('wbox').innerHTML='<div class="tr drag">'+L.map(()=>'<div class="sl"><p class="mut">'+_t('Відкриваю…')+'</p></div>').join('')+'</div>';$('wdots').innerHTML=L.map(()=>'<i></i>').join('');$('wdots').hidden=L.length<2;
+ $('wbox').firstChild.style.setProperty('--i',L.findIndex(p=>p.f.side===s));$('dw').showModal();tvGo(L.findIndex(p=>p.f.side===s));
+ L.forEach(async(p,k)=>{const el=$('wbox').firstChild.children[k];try{const b=await fblob(p.f,cid);if(me!==wrun)return;p.file=new File([b],tpName(p.f.side),{type:p.f.type});p.url=URL.createObjectURL(b);
+  const i=new Image();i.alt=SIDE[p.f.side];i.draggable=false;i.src=p.url;el.replaceChildren(i);if(tv.i===k){wf=p.file;wbar()}}catch(e){if(me===wrun)el.innerHTML=werr(e)}})}
+{let g=null;const B=$('wbox'),end=e=>{const m=g;g=null;if(!m?.on||!tv)return;const fast=Math.abs(m.dx)>30&&e.timeStamp-m.t<300,far=Math.abs(m.dx)>PAGE.w/4;tvGo(tv.i+(e.type==='touchend'&&(fast||far)?(m.dx<0?1:-1):0))};
+ B.addEventListener('touchstart',e=>{if(g?.on)tvGo(tv?.i);g=tv&&tv.L.length>1&&e.touches.length===1&&!B.classList.contains('z')?{...XY(e.touches[0]),t:e.timeStamp,dx:0,on:false}:null},{passive:true});
+ B.addEventListener('touchmove',e=>{if(!g||!tv)return;const q=XY(e.touches[0]),dx=q.x-g.x,dy=q.y-g.y;if(!g.on){if(Math.hypot(dx,dy)<8)return;if(Math.abs(dx)<=Math.abs(dy)){g=null;return}g.on=true;B.firstChild.classList.add('drag')}
+  g.dx=dx;const edge=dx>0?tv.i===0:tv.i===tv.L.length-1;B.firstChild.style.setProperty('--x',(edge?dx/4:dx)+'px')},{passive:true});
+ B.addEventListener('touchend',end);B.addEventListener('touchcancel',end);
+ $('dw').addEventListener('keydown',e=>{const d={ArrowLeft:-1,ArrowRight:1}[e.key];if(d&&tv&&!B.classList.contains('z'))tvGo(tv.i+d)})}
+// меню у вікні свідоцтва: спершу закриваємо фото й саме свідоцтво
+const tpQuit=()=>{if(tv&&$('dw').open){$('dw').close();$('tpd').close()}};
 const tpCar=()=>S.cars.find(c=>c.id===tpc),tpGet=(c,s)=>c?.files?.find(f=>f.side===s);
 function tpDraw(){const c=tpCar();if(!c)return $('tpd').close();
  const h=SIDE.map((t,s)=>{const f=tpGet(c,s);return `<section><div class="h"><b>${t}</b>${f?`<button type="button" data-cam="${s}" aria-label="${_t('Замінити: ')}${t}">${_t('Замінити')}</button><button type="button" class="rm" data-tr="${s}" aria-label="${_t('Видалити: ')}${t}">${_t('Видалити')}</button>`:''}</div>${f?`<button type="button" class="s" data-tv="${s}" aria-label="${_t('Відкрити: ')}${t}"><img src="${esc(tpu.get(f.id)||f.t)}" alt=""></button>`:`<button type="button" class="s no" data-cam="${s}">${CAM}<span>${_t('Сфотографувати')}</span></button>`}</section>`}).join('');
@@ -936,7 +959,7 @@ $('tpd').addEventListener('close',()=>{tpk='';for(const u of tpu.values())URL.re
 $('tpshare').onclick=()=>{if(tpout)navigator.share({files:tpout}).catch(e=>{if(e.name!=='AbortError')$('tpmsg').textContent=_t('Не вдалося поширити. Відкрий фото й натисни «Завантажити»')})};
 $('tpl').onclick=e=>{const b=e.target.closest('button'),c=tpCar();if(!b||!c||tpbusy)return;
  if(b.dataset.cam)return cpOpen(+b.dataset.cam);
- if(b.dataset.tv)return tpView(tpGet(c,+b.dataset.tv),shOf(c.id)?.id);
+ if(b.dataset.tv)return tpView(c,+b.dataset.tv);
  if(b.dataset.tr&&confirm(_t('Видалити це фото свідоцтва?')))tpSet(c.id,+b.dataset.tr,null)};
 // ставить фото на своє місце (null = прибрати), старе стираємо
 function tpSet(cid,s,m){const c=S.cars.find(c=>c.id===cid);if(!c)return;const old=tpGet(c,s),L=(c.files||[]).filter(f=>f.side!==s);if(m)L.push(m);
