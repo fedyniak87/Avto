@@ -551,7 +551,9 @@ const room=()=>{const h=$('now').offsetHeight,d=document.documentElement.style;h
 new ResizeObserver(room).observe($('now'));
 // крапки видно, коли відкрили авто або гортають між авто, потім вони плавно згасають
 let dtm=0;const dots=()=>{$('dots').classList.add('see');clearTimeout(dtm);dtm=setTimeout(()=>$('dots').classList.remove('see'),1500)};
-const go=v=>{if(v==='car')dots();noteO=false;if(v!=='car')spec=false;view=v;draw();PAGE.y=0};
+// звідки людина прийшла в Профіль: туди й повертає свайп «Назад»
+let fromV='garage';
+const go=v=>{if(v==='profile'&&(view==='garage'||view==='car'))fromV=view;if(v==='car')dots();noteO=false;if(v!=='car')spec=false;view=v;draw();PAGE.y=0};
 // держномер: дві літери, 4 цифри, дві літери; кирилицю замінюємо на такі самі латинські літери
 const LAT={А:'A',В:'B',С:'C',Е:'E',Н:'H',І:'I',К:'K',М:'M',О:'O',Р:'P',Т:'T',Х:'X',У:'Y',Д:'D'};
 const latin=v=>String(v).toUpperCase().replace(/[А-ЯІЇЄҐ]/g,c=>LAT[c]||c);
@@ -841,7 +843,9 @@ $('f-new').onclick=()=>{choose();$('df').close()};
 $('f-del').onclick=()=>{const id=pcar,c=S.cars.find(c=>c.id===id),was=c?.photo;$('df').close();if(!was)return;delete c.photo;save();draw();toast(_t('Фото прибрано'),()=>{const c=S.cars.find(c=>c.id===id);if(c)c.photo=was})};
 $('cars').onclick=e=>{const pb=e.target.closest('[data-ph]');if(pb){pcar=pb.dataset.ph;S.cars.find(c=>c.id===pcar)?.photo?$('df').showModal():choose();return}
  const b=e.target.closest('[data-c]');if(b){S.cur=b.dataset.c;$('q').value=$('ft').value='';keepCur();go('car')}};
-document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{tpQuit();if($('dc').open){vquit();$('dc').close()}if($('dn').open)$('dn').close();if($('dr').open){const d=snap()!==was0?recNow():null;$('dr').close();if(d)toast(_t('Запис не збережено'),()=>setTimeout(()=>{openRec(d);was0=''}))}say('perr','');say('pok','');go(b.dataset.go);if(view==='profile')admCheck();const u=mode==='in'&&Cloud.user();if(view==='profile'&&u&&!u.emailVerified)u.reload().then(draw).catch(()=>{})});
+// закрити запис; якщо щось змінили, дати це повернути
+const recQuit=()=>{if($('dr').open){const d=snap()!==was0?recNow():null;$('dr').close();if(d)toast(_t('Запис не збережено'),()=>setTimeout(()=>{openRec(d);was0=''}))}};
+document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{tpQuit();if($('dc').open){vquit();$('dc').close()}if($('dn').open)$('dn').close();recQuit();say('perr','');say('pok','');go(b.dataset.go);if(view==='profile')admCheck();const u=mode==='in'&&Cloud.user();if(view==='profile'&&u&&!u.emailVerified)u.reload().then(draw).catch(()=>{})});
 $('now').onclick=async e=>{if(e.target.closest('.more')){spec=!spec;specY=PAGE.y;draw();$('now').querySelector('.more').focus({preventScroll:true});return}if(e.target.closest('.tpb'))return tpOpen();if(e.target.closest('.edc'))return openCar(car());if(e.target.closest('.sw'))return;const b=e.target.closest('.vin');if(!b)return go('car');if(!b.dataset.vin)return openCar(car());toast(await copy(b.dataset.vin)?_t('VIN-код скопійовано'):_t('Не вдалося скопіювати VIN-код'))};
 // відкриті технічні дані згортаються, щойно сторінку почали гортати. Цей свайп лише закриває вікно, сторінку не рухає:
 // інакше вона коротшає під пальцем і на iPhone пружинить. Непасивний touchmove висить тільки поки вікно відкрите
@@ -873,16 +877,20 @@ function flip(d){const n=S.cars.length;if(n<2)return;S.cur=S.cars[(S.cars.indexO
  m.addEventListener('touchcancel',()=>t0=null);
  m.addEventListener('touchmove',e=>{if(!t0)return;const q=XY(e.touches[0]),x=Math.abs(q.x-t0[0]);if(x>12&&x>Math.abs(q.y-t0[1]))dots()},{passive:true});
  m.addEventListener('touchend',e=>{if(!t0)return;const t=XY(e.changedTouches[0]),x=t.x-t0[0],y=t.y-t0[1],ms=Date.now()-t0[2];t0=null;if(Math.abs(x)>50&&Math.abs(x)>2*Math.abs(y)&&ms<800)flip(x<0?1:-1)})}
-// свайп вправо у вікні авто = «Назад»: з ручного заповнення нового авто до кроку з VIN, далі до попередньої сторінки
-{let t0=null,busy=false;const d=$('dc'),f=$('fc');
- const back=()=>{vquit();$('cerr').hidden=true;if(!ecar&&!f.classList.contains('vstep')){f.classList.add('vstep');vinCount();SCR(d).scrollTop=0}else d.close()};
- d.addEventListener('touchstart',e=>{const t=e.target;t0=!busy&&e.touches.length===1&&!t.closest('#nav')&&t!==document.activeElement?{...XY(e.touches[0]),t:Date.now()}:null},{passive:true});
- d.addEventListener('touchcancel',()=>t0=null);
- d.addEventListener('touchend',e=>{const s=t0;t0=null;if(!s)return;const q=XY(e.changedTouches[0]),x=q.x-s.x,y=q.y-s.y;if(x<=50||x<=2*Math.abs(y)||Date.now()-s.t>800)return;
+// свайп вправо = «Назад». on: де ловимо жест, box: що відʼїжджає, live: чи доречно зараз, back: сама дія
+function swipeBack(on,box,live,back){let t0=null,busy=false;
+ on.addEventListener('touchstart',e=>{const t=e.target;t0=!busy&&live()&&e.touches.length===1&&!t.closest?.('#nav,#toast')&&t!==document.activeElement?{...XY(e.touches[0]),t:Date.now()}:null},{passive:true});
+ on.addEventListener('touchcancel',()=>t0=null);
+ on.addEventListener('touchend',e=>{const s=t0;t0=null;if(!s)return;const q=XY(e.changedTouches[0]),x=q.x-s.x,y=q.y-s.y;if(x<=50||x<=2*Math.abs(y)||Date.now()-s.t>800)return;
   if(e.cancelable)e.preventDefault();document.activeElement?.blur?.();
   if(matchMedia('(prefers-reduced-motion:reduce)').matches)return back();
-  busy=true;const a=f.animate([{transform:'none',opacity:1},{transform:'translateX(56px)',opacity:0}],{duration:140,easing:'ease-in',fill:'forwards'});
-  a.onfinish=()=>{busy=false;if(d.open)back();a.cancel()}})}
+  busy=true;const a=box().animate([{transform:'none',opacity:1},{transform:'translateX(56px)',opacity:0}],{duration:140,easing:'ease-in',fill:'forwards'});
+  a.onfinish=()=>{busy=false;if(live())back();a.cancel()}})}
+// авто: з ручного заповнення нового авто до кроку з VIN, далі до попередньої сторінки
+swipeBack($('dc'),()=>$('fc'),()=>$('dc').open,()=>{vquit();$('cerr').hidden=true;const f=$('fc');if(!ecar&&!f.classList.contains('vstep')){f.classList.add('vstep');vinCount();SCR($('dc')).scrollTop=0}else $('dc').close()});
+swipeBack($('dr'),()=>$('fr'),()=>$('dr').open,()=>recQuit());
+// Профіль повертає туди, звідки прийшли, адмін-панель у Профіль
+swipeBack(document,()=>document.querySelector(`[data-page=${view}]`),()=>(view==='profile'||view==='admin')&&(mode==='in'||mode==='demo')&&!document.querySelector('dialog[open]'),()=>{say('perr','');say('pok','');go(view==='admin'?'profile':fromV)});
 $('q').oninput=$('ft').onchange=()=>drawList(byDate(recs()));
 // звіт у PDF: бібліотеку й шрифти вантажимо лише тоді, коли звіт справді потрібен. Поширення вимагає окремого натискання, тому спершу готуємо файл
 let gfile=null,grun=0,glib=null;
