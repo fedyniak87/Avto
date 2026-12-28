@@ -1,5 +1,5 @@
 // Вхід і хмарна база (Firebase). Збірка у ../cloud.js:
-//   npm i firebase esbuild && npx esbuild src/cloud.js --bundle --minify --format=iife --target=safari15 --define:process.env.TEST=undefined --outfile=cloud.js
+//   npm i firebase esbuild && npx esbuild src/cloud.js --bundle --minify --format=iife --target=safari15 --alias:re2js=./src/no-re2js.js --legal-comments=linked --define:process.env.TEST=undefined --outfile=cloud.js
 // apiKey не секретний: доступ до даних обмежують правила Firestore (users/{uid} бачить лише власник, shared/{авто} бачать його водії).
 // Правила для shared та invites лежать у firestore-shared.rules.
 import {initializeApp} from 'firebase/app';
@@ -86,10 +86,11 @@ window.Cloud={
    got('recs',[...J(known.recs).filter(r=>!ids.includes(r.car)),...ids.flatMap(i=>J(kr.get(i)||new Map()))],srv.recs);
    // спільне авто рахуємо один раз, у його власника
    if(srv.cars&&shDone)report(known.cars.size+ids.filter(i=>JSON.parse(kc.get(i)).owner===me()).length)};
-  for(const k of KINDS)stops.push(onSnapshot(col(k),{includeMetadataChanges:true},s=>{srv.any=true;
-   known[k]=new Map(s.docs.map(d=>[d.id,str({...d.data(),id:d.id})]));if(!s.metadata.fromCache)srv[k]=true;emit()},bad));
-  listen=id=>{if(recStops.has(id)||hide.has(id)||!kc.has(id))return;
-   recStops.set(id,onSnapshot(scol(id,'recs'),{includeMetadataChanges:true},s=>{if(!s.metadata.fromCache)fresh.add(id);
+  // база повідомляє й тоді, коли змінилася лише службова позначка «збережено»; самі дані ті самі, тож екран не чіпаємо
+  for(const k of KINDS){let first=true;stops.push(onSnapshot(col(k),{includeMetadataChanges:true},s=>{const live=!s.metadata.fromCache;if(!first&&!s.docChanges().length&&(srv[k]||!live))return;first=false;srv.any=true;
+   known[k]=new Map(s.docs.map(d=>[d.id,str({...d.data(),id:d.id})]));if(live)srv[k]=true;emit()},bad))}
+  listen=id=>{if(recStops.has(id)||hide.has(id)||!kc.has(id))return;let first=true;
+   recStops.set(id,onSnapshot(scol(id,'recs'),{includeMetadataChanges:true},s=>{if(!s.metadata.fromCache)fresh.add(id);if(!first&&!s.docChanges().length)return;first=false;
     kr.set(id,new Map(s.docs.map(d=>[d.id,str({...d.data(),id:d.id,car:id})])));emit()},
     // доступ щойно забрали або авто ще не дійшло до сервера
     ()=>{recStops.delete(id);const n=(tries.get(id)||0)+1;tries.set(id,n);if(n<6)setTimeout(()=>listen(id),2000*n)}))};
