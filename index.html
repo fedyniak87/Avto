@@ -859,8 +859,8 @@ $('ko').onclick=()=>{const i=$('ki'),nw=i.naturalWidth,nh=i.naturalHeight,sw=Mat
  try{const c=document.createElement('canvas');c.width=1000;c.height=600;const x=c.getContext('2d');x.fillStyle='#393b47';x.fillRect(0,0,1000,600);x.imageSmoothingQuality='high';
   const cx=Math.max(0,Math.min(nw-sw,sx)),cy=Math.max(0,Math.min(nh-sh,sy));x.drawImage(i,cx,cy,sw,sh,0,0,1000,600);do{d=c.toDataURL('image/jpeg',q);q-=.12}while(d.length>300000&&q>.2)}catch(x){$('dk').close();return toast(_t('Не вдалося зберегти це фото. Спробуй інше'))}
  $('dk').close();const c=S.cars.find(c=>c.id===pcar);if(!c)return;const was=c.photo;c.photo=d;save();draw();toast(was?_t('Фото змінено'):_t('Фото додано'))};
-// дотик до затемненої сторінки над цим вікном = «Закрити»
-$('df').addEventListener('click',e=>{if(e.target!==$('df'))return;const b=BOX($('df')),q=XY(e);if(q.y<b.top||q.y>b.top+b.height||q.x<b.left||q.x>b.left+b.width)$('df').close()});
+// дотик до затемненої сторінки над цими вікнами (фото авто, страхування) = «Закрити»
+for(const d of [$('df'),$('di')])d.addEventListener('click',e=>{if(e.target!==d)return;const b=BOX(d),q=XY(e);if(q.y<b.top||q.y>b.top+b.height||q.x<b.left||q.x>b.left+b.width)d.close()});
 $('f-new').onclick=()=>{choose();$('df').close()};
 $('f-del').onclick=()=>{const id=pcar,c=S.cars.find(c=>c.id===id),was=c?.photo;$('df').close();if(!was)return;delete c.photo;save();draw();toast(_t('Фото прибрано'),()=>{const c=S.cars.find(c=>c.id===id);if(c)c.photo=was})};
 $('cars').onclick=e=>{const b=e.target.closest('[data-c]');if(b){S.cur=b.dataset.c;$('q').value=$('ft').value='';keepCur();go('car')}};
