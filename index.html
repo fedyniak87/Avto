@@ -980,13 +980,13 @@ let gfile=null,grun=0,glib=null;
 const script=src=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=()=>{s.remove();no(Error('net'))};document.head.append(s)});
 const b64=async u=>{const r=await fetch(u);if(!r.ok)throw Error('net');const b=new Uint8Array(await r.arrayBuffer());let t='';for(let i=0;i<b.length;i+=8192)t+=String.fromCharCode(...b.subarray(i,i+8192));return btoa(t)};
 const pdfLib=()=>glib||(glib=Promise.all([script('pdf/jspdf.min.js'),script('pdf/report.js'),b64('pdf/regular.ttf'),b64('pdf/bold.ttf'),b64('pdf/logo.jpg')]).then(([,,normal,bold,logo])=>({fonts:{normal,bold},logo})).catch(e=>{glib=null;throw e}));
-// у звіт ідуть усі записи авто, незалежно від пошуку й фільтра на сторінці
+// у звіт ідуть усі записи авто, незалежно від пошуку й фільтра на сторінці; хто додав запис і нотатки до нього, у звіт не йдуть
 const reportData=c=>{const all=byDate(recsOf(c)),Y=iso(new Date()).slice(0,4);
  return {name:c.name,plate:c.plate?plateText(c.plate):'',vin:c.vin||'',made:dmy(iso(new Date())),specs:baseSpecs(c),
   totals:[[_t('Записів'),fmt(all.length)],[_L`За ${Y} рік`,uah(sum(all.filter(r=>r.date.startsWith(Y))))],[_t('За весь час'),uah(sum(all))]],
   next:nexts(c).map(x=>({title:x.r.title,when:when(x),late:x.late})),
   types:TYPES.map(t=>({name:_t(t),sum:sum(all.filter(r=>r.type===t))})).filter(x=>x.sum).sort((a,b)=>b.sum-a.sum).map(x=>({...x,text:uah(x.sum)})),
-  years:[...new Set(all.map(r=>r.date.slice(0,4)))].map(y=>{const g=all.filter(r=>r.date.startsWith(y));return {year:y,sum:uah(sum(g)),recs:g.map(r=>({title:r.title,sub:[_t(r.type),r.shop,c.owner&&r.by&&c.names?.[r.by]?_t('Додано: ')+c.names[r.by]:''].filter(Boolean).join(' · '),date:dmy(r.date),km:fmt(r.km)+_t(' км'),cost:uah(cost(r)),note:r.note||'',lines:[...r.parts.map(p=>[p.name,p.price?uah(p.price):'']),...(r.work?[[_t('Робота'),uah(r.work)]]:[])]}))}})}};
+  years:[...new Set(all.map(r=>r.date.slice(0,4)))].map(y=>{const g=all.filter(r=>r.date.startsWith(y));return {year:y,sum:uah(sum(g)),recs:g.map(r=>({title:r.title,sub:_t(r.type),by:r.shop||'',date:dmy(r.date),km:fmt(r.km)+_t(' км'),cost:uah(cost(r)),lines:[...r.parts.map(p=>[p.name,p.price?uah(p.price):'']),...(r.work?[[_t('Робота'),uah(r.work)]]:[])]}))}})}};
 async function report(){const c=car();if(!c)return;const me=++grun;gfile=null;$('gname').textContent=c.name;$('gmsg').textContent=_t('Готую звіт…');$('gbtn').hidden=$('gagain').hidden=true;if(!$('dpdf').open)$('dpdf').showModal();
  try{const f=await pdfLib();if(me!==grun)return;const {blob,pages}=carReport(reportData(c),f.fonts,f.logo);
   const n=[_t('Звіт'),c.name,c.plate?plateText(c.plate).replace(/ /g,''):'',iso(new Date())].join(' ').replace(/[^\p{L}\p{N} .-]+/gu,' ').replace(/\s+/g,' ').trim()+'.pdf';

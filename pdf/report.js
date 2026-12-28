@@ -51,9 +51,8 @@ window.carReport=(d,fonts,logo)=>{
   g.recs.forEach((r,ri)=>{
    // запис складаємо в рядки, щоб довгий міг перейти на наступну сторінку
    const rows=[],add=(t,s,c,b,w=MW,price='')=>{set(s,c,b);wrap(t,w).forEach((l,i)=>rows.push({l,s,c,b,p:i?'':price}))};
-   add(r.title,11,INK,true);add(r.sub,9,MUT,false);
+   add(r.title,11,INK,true);add(r.sub,9,MUT,false);if(r.by)add(_t('Виконавець: ')+r.by,9,INK,false);
    for(const [n,p] of r.lines)add(n,9.5,INK,false,MW-28,p);
-   if(r.note)add(_t('Нотатка: ')+r.note,9,MUT,false);
    const h=rows.reduce((a,x)=>a+lh(x.s)+.3,0);
    if(y+(ri?Math.min(h,60)+4:Math.min(h,18))>BOT){page();head(true)}
    set(10);doc.text(cl(r.date),L,y+4);set(9.5,MUT);doc.text(cl(r.km),L,y+9);set(11,ACC,true);doc.text(cl(r.cost),R,y+4,{align:'right'});
