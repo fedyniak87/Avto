@@ -105,13 +105,12 @@ label .plin input{flex:1;min-height:0;border:0;border-radius:0;outline:0;backgro
 .car{display:block;position:relative;width:100%;text-align:left;font-weight:400;background:var(--card);border-radius:20px;padding:0;margin-bottom:22px;overflow:hidden;box-shadow:0 2px 4px var(--sh1),0 12px 22px -4px var(--sh2)}
 /* фото займає праву частину картки, лівий край плавно зникає у фоні */
 /* свайп картки вліво відкриває кнопку видалення; --sx рахує скрипт */
-.cbox{touch-action:pan-y;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}.cbox>.car,.cbox>.plus,.cbox>.nt{transform:translateX(var(--sx,0));transition:transform .22s ease-out}.cbox.drag>*{transition:none}
+.cbox{touch-action:pan-y;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}.cbox>.car,.cbox>.nt{transform:translateX(var(--sx,0));transition:transform .22s ease-out}.cbox.drag>*{transition:none}
 .cbox>.del{position:absolute;top:0;right:0;bottom:0;width:88px;padding:0;border-radius:20px;background:#d32f2f;color:#fff;font-size:14px;display:grid;justify-items:center;align-content:center;gap:4px;visibility:hidden;transition:visibility 0s .22s}.cbox.sw>.del{visibility:visible;transition:none}.del svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 /* утримання картки піднімає її, далі її тягнуть вище або нижче; зсуви рахує скрипт */
 #cars.sort .cbox{transition:transform .2s ease-out}#cars.sort .lift{z-index:2;transition:none}#cars.sort .lift.drop{transition:transform .18s ease-out}.lift>.car{box-shadow:0 14px 34px #0009}
 @media(prefers-reduced-motion:reduce){.cbox>*,#cars.sort .cbox{transition:none!important}}
 .cbox{position:relative}.car .ph{position:absolute;top:0;right:0;width:54%;height:100%;object-fit:cover;-webkit-mask-image:linear-gradient(90deg,#0000,#0003 14%,#000b 32%,#000 48%);mask-image:linear-gradient(90deg,#0000,#0003 14%,#000b 32%,#000 48%)}
-.plus{position:absolute;top:12px;right:12px;width:44px;height:44px;padding:0;border-radius:50%;display:grid;place-items:center;background:var(--chip);color:var(--link);border:1px solid var(--edge2)}.plus svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .car .d{position:relative;display:grid;align-content:center;box-sizing:border-box;width:58%;min-height:156px;padding:16px 0 16px 16px}.car .n{display:grid;justify-items:start;gap:8px;margin-bottom:10px}
 .car .n b{font-size:21px;line-height:1.2;font-weight:800;overflow-wrap:anywhere}.car .n .pl{flex:none}
 .car .n b{color:var(--link)}.car .w{display:block;margin-top:4px;font-size:15px}
@@ -619,7 +618,7 @@ function draw(){
  navTo({car:'garage',admin:'profile'}[view]||view);
  $('add').disabled=wait;$('add').classList.toggle('off',view!=='car');$('addcar').disabled=wait;$('addcar').classList.toggle('off',view!=='garage');$('demo').hidden=!S.demo||view!=='garage';
  if($('dc').open)showPh();
- if(view==='garage'&&!moving)put('cars',S.cars.map(x=>{const n=nexts(x)[0];return `<div class="cbox"><button class="del" data-del="${esc(x.id)}" aria-label="${_t('Видалити авто: ')}${esc(x.name)}">${BIN}${_t('Видалити')}</button><button class="car" data-c="${esc(x.id)}">${pic(x)}<span class="d"><span class="n"><b>${esc(x.name)}</b>${x.plate?plate(x.plate):''}</span><span class="w ${insDue(x)||n?.late?'late':'mut'}">${insDue(x)?_t('Страхування: ')+insText(x):n?esc(n.r.title)+': '+when(n):_t('Нагадувань немає')}</span></span></button>${x.photo?'':`<button class="plus" data-ph="${esc(x.id)}" aria-label="${_t('Додати')}${_t(' фото: ')}${esc(x.name)}">${CAM}</button>`}</div>`}).join('')||`<p class="mut empty">${wait?_t('Завантажую, потрібен інтернет…'):_t('Тут будуть твої авто. Натисни «+» внизу, щоб додати перше.')}</p>`);
+ if(view==='garage'&&!moving)put('cars',S.cars.map(x=>{const n=nexts(x)[0];return `<div class="cbox"><button class="del" data-del="${esc(x.id)}" aria-label="${_t('Видалити авто: ')}${esc(x.name)}">${BIN}${_t('Видалити')}</button><button class="car" data-c="${esc(x.id)}">${pic(x)}<span class="d"><span class="n"><b>${esc(x.name)}</b>${x.plate?plate(x.plate):''}</span><span class="w ${insDue(x)||n?.late?'late':'mut'}">${insDue(x)?_t('Страхування: ')+insText(x):n?esc(n.r.title)+': '+when(n):_t('Нагадувань немає')}</span></span></button></div>`}).join('')||`<p class="mut empty">${wait?_t('Завантажую, потрібен інтернет…'):_t('Тут будуть твої авто. Натисни «+» внизу, щоб додати перше.')}</p>`);
  const u=mode==='in'?Cloud.user():null;
  for(const i of ['wholbl','s-name','s-pass','s-del'])$(i).hidden=!u;say('whoname',u?.displayName||'');$('who').textContent=u?u.email:_t('Акаунта ще немає. Створи його, щоб записи зберігалися.');$('unver').hidden=!u||u.emailVerified;{const w=waitMail();say('newm',u&&w?.uid===u.uid&&w.mail!==u.email?_t('Нова пошта ')+w.mail+_t(' чекає підтвердження. Відкрий лист і натисни посилання, перевір також «Спам».'):'');if(!$('newm').hidden)$('unver').hidden=true}$('p-out').textContent=u?_t('Вийти'):_t('Створити акаунт');
  drawNow(c);
@@ -862,8 +861,7 @@ $('ko').onclick=()=>{const i=$('ki'),nw=i.naturalWidth,nh=i.naturalHeight,sw=Mat
  $('dk').close();const c=S.cars.find(c=>c.id===pcar);if(!c)return;const was=c.photo;c.photo=d;save();draw();toast(was?_t('Фото змінено'):_t('Фото додано'))};
 $('f-new').onclick=()=>{choose();$('df').close()};
 $('f-del').onclick=()=>{const id=pcar,c=S.cars.find(c=>c.id===id),was=c?.photo;$('df').close();if(!was)return;delete c.photo;save();draw();toast(_t('Фото прибрано'),()=>{const c=S.cars.find(c=>c.id===id);if(c)c.photo=was})};
-$('cars').onclick=e=>{const pb=e.target.closest('[data-ph]');if(pb){pcar=pb.dataset.ph;choose();return}
- const b=e.target.closest('[data-c]');if(b){S.cur=b.dataset.c;$('q').value=$('ft').value='';keepCur();go('car')}};
+$('cars').onclick=e=>{const b=e.target.closest('[data-c]');if(b){S.cur=b.dataset.c;$('q').value=$('ft').value='';keepCur();go('car')}};
 // закрити запис; якщо щось змінили, дати це повернути
 const recQuit=()=>{if($('dr').open){const d=snap()!==was0?recNow():null;$('dr').close();if(d)toast(_t('Запис не збережено'),()=>setTimeout(()=>{openRec(d);was0=''}))}};
 document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{tpQuit();if($('dc').open){vquit();$('dc').close()}if($('dn').open)$('dn').close();recQuit();say('perr','');say('pok','');go(b.dataset.go);if(view==='profile')admCheck();const u=mode==='in'&&Cloud.user();if(view==='profile'&&u&&!u.emailVerified)u.reload().then(draw).catch(()=>{})});
