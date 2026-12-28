@@ -122,7 +122,7 @@ label .plin input{flex:1;min-height:0;border:0;border-radius:0;outline:0;backgro
 /* щоб свайп вправо не спрацьовував як «назад» у браузері */
 html,body{overscroll-behavior-x:none}html{overscroll-behavior-y:contain}/* свайп вниз угорі сторінки розгортає технічні дані, а не перезавантажує її */
 /* крапки сторінок: під нижнім меню, вище за системну смужку iPhone */
-#ghost{position:fixed;inset:0;z-index:2;overflow:hidden;pointer-events:none}#ghost>div{position:absolute;inset:0;will-change:transform}
+#ghost{position:fixed;inset:0;z-index:2;overflow:hidden;pointer-events:none;opacity:0;background:var(--bg);contain:strict}#ghost>div{position:absolute;inset:0;will-change:transform}#ghost>div>div{position:absolute;inset:0;overflow:hidden}#ghost>div>div[hidden]{display:none}#ghost main{position:relative}
 #dots{position:fixed;z-index:3;left:0;right:0;bottom:calc(max(5px,1px + var(--sb)*.6) + 66px);display:flex;justify-content:center;gap:7px;pointer-events:none;opacity:0;transition:opacity .8s ease}#dots.see{opacity:1;transition-duration:.15s}#dots[hidden]{display:none}#dots i{width:7px;height:7px;border-radius:50%;background:var(--dot);box-shadow:0 0 4px var(--bg)}#dots .on{background:var(--acc)}
 /* кнопка з назвою розтягнута на всю шапку, VIN лежить над нею */
 #now[hidden]{display:none}#now .nm{display:block;min-height:0;padding:0;border-radius:0;background:none;color:inherit;text-align:left;font:inherit}#now .nm{-webkit-tap-highlight-color:transparent}#now .nm::after{content:"";position:absolute;inset:-14px -16px;border-radius:0 0 22px 22px}
@@ -415,7 +415,8 @@ input[type=date]{appearance:none;-webkit-appearance:none;text-align:left}
 <script src="cloud.js"></script>
 <script>
 {
-const $=i=>document.getElementById(i),K='svc1';
+// ROOT: поки малюємо сусіднє авто для свайпу, $ віддає блоки тієї прихованої сторінки, а не справжньої
+let ROOT=null,pages=null;const $=i=>ROOT?.[i]||document.getElementById(i),K='svc1';
 const EN=LANG==='en',dec=s=>EN?s:s.replace('.',',');
 const TYPES=['Планове ТО','Двигун','Гальма','Підвіска і кермо','Коробка передач','Електрика','Шини та диски','Кузов і салон','Інше'];
 const CARS=`
@@ -605,10 +606,10 @@ function navTo(t){
   nav.append(el);nav.classList.add('mv');step(t0)})}
 let drawQ=false;const drawSoon=()=>{if(!drawQ){drawQ=true;queueMicrotask(()=>{drawQ=false;draw()})}};
 function draw(){
- if(mode!=='in'&&mode!=='demo')return;
+ pages?.();if(mode!=='in'&&mode!=='demo')return;
  const c=car();if(c&&(mode==='demo'||ready))S.cur=c.id;
  if(view==='car'&&!c)view='garage';
- const wait=mode==='in'&&!ready,Y=iso(new Date()).slice(0,4);
+ const wait=mode==='in'&&!ready;
  document.querySelectorAll('[data-page]').forEach(x=>x.hidden=x.dataset.page!==view);
  document.querySelectorAll('[data-go]').forEach(b=>b.dataset.go===({car:'garage',admin:'profile'}[view]||view)?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
  navTo({car:'garage',admin:'profile'}[view]||view);
@@ -616,11 +617,18 @@ function draw(){
  if(view==='garage'&&!moving)put('cars',S.cars.map(x=>{const n=nexts(x)[0];return `<div class="cbox"><button class="del" data-del="${esc(x.id)}" aria-label="${_t('Видалити авто: ')}${esc(x.name)}">${BIN}${_t('Видалити')}</button><button class="car" data-c="${esc(x.id)}">${pic(x)}<span class="d"><span class="n"><b>${esc(x.name)}</b>${x.plate?plate(x.plate):''}</span><span class="w ${insDue(x)||n?.late?'late':'mut'}">${insDue(x)?_t('Страхування: ')+insText(x):n?esc(n.r.title)+': '+when(n):_t('Нагадувань немає')}</span></span></button><button class="plus${x.photo?' ed':''}" data-ph="${esc(x.id)}" aria-label="${x.photo?_t('Змінити'):_t('Додати')}${_t(' фото: ')}${esc(x.name)}">${x.photo?PEN:CAM}</button></div>`}).join('')||`<p class="mut empty">${wait?_t('Завантажую, потрібен інтернет…'):_t('Тут будуть твої авто. Натисни «+» внизу, щоб додати перше.')}</p>`);
  const u=mode==='in'?Cloud.user():null;
  for(const i of ['wholbl','s-name','s-pass','s-del'])$(i).hidden=!u;say('whoname',u?.displayName||'');$('who').textContent=u?u.email:_t('Акаунта ще немає. Створи його, щоб записи зберігалися.');$('unver').hidden=!u||u.emailVerified;{const w=waitMail();say('newm',u&&w?.uid===u.uid&&w.mail!==u.email?_t('Нова пошта ')+w.mail+_t(' чекає підтвердження. Відкрий лист і натисни посилання, перевір також «Спам».'):'');if(!$('newm').hidden)$('unver').hidden=true}$('p-out').textContent=u?_t('Вийти'):_t('Створити акаунт');
- $('now').hidden=!c||view!=='car';$('now').classList.toggle('np',!c?.photo);$('now').classList.toggle('open',spec);if(c&&view==='car')put('now',`<div class="hd">${pic(c)}<span><button class="nm"><b>${esc(c.name)}</b></button>${c.plate?plate(c.plate):''}${vinRow(c)}</span><button class="more" aria-label="${_t('Технічні дані')}"><span><svg viewBox="0 0 24 16" aria-hidden="true"><path d="M4 4l8 8 8-8"/></svg></span></button></div><div class="sw"><div>${specs(c)}<div class="eds"><button class="edc tpb" aria-label="${_t('Свідоцтво про реєстрацію транспортного засобу')}"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="1.500" y="4" width="21" height="16" rx="3"/><path fill="currentColor" stroke="none" fill-rule="evenodd" d="M5.700 8.600Q5.900 8 6.500 8H10.700Q11.300 8 11.500 8.600L12.300 11Q12.800 11.300 12.800 11.900V15.200Q12.800 15.800 12.200 15.800H11.600Q11 15.800 11 15.200V14.700H6.200V15.200Q6.200 15.800 5.600 15.800H5Q4.400 15.800 4.400 15.200V11.900Q4.400 11.300 4.900 11ZM6.800 9.200L6.200 10.900H11L10.400 9.200Z"/><path d="M15.800 8.600h3M15.800 12h3M15.800 15.400h3"/></svg></button><button class="edc" aria-label="${_t('Змінити дані авто')}">${PEN}</button></div></div></div>`);$('now').querySelector('.more')?.setAttribute('aria-expanded',spec);
+ drawNow(c);
  room();
  $('dots').hidden=true;if($('dt').open)drawDrv();if($('tpd').open)tpDraw();
  if(view!=='car')return;
  const ci=S.cars.indexOf(c),many=S.cars.length>1&&S.cars.length<9;$('dots').hidden=!many;put('dots',many?S.cars.map((x,i)=>`<i${i===ci?' class="on"':''}></i>`).join(''):'');$('dots').setAttribute('aria-label',_L`Авто ${ci+1} з ${S.cars.length}`);
+ drawCar(c);
+}
+// шапка й сторінка авто: ними ж малюємо сусідні авто для свайпу
+function drawNow(c){
+ $('now').hidden=!c||view!=='car';$('now').classList.toggle('np',!c?.photo);$('now').classList.toggle('open',spec);if(c&&view==='car')put('now',`<div class="hd">${pic(c)}<span><button class="nm"><b>${esc(c.name)}</b></button>${c.plate?plate(c.plate):''}${vinRow(c)}</span><button class="more" aria-label="${_t('Технічні дані')}"><span><svg viewBox="0 0 24 16" aria-hidden="true"><path d="M4 4l8 8 8-8"/></svg></span></button></div><div class="sw"><div>${specs(c)}<div class="eds"><button class="edc tpb" aria-label="${_t('Свідоцтво про реєстрацію транспортного засобу')}"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="1.500" y="4" width="21" height="16" rx="3"/><path fill="currentColor" stroke="none" fill-rule="evenodd" d="M5.700 8.600Q5.900 8 6.500 8H10.700Q11.300 8 11.500 8.600L12.300 11Q12.800 11.300 12.800 11.900V15.200Q12.800 15.800 12.200 15.800H11.600Q11 15.800 11 15.200V14.700H6.200V15.200Q6.200 15.800 5.600 15.800H5Q4.400 15.800 4.400 15.200V11.900Q4.400 11.300 4.900 11ZM6.800 9.200L6.200 10.900H11L10.400 9.200Z"/><path d="M15.800 8.600h3M15.800 12h3M15.800 15.400h3"/></svg></button><button class="edc" aria-label="${_t('Змінити дані авто')}">${PEN}</button></div></div></div>`);$('now').querySelector('.more')?.setAttribute('aria-expanded',spec);
+}
+function drawCar(c){const Y=iso(new Date()).slice(0,4);
  const km=kmNow();put('odo',[...String(km).padStart(6,'0')].map(d=>`<b>${d}</b>`).join('')+'<span>'+_t('км')+'</span>');$('odo').setAttribute('aria-label',_L`Пробіг ${km} км`);
  const due=insDue(c);put('ins',`<div><b>${_t('Страхування')}</b><span class="${due?'late':'mut'}">${c.ins?cap(insText(c)):_t('Впиши, до якої дати діє поліс')}</span></div><button data-ins>${!c.ins?_t('Додати'):due?_t('Поновити'):_t('Змінити')}</button>${c.ins&&!due?'<button class="cal" data-cal>'+_t('Нагадати в календарі за 10 днів')+'</button>':''}`);
  {const two=c.members?.length>1;$('s-drv').classList.toggle('on',two);$('s-drv').setAttribute('aria-label',two?_t('Спільне авто, водії'):_t('Поділитися авто з іншим водієм'))}
@@ -878,37 +886,49 @@ $('s-lang').onclick=()=>{pk='lang';$('ph').textContent=_t('Мова');$('pq').va
  $('dp').showModal();$('plist').scrollTop=0};
 function setLang(l){if(l===LANG)return;try{localStorage.setItem('svc-lang',l);sessionStorage.setItem('svc-back',mode)}catch(x){return}location.reload()}
 const backTo=()=>{try{const m=sessionStorage.getItem('svc-back');sessionStorage.removeItem('svc-back');return m}catch(e){return null}};
-// свайп на сторінці авто: вліво = наступне, вправо = попереднє, по колу. Сторінка їде за пальцем і ховається за краєм,
-// а сусіднє авто виїжджає з іншого боку. Справжня сторінка одразу стає сусідньою, а та, що їде геть, живе у тимчасовому #ghost
+// свайп на сторінці авто: вліво = наступне, вправо = попереднє, по колу. Сусідні авто намальовані наперед у прихованому #ghost.
+// На час жесту він накриває сторінку, і їде лише одна суцільна стрічка: справжню сторінку не рухаємо й не перемальовуємо,
+// інакше iPhone гальмує, а шапка й вміст розʼїжджаються
 let pull=null;
-{let t0=null,end=0;const N=$('now'),P=document.querySelector('[data-page=car]'),GAP=20,calm=matchMedia('(prefers-reduced-motion:reduce)');
- const at=(x,ms)=>{const p=pull,w=PAGE.w+GAP,t=ms?`transform ${ms}ms cubic-bezier(.22,.7,.25,1)`:'none';for(const e of [N,P]){e.style.transition=t;e.style.transform=`translateX(${x+p.d*w}px)`}p.g.style.transition=t;p.g.style.transform=`translateX(${x}px)`};
- const show=d=>{const p=pull,n=S.cars.length;p.d=d;S.cur=S.cars[(p.i+d+n)%n].id;draw();PAGE.y=0};
- const start=d=>{const c=car(),r=BOX(P),g=document.createElement('div'),h=N.cloneNode(false),k=P.cloneNode(true);
-  pull={d,i:S.cars.indexOf(c),id:c.id,y:PAGE.y,q:$('q').value,f:$('ft').value,note:noteO,was:N.was,h};
-  k.querySelector('#q').value=pull.q;k.querySelector('#ft').value=pull.f;
+{let t0=null,end=0,fin=0,tm=0,kit=null;const N=$('now'),P=document.querySelector('[data-page=car]'),GAP=20,calm=matchMedia('(prefers-reduced-motion:reduce)');
+ const G=document.createElement('div'),T=document.createElement('div');G.id='ghost';G.inert=true;G.setAttribute('aria-hidden','true');G.append(T);document.body.append(G);
+ const next=d=>{const n=S.cars.length;return S.cars[(S.cars.indexOf(car())+d+n)%n].id};
+ const pane=()=>{const e=document.createElement('div'),m=document.createElement('main'),h=N.cloneNode(false),k=P.cloneNode(true);m.className='in';m.append(h,k);e.append(m);T.append(e);return {e,m,h,k}};
+ const make=d=>{const p=pane(),was=S.cur,note=noteO,R={now:p.h};p.id=next(d);for(const x of p.k.querySelectorAll('[id]'))R[x.id]=x;
+  try{S.cur=p.id;noteO=false;ROOT=R;drawNow(car());drawCar(car())}finally{ROOT=null;S.cur=was;noteO=note}
+  p.e.style.setProperty('--nt',p.h.offsetHeight+18+'px');p.h.querySelector('img')?.decode?.().catch(()=>{});return p};
+ const can=()=>view==='car'&&S.cars.length>1&&!calm.matches;
+ const drop=()=>{if(kit){kit[1].e.remove();kit[-1].e.remove();kit=null}};
+ const build=()=>{drop();kit={cur:car().id,1:make(1),[-1]:make(-1)}};
+ // після кожного перемальовування готуємо сусідів заново, коли телефон вільний
+ const soon=()=>{clearTimeout(tm);tm=setTimeout(()=>{if(t0||pull||fin||document.querySelector('dialog[open]'))return soon();if(can())build();else drop()},250)};
+ pages=()=>{if(kit)kit.cur=null;soon()};
+ const at=(x,ms)=>{T.style.transition=ms?`transform ${ms}ms cubic-bezier(.22,.7,.25,1)`:'none';T.style.transform=`translate3d(${x}px,0,0)`};
+ const side=d=>{pull.d=d;for(const k of [1,-1]){const e=kit[k].e;e.hidden=k!==d;e.style.transform=`translateX(${k*(PAGE.w+GAP)}px)`}};
+ const start=d=>{if(kit?.cur!==car().id)build();const p=pull=pane();p.y=PAGE.y;p.was=N.was;
+  p.k.querySelector('#q').value=$('q').value;p.k.querySelector('#ft').value=$('ft').value;p.e.style.setProperty('--nt',document.documentElement.style.getPropertyValue('--nt'));
   // шапку переносимо, а не копіюємо: так фото не блимає
-  h.append(...N.childNodes);N.was='';k.style.cssText=`position:absolute;top:${r.top}px;left:${r.left}px;width:${r.width}px`;
-  const box=document.createElement('div');box.id='ghost';box.inert=true;g.append(k,h);box.append(g);document.body.append(box);
-  // відступ першого блоку в копії рахується інакше, тому вирівнюємо її точно по сторінці
-  k.style.top=r.top+BOX(P.firstElementChild).top-BOX(k.firstElementChild).top+'px';pull.g=g;pull.box=box;
-  $('q').value=$('ft').value='';noteO=false;show(d);dots()};
- const clean=()=>{clearTimeout(end);end=0;const p=pull;if(!p)return;pull=null;
-  if(p.ok)keepCur();else{S.cur=p.id;$('q').value=p.q;$('ft').value=p.f;noteO=p.note;N.replaceChildren(...p.h.childNodes);N.was=p.was;draw();PAGE.y=p.y}
-  for(const e of [N,P])e.style.transition=e.style.transform='';p.box.remove()};
- const leave=ok=>{const p=pull;if(!p||end)return;p.ok=ok&&S.cars.length>1;P.offsetWidth;const w=PAGE.w+GAP;at(p.ok?-p.d*w:0,280);end=setTimeout(clean,300)};
+  const a=BOX(P.firstElementChild).top;at(0);p.h.append(...N.childNodes);const c=a-BOX(p.k.firstElementChild).top;p.m.style.top=c+'px';for(const k of [1,-1])kit[k].m.style.top=c+p.y+'px';
+  side(d);G.style.opacity=1;dots()};
+ const hide=()=>{clearTimeout(fin);fin=0;G.style.opacity='';at(0)};
+ const clean=()=>{clearTimeout(end);end=0;const p=pull;if(!p)return;pull=null;if(N.was===p.was)N.replaceChildren(...p.h.childNodes);
+  if(!p.ok){p.e.remove();if(PAGE.y!==p.y)PAGE.y=p.y;return hide()}
+  S.cur=kit[p.d].id;$('q').value=$('ft').value='';keepCur();go('car');p.e.remove();
+  // стрічку прибираємо, коли фото в новій шапці вже готове, щоб воно не блимнуло
+  const done=()=>{if(fin)hide()};fin=setTimeout(done,300);const i=N.querySelector('img');(i?.decode?i.decode().catch(()=>{}):Promise.resolve()).then(()=>requestAnimationFrame(done))};
+ const leave=ok=>{const p=pull;if(!p||end)return;p.ok=ok&&S.cars.some(c=>c.id===kit[p.d].id);T.offsetWidth;at(p.ok?-p.d*(PAGE.w+GAP):0,280);end=setTimeout(clean,290)};
  const move=e=>{if(!t0)return;if(e.touches.length>1){off();leave(false);return}
   const q=XY(e.touches[0]),x=q.x-t0.x,y=q.y-t0.y;
   if(!t0.on){if(Math.abs(y)>8&&Math.abs(y)>=Math.abs(x)){off();return}if(Math.abs(x)<8||Math.abs(x)<1.3*Math.abs(y))return;t0.on=true;t0.x+=Math.sign(x)*8;if(!calm.matches)start(x<0?1:-1)}
   if(e.cancelable)e.preventDefault();const v=q.x-t0.x;t0.p.push([e.timeStamp,v]);if(t0.p.length>6)t0.p.shift();
-  if(!pull)return;const d=v<0?1:-1;if(v&&d!==pull.d)show(d);at(v)};
+  if(!pull)return;const d=v<0?1:-1;if(v&&d!==pull.d)side(d);at(v)};
  const up=e=>{const t=t0;off();if(!t?.on)return;const v=XY(e.changedTouches[0]).x-t.x,[a,b]=t.p[0],s=(v-b)/Math.max(1,e.timeStamp-a),w=PAGE.w;
   const ok=e.type==='touchend'&&(Math.abs(v)>w/3&&s*v>=-.1*Math.abs(v)||Math.abs(v)>24&&s*Math.sign(v)>.25);
-  if(pull)leave(ok);else if(ok){const n=S.cars.length;S.cur=S.cars[(S.cars.indexOf(car())+(v<0?1:-1)+n)%n].id;$('q').value=$('ft').value='';keepCur();go('car')}};
- // слухаємо саме елемент під пальцем: сторінка перемальовується посеред жесту, і далі події приходять лише йому
+  if(pull)leave(ok);else if(ok){S.cur=next(v<0?1:-1);$('q').value=$('ft').value='';keepCur();go('car')}};
+ // слухаємо саме елемент під пальцем: сторінка може перемалюватися посеред жесту, і далі події приходять лише йому
  const L=[['touchmove',move],['touchend',up],['touchcancel',up]],off=()=>{if(t0)for(const [n,f] of L)t0.el.removeEventListener(n,f);t0=null};
  // від самого краю екрана не ловимо: там системний жест «назад»
- document.addEventListener('touchstart',e=>{off();if(end)clean();if(pull){leave(false);return}const q=XY(e.touches[0]),el=e.target;
+ document.addEventListener('touchstart',e=>{off();if(end)clean();if(fin)hide();if(pull){leave(false);return}const q=XY(e.touches[0]),el=e.target;
   if(view!=='car'||S.cars.length<2||e.touches.length!==1||q.x<=20||q.x>=PAGE.w-20||el.closest?.('input,select,dialog,#nav,#toast,#notes .cbox'))return;
   t0={...q,el,p:[[e.timeStamp,0]]};for(const [n,f] of L)el.addEventListener(n,f,{passive:false})},{passive:true});
  // iPhone дозволяє зупинити прокрутку, лише коли непасивний слухач висить ще до дотику
