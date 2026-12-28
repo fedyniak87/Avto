@@ -153,7 +153,7 @@ html{scroll-padding-top:var(--nt,0px)}
 #nav button{grid-row:1}#nav :is(#addcar,#add,#save){grid-column:2}#nav [data-go=profile]{grid-column:3}#nav #save{visibility:hidden}#fr:not(.ro)~#nav #save{visibility:visible}
 /* скляна лінза, що перекочується між вкладками: всередині збільшена копія іконок, а під нею в панелі отвір, щоб іконки не двоїлися */
 #nav.mv [aria-current]{color:var(--ink);background:none}
-html.kb :is(#nav,#dots){visibility:hidden}/* відкрита клавіатура: панель лишається за нею */
+html.kb :is(#nav,#dots){visibility:hidden!important;opacity:0!important;pointer-events:none!important;transition:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}html.kb #nav *{visibility:hidden!important;pointer-events:none!important;transition:none!important}/* відкрита клавіатура: панель лишається за нею */
 #nav .lens{position:absolute;left:0;top:0;border-radius:34px;overflow:hidden;pointer-events:none;background:var(--navon);color:var(--acc);will-change:transform}
 #nav .lens i{position:absolute;left:0;top:0}#nav .lens .lc{display:grid;place-items:center}
 #nav .lens span{width:44px;height:44px;border-radius:50%;background:var(--fill);color:#fff;display:grid;place-items:center}
