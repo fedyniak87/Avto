@@ -877,11 +877,12 @@ function flip(d){const n=S.cars.length;if(n<2)return;S.cur=S.cars[(S.cars.indexO
  m.addEventListener('touchcancel',()=>t0=null);
  m.addEventListener('touchmove',e=>{if(!t0)return;const q=XY(e.touches[0]),x=Math.abs(q.x-t0[0]);if(x>12&&x>Math.abs(q.y-t0[1]))dots()},{passive:true});
  m.addEventListener('touchend',e=>{if(!t0)return;const t=XY(e.changedTouches[0]),x=t.x-t0[0],y=t.y-t0[1],ms=Date.now()-t0[2];t0=null;if(Math.abs(x)>50&&Math.abs(x)>2*Math.abs(y)&&ms<800)flip(x<0?1:-1)})}
-// свайп вправо = «Назад». on: де ловимо жест, box: що відʼїжджає, live: чи доречно зараз, back: сама дія
-function swipeBack(on,box,live,back){let t0=null,busy=false;
- on.addEventListener('touchstart',e=>{const t=e.target;t0=!busy&&live()&&e.touches.length===1&&!t.closest?.('#nav,#toast')&&t!==document.activeElement?{...XY(e.touches[0]),t:Date.now()}:null},{passive:true});
+// свайп вправо = «Назад». on: де ловимо жест, box: що відʼїжджає, live: чи доречно зараз, back: сама дія,
+// txt: поле, з якого можна свайпати й під час набору, якщо жест не рухав курсор і не виділяв текст
+function swipeBack(on,box,live,back,txt){let t0=null,busy=false;const sel=()=>txt?txt.selectionStart+'-'+txt.selectionEnd:'';
+ on.addEventListener('touchstart',e=>{const t=e.target;t0=!busy&&live()&&e.touches.length===1&&!t.closest?.('#nav,#toast')&&(t===txt||t!==document.activeElement)?{...XY(e.touches[0]),t:Date.now(),c:sel()}:null},{passive:true});
  on.addEventListener('touchcancel',()=>t0=null);
- on.addEventListener('touchend',e=>{const s=t0;t0=null;if(!s)return;const q=XY(e.changedTouches[0]),x=q.x-s.x,y=q.y-s.y;if(x<=50||x<=2*Math.abs(y)||Date.now()-s.t>800)return;
+ on.addEventListener('touchend',e=>{const s=t0;t0=null;if(!s)return;const q=XY(e.changedTouches[0]),x=q.x-s.x,y=q.y-s.y;if(x<=50||x<=2*Math.abs(y)||Date.now()-s.t>800||sel()!==s.c)return;
   if(e.cancelable)e.preventDefault();document.activeElement?.blur?.();
   if(matchMedia('(prefers-reduced-motion:reduce)').matches)return back();
   busy=true;const a=box().animate([{transform:'none',opacity:1},{transform:'translateX(56px)',opacity:0}],{duration:140,easing:'ease-in',fill:'forwards'});
@@ -889,6 +890,8 @@ function swipeBack(on,box,live,back){let t0=null,busy=false;
 // авто: з ручного заповнення нового авто до кроку з VIN, далі до попередньої сторінки
 swipeBack($('dc'),()=>$('fc'),()=>$('dc').open,()=>{vquit();$('cerr').hidden=true;const f=$('fc');if(!ecar&&!f.classList.contains('vstep')){f.classList.add('vstep');vinCount();SCR($('dc')).scrollTop=0}else $('dc').close()});
 swipeBack($('dr'),()=>$('fr'),()=>$('dr').open,()=>recQuit());
+// нотатка: незбережений текст повертає кнопка в повідомленні, як і після «Закрити»
+swipeBack($('dn'),()=>$('fn'),()=>$('dn').open,()=>$('dn').close(),$('n-text'));
 // Профіль повертає туди, звідки прийшли, адмін-панель у Профіль
 swipeBack(document,()=>document.querySelector(`[data-page=${view}]`),()=>(view==='profile'||view==='admin')&&(mode==='in'||mode==='demo')&&!document.querySelector('dialog[open]'),()=>{say('perr','');say('pok','');go(view==='admin'?'profile':fromV)});
 $('q').oninput=$('ft').onchange=()=>drawList(byDate(recs()));
