@@ -92,6 +92,7 @@ window.DICT={en:{
  "Прибрати дату": "Remove date",
  "Видалити нотатку": "Delete note",
  "Фото авто": "Car photo",
+ "Фото вашого автомобіля": "Photo of your car",
  "Вибрати інше фото": "Choose another photo",
  "Прибрати фото": "Remove photo",
  "Імʼя та пошта": "Name and email",

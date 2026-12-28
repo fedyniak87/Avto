@@ -112,8 +112,6 @@ label .plin input{flex:1;min-height:0;border:0;border-radius:0;outline:0;backgro
 @media(prefers-reduced-motion:reduce){.cbox>*,#cars.sort .cbox{transition:none!important}}
 .cbox{position:relative}.car .ph{position:absolute;top:0;right:0;width:54%;height:100%;object-fit:cover;-webkit-mask-image:linear-gradient(90deg,#0000,#0003 14%,#000b 32%,#000 48%);mask-image:linear-gradient(90deg,#0000,#0003 14%,#000b 32%,#000 48%)}
 .plus{position:absolute;top:12px;right:12px;width:44px;height:44px;padding:0;border-radius:50%;display:grid;place-items:center;background:var(--chip);color:var(--link);border:1px solid var(--edge2)}.plus svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-/* олівець на фото: маленький і напівпрозорий, але зона натискання лишається 44px */
-.plus.ed{top:3px;right:3px;background:none;border:0;color:#ffffffd9}.plus.ed::before{content:"";position:absolute;inset:8px;border-radius:50%;background:#26283473}.plus.ed svg{position:relative;width:14px;height:14px}
 .car .d{position:relative;display:grid;align-content:center;box-sizing:border-box;width:58%;min-height:156px;padding:16px 0 16px 16px}.car .n{display:grid;justify-items:start;gap:8px;margin-bottom:10px}
 .car .n b{font-size:21px;line-height:1.2;font-weight:800;overflow-wrap:anywhere}.car .n .pl{flex:none}
 .car .n b{color:var(--link)}.car .w{display:block;margin-top:4px;font-size:15px}
@@ -292,6 +290,7 @@ input[type=date]{appearance:none;-webkit-appearance:none;text-align:left}
 <fieldset class="r2" id="tyres"><legend>Розмір шин (за бажанням)</legend><div class="two"><label class="mut"><span id="t1l">Усі колеса</span><input id="c-tyre" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" maxlength="20" placeholder="205/55 R16"></label><label class="mut" id="t2" hidden>Задні<input id="c-tyre2" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" maxlength="20" placeholder="225/50 R16"></label></div>
 <label class="show"><span><input id="c-diff" type="checkbox"> Спереду і ззаду різні</span></label>
 <div id="thint" hidden><small id="tnote"></small><div id="topt"></div></div></fieldset>
+<button type="button" id="c-ph" class="r2"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.500 6.500h3.300l1.500-2.700h5.400l1.500 2.700h3.300a2 2 0 0 1 2 2v9.500a2 2 0 0 1-2 2h-15a2 2 0 0 1-2-2v-9.500a2 2 0 0 1 2-2z"/><circle cx="12" cy="13" r="3.900"/><path fill="currentColor" stroke="none" d="M17.200 8.500h2v1.600h-2z"/></svg><b>Фото вашого автомобіля</b><img alt="" hidden></button>
 <p id="cerr" class="err" role="alert" hidden></p>
 <button class="main r2">Зберегти</button><button type="button" id="delcar" class="txt">Видалити авто і всі його записи</button>
 </form></dialog>
@@ -308,6 +307,7 @@ input[type=date]{appearance:none;-webkit-appearance:none;text-align:left}
 #thint{display:grid;gap:8px;margin-top:4px}#topt{display:flex;flex-wrap:wrap;gap:8px}#topt:empty{display:none}#topt button{padding:8px 12px;color:var(--link);border:1px solid var(--edge2);font-size:15px}#topt [aria-pressed=true]{background:var(--fill);color:#fff}
 #tyres input{color:var(--ink)}#tyres input::placeholder{color:var(--mut)}#tyres .show{margin-top:6px;min-height:44px;align-items:center}#tyres:not(.diff) .two{grid-template-columns:1fr}
 .sheet input,.sheet select.f{background:var(--field2)}
+#c-ph{display:flex;align-items:center;gap:12px;width:100%;min-height:56px;padding:8px 16px;text-align:left;border-radius:16px;background:var(--card);border:1px solid var(--edge)}#c-ph[hidden]{display:none}#c-ph svg{flex:none;width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:1.800;stroke-linejoin:round;color:var(--link)}#c-ph b{flex:1}#c-ph img{flex:none;width:64px;height:38px;border-radius:8px;object-fit:cover}#c-ph img[hidden]{display:none}
 .pickrows{margin:4px 0 0}#c-fuelrow{position:relative;font-size:16px;cursor:pointer}#c-fuelrow select{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}#c-fuelrow select option{color:#000;background:#fff}#c-volrow{font-size:16px;padding-top:4px;padding-bottom:4px}#c-volrow[hidden]{display:none}#c-volrow input{width:96px;min-height:44px;text-align:right}#c-fuelrow:focus-within{outline:3px solid var(--ring);outline-offset:-3px}.pickrows b{flex:none}.pickrows span{color:var(--link);text-align:right;overflow-wrap:anywhere}.pickrows span::after{content:" ›";color:var(--mut)}.pickrows .none span{color:var(--mut)}
 #dp{height:calc(100% - var(--st) - 20px);margin:auto auto 0;border-radius:28px 28px 0 0;overflow:hidden}#dp[open]{display:flex;flex-direction:column}
 @media(min-width:600px) and (min-height:501px){#dp{height:80%;margin:auto;border-radius:28px}}
@@ -578,7 +578,8 @@ const canShare=F=>{try{return !!navigator.share&&navigator.canShare({files:F})}c
 async function copy(t){try{await navigator.clipboard.writeText(t);return true}catch(e){const i=document.createElement('textarea');i.value=t;i.readOnly=true;i.style.cssText='position:fixed;top:0;opacity:0';document.body.append(i);i.select();let ok=false;try{ok=document.execCommand('copy')}catch(e){}i.remove();return ok}}
 const pic=c=>c.photo?`<img class="ph" src="${esc(c.photo)}" alt="">`:'';
 const when=({r,left})=>[r.nkm?(left>0?_L`через ${fmt(left)} км`:_L`пора: пробіг ${fmt(r.nkm)} км уже минув`):'',r.ndate?(r.ndate<=iso(new Date())?_t('термін минув '):_t('до '))+dmy(r.ndate):''].filter(Boolean).join(', ');
-function toast(t,u){back=u||null;$('toast').firstChild.textContent=t;$('undo').hidden=!u;$('toast').hidden=false;clearTimeout(tm);tm=setTimeout(()=>$('toast').hidden=true,7000)}
+// відкрите вікно авто лежить над сторінкою, тому повідомлення показуємо в ньому, інакше його не видно
+function toast(t,u){($('dc').open?$('dc'):document.body).append($('toast'));back=u||null;$('toast').firstChild.textContent=t;$('undo').hidden=!u;$('toast').hidden=false;clearTimeout(tm);tm=setTimeout(()=>$('toast').hidden=true,7000)}
 // лінза нижньої панелі: пружно їде до нової вкладки, дорогою піднімається й збільшує іконки під собою
 var navT=null,navL=null;
 function navTo(t){
@@ -617,7 +618,8 @@ function draw(){
  document.querySelectorAll('[data-go]').forEach(b=>b.dataset.go===({car:'garage',admin:'profile'}[view]||view)?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
  navTo({car:'garage',admin:'profile'}[view]||view);
  $('add').disabled=wait;$('add').classList.toggle('off',view!=='car');$('addcar').disabled=wait;$('addcar').classList.toggle('off',view!=='garage');$('demo').hidden=!S.demo||view!=='garage';
- if(view==='garage'&&!moving)put('cars',S.cars.map(x=>{const n=nexts(x)[0];return `<div class="cbox"><button class="del" data-del="${esc(x.id)}" aria-label="${_t('Видалити авто: ')}${esc(x.name)}">${BIN}${_t('Видалити')}</button><button class="car" data-c="${esc(x.id)}">${pic(x)}<span class="d"><span class="n"><b>${esc(x.name)}</b>${x.plate?plate(x.plate):''}</span><span class="w ${insDue(x)||n?.late?'late':'mut'}">${insDue(x)?_t('Страхування: ')+insText(x):n?esc(n.r.title)+': '+when(n):_t('Нагадувань немає')}</span></span></button><button class="plus${x.photo?' ed':''}" data-ph="${esc(x.id)}" aria-label="${x.photo?_t('Змінити'):_t('Додати')}${_t(' фото: ')}${esc(x.name)}">${x.photo?PEN:CAM}</button></div>`}).join('')||`<p class="mut empty">${wait?_t('Завантажую, потрібен інтернет…'):_t('Тут будуть твої авто. Натисни «+» внизу, щоб додати перше.')}</p>`);
+ if($('dc').open)showPh();
+ if(view==='garage'&&!moving)put('cars',S.cars.map(x=>{const n=nexts(x)[0];return `<div class="cbox"><button class="del" data-del="${esc(x.id)}" aria-label="${_t('Видалити авто: ')}${esc(x.name)}">${BIN}${_t('Видалити')}</button><button class="car" data-c="${esc(x.id)}">${pic(x)}<span class="d"><span class="n"><b>${esc(x.name)}</b>${x.plate?plate(x.plate):''}</span><span class="w ${insDue(x)||n?.late?'late':'mut'}">${insDue(x)?_t('Страхування: ')+insText(x):n?esc(n.r.title)+': '+when(n):_t('Нагадувань немає')}</span></span></button>${x.photo?'':`<button class="plus" data-ph="${esc(x.id)}" aria-label="${_t('Додати')}${_t(' фото: ')}${esc(x.name)}">${CAM}</button>`}</div>`}).join('')||`<p class="mut empty">${wait?_t('Завантажую, потрібен інтернет…'):_t('Тут будуть твої авто. Натисни «+» внизу, щоб додати перше.')}</p>`);
  const u=mode==='in'?Cloud.user():null;
  for(const i of ['wholbl','s-name','s-pass','s-del'])$(i).hidden=!u;say('whoname',u?.displayName||'');$('who').textContent=u?u.email:_t('Акаунта ще немає. Створи його, щоб записи зберігалися.');$('unver').hidden=!u||u.emailVerified;{const w=waitMail();say('newm',u&&w?.uid===u.uid&&w.mail!==u.email?_t('Нова пошта ')+w.mail+_t(' чекає підтвердження. Відкрий лист і натисни посилання, перевір також «Спам».'):'');if(!$('newm').hidden)$('unver').hidden=true}$('p-out').textContent=u?_t('Вийти'):_t('Створити акаунт');
  drawNow(c);
@@ -771,7 +773,10 @@ function tyreHint(){$('thint').hidden=!P.brand||!P.model;const L=P.year?tyreList
 $('topt').onclick=e=>{const b=e.target.closest('[data-t]');if(!b)return;const [a,z]=b.dataset.t.split('+').map(tyreOf);$('c-tyre').value=a;$('c-tyre2').value=z||'';$('c-diff').checked=!!z;$('cerr').hidden=true;showDiff();tyreHint()};
 $('c-diff').onchange=()=>{showDiff();tyreHint();$('cerr').hidden=true;if($('c-diff').checked)$('c-tyre'+($('c-tyre').value?'2':'')).focus()};
 for(const k of ['c-tyre','c-tyre2']){$(k).oninput=()=>{$('cerr').hidden=true;tyreHint()};$(k).onblur=e=>{const t=tyreOf(e.target.value);if(t)e.target.value=t}}
-function openCar(c){$('c-tyre').value=c?.tyre||'';$('c-tyre2').value=c?.tyre2||'';$('c-diff').checked=!!c?.tyre2;showDiff();vquit();vauto={};$('fc').classList.toggle('vstep',!c);$('c-fuel').value=c?.fuel||'';$('c-vol').value=volText(c?.vol);showFuel();ecar=c?.id||null;$('fch').textContent=c?_t('Автомобіль'):_t('Додати авто');$('delcar').hidden=!c;$('delcar').textContent=c?.owner&&c.members.length>1?_t('Прибрати авто зі свого гаража'):_t('Видалити авто і всі його записи');$('cerr').hidden=true;P=c?split(c):{brand:'',model:'',year:''};showP();$('c-plate').value=plateText(c?.plate||'');$('c-vin').value=c?.vin||'';vinCount();$('c-km').value=c?kmOf(c):'';$('dc').showModal()}
+// фото міняємо в даних авто; у нового авто його ще нікуди класти, тож кнопка зʼявиться після збереження
+const showPh=()=>{const c=S.cars.find(c=>c.id===ecar),i=$('c-ph').querySelector('img');$('c-ph').hidden=!c;i.hidden=!c?.photo;if(c?.photo){if(i.getAttribute('src')!==c.photo)i.src=c.photo}else i.removeAttribute('src')};
+$('c-ph').onclick=()=>{pcar=ecar;S.cars.find(c=>c.id===pcar)?.photo?$('df').showModal():choose()};
+function openCar(c){$('c-tyre').value=c?.tyre||'';$('c-tyre2').value=c?.tyre2||'';$('c-diff').checked=!!c?.tyre2;showDiff();vquit();vauto={};$('fc').classList.toggle('vstep',!c);$('c-fuel').value=c?.fuel||'';$('c-vol').value=volText(c?.vol);showFuel();ecar=c?.id||null;$('fch').textContent=c?_t('Автомобіль'):_t('Додати авто');$('delcar').hidden=!c;$('delcar').textContent=c?.owner&&c.members.length>1?_t('Прибрати авто зі свого гаража'):_t('Видалити авто і всі його записи');$('cerr').hidden=true;P=c?split(c):{brand:'',model:'',year:''};showP();$('c-plate').value=plateText(c?.plate||'');$('c-vin').value=c?.vin||'';vinCount();$('c-km').value=c?kmOf(c):'';showPh();$('dc').showModal()}
 // ---- дані за VIN: частину розшифровуємо самі, решту питаємо у відкритій базі NHTSA (добре знає авто для США, європейські погано)
 const WMI=`Audi:WAU WA1 WUA TRU|Volkswagen:WVW WVG WV1 WV2 WV3 1VW 3VW|Skoda:TMB|Seat:VSS|Porsche:WP0 WP1|BMW:WBA WBS WBY WBX 5UX 5YM 4US|Mini:WMW|Mercedes-Benz:WDB WDD WDC WDF W1K W1N W1V WMX 4JG 55S VSA|Smart:WME|Ford:WF0 NM0 X9F|Opel:W0L W0V|Renault:VF1 X7L|Dacia:UU1|Peugeot:VF3 VR3|Citroën:VF7 VR7|DS:VR1|Fiat:ZFA|Alfa Romeo:ZAR|Lancia:ZLA|Ferrari:ZFF|Lamborghini:ZHW|Maserati:ZAM|Volvo:YV1 YV4 LYV|Saab:YS3|Land Rover:SAL|Jaguar:SAJ|Nissan:SJN VSK JN1 JN8|Infiniti:JNK|Toyota:SB1 VNK NMT JTD JTE JTM JTN JTB|Lexus:JTH JTJ|Honda:SHH SHS JHM JHL|Hyundai:NLH TMA KMH|Kia:U5Y U6Y KNA KNE KNC KND|Chevrolet:KL1|SsangYong:KPT KPB|Mazda:JMZ JM1|Mitsubishi:JMB JA3 JA4|Subaru:JF1 JF2|Suzuki:JSA TSM|Tesla:5YJ 7SA XP7 LRW|MG:LSJ SDP|BYD:LGX LC0|Chery:LVV|ВАЗ / Lada:XTA`.split('|').map(x=>{const [b,w]=x.split(':');return [b,w.split(' ')]});
 // група VW: символи 7 і 8 це код моделі; де код спільний, пропонуємо варіанти
@@ -857,7 +862,7 @@ $('ko').onclick=()=>{const i=$('ki'),nw=i.naturalWidth,nh=i.naturalHeight,sw=Mat
  $('dk').close();const c=S.cars.find(c=>c.id===pcar);if(!c)return;const was=c.photo;c.photo=d;save();draw();toast(was?_t('Фото змінено'):_t('Фото додано'))};
 $('f-new').onclick=()=>{choose();$('df').close()};
 $('f-del').onclick=()=>{const id=pcar,c=S.cars.find(c=>c.id===id),was=c?.photo;$('df').close();if(!was)return;delete c.photo;save();draw();toast(_t('Фото прибрано'),()=>{const c=S.cars.find(c=>c.id===id);if(c)c.photo=was})};
-$('cars').onclick=e=>{const pb=e.target.closest('[data-ph]');if(pb){pcar=pb.dataset.ph;S.cars.find(c=>c.id===pcar)?.photo?$('df').showModal():choose();return}
+$('cars').onclick=e=>{const pb=e.target.closest('[data-ph]');if(pb){pcar=pb.dataset.ph;choose();return}
  const b=e.target.closest('[data-c]');if(b){S.cur=b.dataset.c;$('q').value=$('ft').value='';keepCur();go('car')}};
 // закрити запис; якщо щось змінили, дати це повернути
 const recQuit=()=>{if($('dr').open){const d=snap()!==was0?recNow():null;$('dr').close();if(d)toast(_t('Запис не збережено'),()=>setTimeout(()=>{openRec(d);was0=''}))}};
@@ -1173,6 +1178,7 @@ const delCar=id=>{const oc=S.cars.filter(c=>c.id===id),or=S.recs.filter(r=>r.car
 async function leaveCar(id){const c=shOf(id);if(!c)return;const rest=c.members.filter(m=>m!==myId()),own=c.owner===myId();
  if(!confirm(!rest.length?_L`Видалити ${c.name} і всю історію назавжди?`:own?_L`Прибрати ${c.name} зі свого гаража? Уся історія залишиться іншому водієві. Новий власник: ${nameOf(c,rest[0])}`:_L`Прибрати ${c.name} зі свого гаража? Історія разом із твоїми записами залишиться власнику.`))return;
  toast(_t('Прибираю…'));try{await Cloud.leave(id);view='garage';draw();toast(_t('Авто прибрано з гаража'))}catch(e){toast(shWhy(e))}}
+$('dc').addEventListener('close',()=>document.body.append($('toast')));
 $('delcar').onclick=()=>{$('dc').close();shOf(ecar)?leaveCar(ecar):delCar(ecar)};
 // ---- водії спільного авто
 const shWhy=e=>e?.code==='permission-denied'?_t('База ще не дозволяє спільні авто або доступ забрали. Онови додаток і спробуй ще раз'):e?.code==='gone'?_t('Цього авто вже немає у твоєму гаражі'):_t('Не вийшло. Перевір інтернет і спробуй ще раз');
