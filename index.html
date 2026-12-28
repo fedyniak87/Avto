@@ -581,7 +581,7 @@ const when=({r,left})=>[r.nkm?(left>0?_L`через ${fmt(left)} км`:_L`пор
 // відкрите вікно авто лежить над сторінкою, тому повідомлення показуємо в ньому, інакше його не видно
 // ok: «Збережено» зеленим посередині й лише на 2 секунди; решта повідомлень, зокрема з «Повернути», видна 7 секунд
 const saved=t=>toast(t,null,true);
-function toast(t,u,ok){$('toast').classList.toggle('ok',!!ok);($('dc').open?$('dc'):document.body).append($('toast'));back=u||null;$('toast').firstChild.textContent=t;$('undo').hidden=!u;$('toast').hidden=false;clearTimeout(tm);tm=setTimeout(()=>$('toast').hidden=true,ok?2000:7000)}
+function toast(t,u,ok,ms=ok?2000:7000){$('toast').classList.toggle('ok',!!ok);($('dc').open?$('dc'):document.body).append($('toast'));back=u||null;$('toast').firstChild.textContent=t;$('undo').hidden=!u;$('toast').hidden=false;clearTimeout(tm);tm=setTimeout(()=>$('toast').hidden=true,ms)}
 // лінза нижньої панелі: пружно їде до нової вкладки, дорогою піднімається й збільшує іконки під собою
 var navT=null,navL=null;
 function navTo(t){
@@ -878,7 +878,7 @@ $('cars').onclick=e=>{const b=e.target.closest('[data-c]');if(b){S.cur=b.dataset
 // закрити запис; якщо щось змінили, дати це повернути
 const recQuit=()=>{if($('dr').open){const d=snap()!==was0?recNow():null;$('dr').close();if(d)toast(_t('Запис не збережено'),()=>setTimeout(()=>{openRec(d);was0=''}))}};
 document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{tpQuit();if($('dc').open){vquit();$('dc').close()}if($('dn').open)$('dn').close();recQuit();say('perr','');say('pok','');go(b.dataset.go);if(view==='profile')admCheck();const u=mode==='in'&&Cloud.user();if(view==='profile'&&u&&!u.emailVerified)u.reload().then(draw).catch(()=>{})});
-$('now').onclick=async e=>{if(e.target.closest('.more')){spec=!spec;specY=PAGE.y;draw();$('now').querySelector('.more').focus({preventScroll:true});return}if(e.target.closest('.tpb'))return tpOpen();if(e.target.closest('.edc'))return openCar(car());if(e.target.closest('.sw'))return;const b=e.target.closest('.vin');if(!b)return go('car');if(!b.dataset.vin)return openCar(car());toast(await copy(b.dataset.vin)?_t('VIN-код скопійовано'):_t('Не вдалося скопіювати VIN-код'))};
+$('now').onclick=async e=>{if(e.target.closest('.more')){spec=!spec;specY=PAGE.y;draw();$('now').querySelector('.more').focus({preventScroll:true});return}if(e.target.closest('.tpb'))return tpOpen();if(e.target.closest('.edc'))return openCar(car());if(e.target.closest('.sw'))return;const b=e.target.closest('.vin');if(!b)return go('car');if(!b.dataset.vin)return openCar(car());await copy(b.dataset.vin)?toast(_t('VIN-код скопійовано'),null,false,2000):toast(_t('Не вдалося скопіювати VIN-код'))};
 // відкриті технічні дані згортає лише свайп угору (або стрілка). Свайп вниз вікна не чіпає, а сторінку гортає, як завжди.
 // Спиняємо систему лише тоді, коли палець справді пішов угору: усе інше (і відтягування сторінки, що вже вгорі) веде сам iPhone, з будь-якої точки. Свайп угору лише закриває вікно, сторінку не рухає:
 // інакше вона коротшає під пальцем і на iPhone пружинить. Непасивний touchmove висить тільки поки вікно відкрите
