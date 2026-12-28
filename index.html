@@ -122,6 +122,7 @@ label .plin input{flex:1;min-height:0;border:0;border-radius:0;outline:0;backgro
 /* щоб свайп вправо не спрацьовував як «назад» у браузері */
 html,body{overscroll-behavior-x:none}html{overscroll-behavior-y:contain}/* свайп вниз угорі сторінки розгортає технічні дані, а не перезавантажує її */
 /* крапки сторінок: під нижнім меню, вище за системну смужку iPhone */
+#ghost{position:fixed;inset:0;z-index:2;overflow:hidden;pointer-events:none}#ghost>div{position:absolute;inset:0;will-change:transform}
 #dots{position:fixed;z-index:3;left:0;right:0;bottom:calc(max(5px,1px + var(--sb)*.6) + 66px);display:flex;justify-content:center;gap:7px;pointer-events:none;opacity:0;transition:opacity .8s ease}#dots.see{opacity:1;transition-duration:.15s}#dots[hidden]{display:none}#dots i{width:7px;height:7px;border-radius:50%;background:var(--dot);box-shadow:0 0 4px var(--bg)}#dots .on{background:var(--acc)}
 /* кнопка з назвою розтягнута на всю шапку, VIN лежить над нею */
 #now[hidden]{display:none}#now .nm{display:block;min-height:0;padding:0;border-radius:0;background:none;color:inherit;text-align:left;font:inherit}#now .nm{-webkit-tap-highlight-color:transparent}#now .nm::after{content:"";position:absolute;inset:-14px -16px;border-radius:0 0 22px 22px}
@@ -863,7 +864,7 @@ $('now').onclick=async e=>{if(e.target.closest('.more')){spec=!spec;specY=PAGE.y
  // q0.done: решта цього ж руху вже нічого не робить; відʼємну прокрутку (iPhone пружинить) вище рахуємо як 0
  let p0=null;
  D.addEventListener('touchstart',e=>{const a=D.activeElement;p0=!spec&&view==='car'&&!$('now').hidden&&e.touches.length===1&&PAGE.y<=0&&!e.target.closest('dialog,#nav,#toast,input,select,textarea')&&!a?.matches('input,textarea')?XY(e.touches[0]):null},{passive:true});
- D.addEventListener('touchmove',e=>{if(!p0)return;if(e.touches.length>1){p0=null;return}const q=XY(e.touches[0]),dx=Math.abs(q.x-p0.x),dy=q.y-p0.y;if(dy<-12||dx>24&&dx>dy)p0=null;else if(dy>48&&dy>2*dx){p0=null;q0={done:true};spec=true;specY=0;draw()}},{passive:true});
+ D.addEventListener('touchmove',e=>{if(!p0)return;if(pull||e.touches.length>1){p0=null;return}const q=XY(e.touches[0]),dx=Math.abs(q.x-p0.x),dy=q.y-p0.y;if(dy<-12||dx>24&&dx>dy)p0=null;else if(dy>48&&dy>2*dx){p0=null;q0={done:true};spec=true;specY=0;draw()}},{passive:true});
  for(const n of ['touchend','touchcancel'])D.addEventListener(n,()=>{q0=p0=null;arm()},{passive:true})}
 // тема: запам’ятовуємо на цьому пристрої, застосовує її скрипт на початку сторінки
 function theme(t){const h=document.documentElement;if(t){t==='light'?h.dataset.theme=t:delete h.dataset.theme;try{localStorage.setItem('svc-theme',t)}catch(e){}}
@@ -877,15 +878,41 @@ $('s-lang').onclick=()=>{pk='lang';$('ph').textContent=_t('Мова');$('pq').va
  $('dp').showModal();$('plist').scrollTop=0};
 function setLang(l){if(l===LANG)return;try{localStorage.setItem('svc-lang',l);sessionStorage.setItem('svc-back',mode)}catch(x){return}location.reload()}
 const backTo=()=>{try{const m=sessionStorage.getItem('svc-back');sessionStorage.removeItem('svc-back');return m}catch(e){return null}};
-// свайп на сторінці авто: вліво = наступне, вправо = попереднє, по колу
-function flip(d){const n=S.cars.length;if(n<2)return;S.cur=S.cars[(S.cars.indexOf(car())+d+n)%n].id;$('q').value=$('ft').value='';keepCur();go('car');
- if(!matchMedia('(prefers-reduced-motion:reduce)').matches)[...$('now').children,document.querySelector('[data-page=car]')].forEach(x=>x.animate([{transform:`translateX(${d*56}px)`,opacity:0},{transform:'none',opacity:1}],{duration:240,easing:'ease-out'}))}
-{let t0=null;const m=document;
+// свайп на сторінці авто: вліво = наступне, вправо = попереднє, по колу. Сторінка їде за пальцем і ховається за краєм,
+// а сусіднє авто виїжджає з іншого боку. Справжня сторінка одразу стає сусідньою, а та, що їде геть, живе у тимчасовому #ghost
+let pull=null;
+{let t0=null,end=0;const N=$('now'),P=document.querySelector('[data-page=car]'),GAP=20,calm=matchMedia('(prefers-reduced-motion:reduce)');
+ const at=(x,ms)=>{const p=pull,w=PAGE.w+GAP,t=ms?`transform ${ms}ms cubic-bezier(.22,.7,.25,1)`:'none';for(const e of [N,P]){e.style.transition=t;e.style.transform=`translateX(${x+p.d*w}px)`}p.g.style.transition=t;p.g.style.transform=`translateX(${x}px)`};
+ const show=d=>{const p=pull,n=S.cars.length;p.d=d;S.cur=S.cars[(p.i+d+n)%n].id;draw();PAGE.y=0};
+ const start=d=>{const c=car(),r=BOX(P),g=document.createElement('div'),h=N.cloneNode(false),k=P.cloneNode(true);
+  pull={d,i:S.cars.indexOf(c),id:c.id,y:PAGE.y,q:$('q').value,f:$('ft').value,note:noteO,was:N.was,h};
+  k.querySelector('#q').value=pull.q;k.querySelector('#ft').value=pull.f;
+  // шапку переносимо, а не копіюємо: так фото не блимає
+  h.append(...N.childNodes);N.was='';k.style.cssText=`position:absolute;top:${r.top}px;left:${r.left}px;width:${r.width}px`;
+  const box=document.createElement('div');box.id='ghost';box.inert=true;g.append(k,h);box.append(g);document.body.append(box);
+  // відступ першого блоку в копії рахується інакше, тому вирівнюємо її точно по сторінці
+  k.style.top=r.top+BOX(P.firstElementChild).top-BOX(k.firstElementChild).top+'px';pull.g=g;pull.box=box;
+  $('q').value=$('ft').value='';noteO=false;show(d);dots()};
+ const clean=()=>{clearTimeout(end);end=0;const p=pull;if(!p)return;pull=null;
+  if(p.ok)keepCur();else{S.cur=p.id;$('q').value=p.q;$('ft').value=p.f;noteO=p.note;N.replaceChildren(...p.h.childNodes);N.was=p.was;draw();PAGE.y=p.y}
+  for(const e of [N,P])e.style.transition=e.style.transform='';p.box.remove()};
+ const leave=ok=>{const p=pull;if(!p||end)return;p.ok=ok&&S.cars.length>1;P.offsetWidth;const w=PAGE.w+GAP;at(p.ok?-p.d*w:0,280);end=setTimeout(clean,300)};
+ const move=e=>{if(!t0)return;if(e.touches.length>1){off();leave(false);return}
+  const q=XY(e.touches[0]),x=q.x-t0.x,y=q.y-t0.y;
+  if(!t0.on){if(Math.abs(y)>8&&Math.abs(y)>=Math.abs(x)){off();return}if(Math.abs(x)<8||Math.abs(x)<1.3*Math.abs(y))return;t0.on=true;t0.x+=Math.sign(x)*8;if(!calm.matches)start(x<0?1:-1)}
+  if(e.cancelable)e.preventDefault();const v=q.x-t0.x;t0.p.push([e.timeStamp,v]);if(t0.p.length>6)t0.p.shift();
+  if(!pull)return;const d=v<0?1:-1;if(v&&d!==pull.d)show(d);at(v)};
+ const up=e=>{const t=t0;off();if(!t?.on)return;const v=XY(e.changedTouches[0]).x-t.x,[a,b]=t.p[0],s=(v-b)/Math.max(1,e.timeStamp-a),w=PAGE.w;
+  const ok=e.type==='touchend'&&(Math.abs(v)>w/3&&s*v>=-.1*Math.abs(v)||Math.abs(v)>24&&s*Math.sign(v)>.25);
+  if(pull)leave(ok);else if(ok){const n=S.cars.length;S.cur=S.cars[(S.cars.indexOf(car())+(v<0?1:-1)+n)%n].id;$('q').value=$('ft').value='';keepCur();go('car')}};
+ // слухаємо саме елемент під пальцем: сторінка перемальовується посеред жесту, і далі події приходять лише йому
+ const L=[['touchmove',move],['touchend',up],['touchcancel',up]],off=()=>{if(t0)for(const [n,f] of L)t0.el.removeEventListener(n,f);t0=null};
  // від самого краю екрана не ловимо: там системний жест «назад»
- m.addEventListener('touchstart',e=>{const t=e.touches[0],q=XY(t);t0=view==='car'&&e.touches.length===1&&q.x>20&&q.x<PAGE.w-20&&!e.target.closest?.('input,select,dialog,#nav,#toast,#notes .cbox')?[q.x,q.y,Date.now()]:null},{passive:true});
- m.addEventListener('touchcancel',()=>t0=null);
- m.addEventListener('touchmove',e=>{if(!t0)return;const q=XY(e.touches[0]),x=Math.abs(q.x-t0[0]);if(x>12&&x>Math.abs(q.y-t0[1]))dots()},{passive:true});
- m.addEventListener('touchend',e=>{if(!t0)return;const t=XY(e.changedTouches[0]),x=t.x-t0[0],y=t.y-t0[1],ms=Date.now()-t0[2];t0=null;if(Math.abs(x)>50&&Math.abs(x)>2*Math.abs(y)&&ms<800)flip(x<0?1:-1)})}
+ document.addEventListener('touchstart',e=>{off();if(end)clean();if(pull){leave(false);return}const q=XY(e.touches[0]),el=e.target;
+  if(view!=='car'||S.cars.length<2||e.touches.length!==1||q.x<=20||q.x>=PAGE.w-20||el.closest?.('input,select,dialog,#nav,#toast,#notes .cbox'))return;
+  t0={...q,el,p:[[e.timeStamp,0]]};for(const [n,f] of L)el.addEventListener(n,f,{passive:false})},{passive:true});
+ // iPhone дозволяє зупинити прокрутку, лише коли непасивний слухач висить ще до дотику
+ for(const e of [N,P])e.addEventListener('touchmove',()=>{},{passive:false})}
 // свайп вправо = «Назад». on: де ловимо жест, box: що відʼїжджає, live: чи доречно зараз, back: сама дія,
 // txt: поле, з якого можна свайпати й під час набору, якщо жест не рухав курсор і не виділяв текст
 function swipeBack(on,box,live,back,txt){let t0=null,busy=false;const sel=()=>txt?txt.selectionStart+'-'+txt.selectionEnd:'';
