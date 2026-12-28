@@ -877,8 +877,9 @@ $('now').onclick=async e=>{if(e.target.closest('.more')){spec=!spec;specY=PAGE.y
  D.addEventListener('touchstart',e=>{const t=e.target,l=t.closest('.spec');q0=spec&&e.touches.length===1&&t.closest('#now,[data-page=car]')&&!t.closest('dialog')&&!(l&&l.scrollHeight>l.clientHeight+1)?{...XY(e.touches[0])}:null},{passive:true});
  // свайп вниз, коли сторінка вже вгорі, розгортає технічні дані. Нижче по сторінці він, як і завжди, просто гортає.
  // q0.done: решта цього ж руху вже нічого не робить; відʼємна прокрутка (iPhone пружинить) вікна не закриває
+ // з «Пошуку» й «Усі роботи» теж; лише коли в полі вже друкують, свайп вікна не відкриває
  let p0=null;
- D.addEventListener('touchstart',e=>{const a=D.activeElement;p0=!spec&&view==='car'&&!$('now').hidden&&e.touches.length===1&&PAGE.y<=0&&!e.target.closest('dialog,#nav,#toast,input,select,textarea')&&!a?.matches('input,textarea')?XY(e.touches[0]):null},{passive:true});
+ D.addEventListener('touchstart',e=>{const a=D.activeElement;p0=!spec&&view==='car'&&!$('now').hidden&&e.touches.length===1&&PAGE.y<=0&&!e.target.closest('dialog,#nav,#toast')&&!a?.matches('input,textarea')?XY(e.touches[0]):null},{passive:true});
  D.addEventListener('touchmove',e=>{if(!p0)return;if(pull||e.touches.length>1){p0=null;return}const q=XY(e.touches[0]),dx=Math.abs(q.x-p0.x),dy=q.y-p0.y;if(dy<-12||dx>24&&dx>dy)p0=null;else if(dy>48&&dy>2*dx){p0=null;q0={done:true};spec=true;specY=0;draw()}},{passive:true});
  for(const n of ['touchend','touchcancel'])D.addEventListener(n,()=>{q0=p0=null;arm()},{passive:true})}
 // тема: запам’ятовуємо на цьому пристрої, застосовує її скрипт на початку сторінки
