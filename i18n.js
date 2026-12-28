@@ -374,9 +374,10 @@ window.DICT={en:{
  "Ти": "You",
  "Колишній водій": "Former driver",
  "Додано: ": "Added by: ",
- "Їздите вдвох? Ведіть одну історію": "Two drivers? Keep one shared history",
+ "Спільне авто": "Shared car",
+ "Авто, яким ділишся": "Car to share",
+ "Спершу додай авто в гараж": "Add a car to the garage first",
  "Відкрити": "Open",
- "Запросити": "Invite",
  ". Змінити запис може лише той, хто його вніс, або власник авто": ". Only the person who added it or the car’s owner can change it",
  "Цього авто вже немає у твоєму гаражі": "This car is no longer in your garage",
  "Прибрати авто зі свого гаража": "Remove the car from my garage",
@@ -413,7 +414,7 @@ window.DICT={en:{
  "Надіслати": "Send",
  "Код авто": "Car code",
  "8 символів": "8 characters",
- "Код дає власник: сторінка авто, «Водії», «Запросити водія». Після цього історія авто буде спільною.": "The owner gets the code on the car’s page: “Drivers”, then “Invite a driver”. After that the car’s history is shared.",
+ "Код дає власник: «Профіль», «Водії», «Запросити водія». Після цього історія авто буде спільною.": "The owner gets the code in “Profile”: “Drivers”, then “Invite a driver”. After that the car’s history is shared.",
  "Зникнуть акаунт, усі авто й записи. Повернути їх буде неможливо. Спільні авто залишаться в інших водіїв.": "Your account, all cars and records will be gone. This can’t be undone. Shared cars stay with the other drivers."
 }};
 // _t('текст') перекладає рядок, _L`текст ${x}` перекладає рядок зі вставками: ключ 'текст {0}'

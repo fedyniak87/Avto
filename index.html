@@ -125,7 +125,7 @@ html{scroll-padding-top:var(--nt,0px)}
 <style>
 .next{display:grid;grid-template-columns:1fr auto;gap:2px 12px;align-items:center;padding:14px 16px;background:var(--card);border-radius:20px;margin-bottom:12px}
 .next b{display:block;font-weight:600;font-size:17px;line-height:1.3}.late{color:var(--hot);font-weight:700}
-#ins,#drv{margin:0 0 18px}#drv span{overflow-wrap:anywhere}#ins .cal{grid-column:1/-1;margin-top:10px}
+#ins{margin:0 0 18px}#ins .cal{grid-column:1/-1;margin-top:10px}
 #notes{margin:0 0 18px;background:var(--card);border:1px solid var(--edge);border-radius:20px;overflow:hidden}
 #notes button{display:block;width:100%;padding:14px 16px;border-radius:0;background:none;text-align:left;font-weight:400}#notes .cbox,#notes .na{border-top:1px solid var(--line)}#notes .cbox{overflow:hidden}#notes .nt{position:relative;background:var(--card)}#notes .del{display:grid;width:98px;padding:0;background:#d32f2f;font-weight:700}#notes button:focus-visible{outline-offset:-3px}
 #notes .nh{display:flex;align-items:center;gap:12px;min-height:58px;font-size:17px;font-weight:600}#notes .nh span{margin-left:auto;font-size:15px;font-weight:400}#notes svg{flex:none;width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}#notes .nh .ch{width:20px;height:14px;stroke:var(--mut)}
@@ -151,7 +151,6 @@ input,select.f,textarea{width:100%;min-height:46px;padding:9px 12px;border:1px s
 <section data-page="car" hidden>
 <div id="odo" role="img"></div>
 <div id="ins" class="next"></div>
-<div id="drv" class="next"></div>
 <div id="notes"></div>
 <div id="nextbox"><h2>Що далі</h2><div id="next"></div></div>
 <h2>Історія</h2>
@@ -165,6 +164,7 @@ input,select.f,textarea{width:100%;min-height:46px;padding:9px 12px;border:1px s
 <div id="unver"><p class="mut">Пошту ще не підтверджено. Відкрий лист від нас і натисни посилання, перевір також «Спам».</p><button type="button" id="p-ver" class="txt">Надіслати лист ще раз</button></div><button type="button" id="s-pass">Змінити пароль</button></div>
 <div class="box" id="theme" role="radiogroup" aria-labelledby="thl"><b id="thl">Тема</b><div class="seg"><button type="button" role="radio" data-th="dark"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.500A8.500 8.500 0 0 1 9.500 4a8.500 8.500 0 1 0 10.500 10.500z"/></svg>Темна</button><button type="button" role="radio" data-th="light"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.500v2M12 19.500v2M2.500 12h2M19.500 12h2M5.300 5.300l1.400 1.400M17.300 17.300l1.400 1.400M5.300 18.700l1.400-1.400M17.300 6.700l1.400-1.400"/></svg>Світла</button></div></div>
 <div class="rows pickrows" id="langrow" style="margin-bottom:16px"><button type="button" id="s-lang" aria-haspopup="dialog"><b>Мова</b><span></span></button></div>
+<div class="rows pickrows" style="margin-bottom:16px"><button type="button" id="s-drv" aria-haspopup="dialog"><b>Водії</b><span>Спільне авто</span></button></div>
 <div class="rows" id="admrow" hidden><button id="s-adm"><b>Адмін-панель</b><span>›</span></button></div>
 <p id="perr" class="err" role="alert" hidden></p><p id="pok" class="ok" role="status" hidden></p>
 <button type="button" id="p-out" style="width:100%"></button>
@@ -293,12 +293,13 @@ input[type=date]{appearance:none;-webkit-appearance:none;text-align:left}
 #j-code{text-align:center;font-size:24px;letter-spacing:.08em;text-transform:uppercase}#j-code::placeholder{text-transform:none}
 </style>
 <dialog id="dt" class="sheet" aria-labelledby="th"><div class="top"><h2 id="th">Водії</h2><button type="button" data-x>Закрити</button></div>
+<label style="margin-bottom:14px">Авто, яким ділишся<select id="t-car" class="f"></select></label>
 <div class="rows" id="tlist"></div><p id="tmsg" class="mut"></p>
 <div id="tbox" hidden><small>Код для другого водія</small><b id="tcode"></b><small id="tend"></small><div class="two" id="tbtn"><button type="button" id="tcopy">Скопіювати</button><button type="button" class="main" id="tshare">Надіслати</button></div></div>
 <p id="terr" class="err" role="alert" hidden></p>
 <button type="button" class="main" id="tinv"></button><button type="button" id="tmerge" hidden></button></dialog>
 <dialog id="dj" class="sheet" aria-labelledby="jh"><form id="fj" novalidate><div class="top"><h2 id="jh">Код авто</h2><button type="button" data-x>Закрити</button></div>
-<p class="mut">Код дає власник: сторінка авто, «Водії», «Запросити водія». Після цього історія авто буде спільною.</p>
+<p class="mut">Код дає власник: «Профіль», «Водії», «Запросити водія». Після цього історія авто буде спільною.</p>
 <input id="j-code" aria-label="Код авто" placeholder="8 символів" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" maxlength="12">
 <p id="jerr" class="err" role="alert" hidden></p>
 <button class="main" id="jgo">Додати авто</button></form></dialog>
@@ -489,13 +490,12 @@ function draw(){
  for(const i of ['wholbl','s-name','s-pass','s-del'])$(i).hidden=!u;say('whoname',u?.displayName||'');$('who').textContent=u?u.email:_t('Акаунта ще немає. Створи його, щоб записи зберігалися.');$('unver').hidden=!u||u.emailVerified;{const w=waitMail();say('newm',u&&w?.uid===u.uid&&w.mail!==u.email?_t('Нова пошта ')+w.mail+_t(' чекає підтвердження. Відкрий лист і натисни посилання, перевір також «Спам».'):'');if(!$('newm').hidden)$('unver').hidden=true}$('p-out').textContent=u?_t('Вийти'):_t('Створити акаунт');
  $('now').hidden=!c||view!=='car';$('now').classList.toggle('np',!c?.photo);$('now').classList.toggle('open',spec);if(c)$('now').innerHTML=`<div class="hd">${pic(c)}<span><button class="nm"><b>${esc(c.name)}</b></button>${c.plate?plate(c.plate):''}${vinRow(c)}</span><button class="more" aria-label="${_t('Технічні дані')}" aria-expanded="${spec}"><span><svg viewBox="0 0 24 16" aria-hidden="true"><path d="${spec?'M4 12l8-8 8 8':'M4 4l8 8 8-8'}"/></svg></span></button></div>${spec?specs(c)+`<button class="edc" aria-label="${_t('Змінити дані авто')}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1-4.500L16 4.500l3.500 3.500L8.500 19z"/></svg></button>`:''}`;
  room();
- $('dots').hidden=true;
+ $('dots').hidden=true;if($('dt').open)drawDrv();
  if(view!=='car')return;
  const ci=S.cars.indexOf(c),many=S.cars.length>1&&S.cars.length<9;$('dots').hidden=!many;$('dots').innerHTML=many?S.cars.map((x,i)=>`<i${i===ci?' class="on"':''}></i>`).join(''):'';$('dots').setAttribute('aria-label',_L`Авто ${ci+1} з ${S.cars.length}`);
  const km=kmNow();$('odo').innerHTML=[...String(km).padStart(6,'0')].map(d=>`<b>${d}</b>`).join('')+'<span>'+_t('км')+'</span>';$('odo').setAttribute('aria-label',_L`Пробіг ${km} км`);
  const due=insDue(c);$('ins').innerHTML=`<div><b>${_t('Страхування')}</b><span class="${due?'late':'mut'}">${c.ins?cap(insText(c)):_t('Впиши, до якої дати діє поліс')}</span></div><button data-ins>${!c.ins?_t('Додати'):due?_t('Поновити'):_t('Змінити')}</button>${c.ins&&!due?'<button class="cal" data-cal>'+_t('Нагадати в календарі за 10 днів')+'</button>':''}`;
- $('drv').innerHTML=`<div><b>${_t('Водії')}</b><span class="mut">${c.owner?esc(c.members.map(m=>nameOf(c,m)).join(', ')):_t('Їздите вдвох? Ведіть одну історію')}</span></div><button data-drv>${c.owner?_t('Відкрити'):_t('Запросити')}</button>`;
- drawNotes(c);if($('dt').open)drawDrv();
+ drawNotes(c);
  const all=recs().sort((a,b)=>b.date.localeCompare(a.date)||b.km-a.km);
  const nx=nexts(c);
  $('nextbox').hidden=!nx.length;
@@ -878,17 +878,20 @@ const inv=v=>{try{if(v)localStorage.setItem('svc-inv',JSON.stringify(v));return 
 const invDel=id=>{const v=inv();if(v[id]){delete v[id];inv(v)}};
 // кількість водіїв змінилася, отже кодом уже скористалися
 const invOf=id=>{const x=inv()[id];if(!x)return null;if(x.exp>Date.now()&&x.n===shOf(id)?.members.length)return x;invDel(id);return null};
-let dcar=null,dbusy=false;
+let dcar=null,dbusy=false,thtml='';
 // моє окреме авто, схоже на спільне: за VIN, номером або маркою з моделлю
 const twin=c=>{const L=S.cars.filter(x=>!x.owner&&x.id!==c.id),p=x=>plateText(x.plate||'').replace(/ /g,''),no=(a,b)=>a&&b&&a!==b;
  return L.find(x=>x.vin&&x.vin===c.vin)||L.find(x=>p(x)&&p(x)===p(c)&&!no(x.vin,c.vin))||L.find(x=>norm(x.name)===norm(c.name)&&!no(x.vin,c.vin)&&!no(p(x),p(c))&&!no(String(x.year||''),String(c.year||'')))};
-function drawDrv(){const c=S.cars.find(c=>c.id===dcar);if(!c)return $('dt').close();const own=!c.owner||c.owner===myId(),x=c.owner&&own&&invOf(c.id),t=c.owner&&twin(c);
+function drawDrv(){const c=S.cars.find(c=>c.id===dcar)||(dbusy?null:car());if(!c)return dbusy||$('dt').close();dcar=c.id;
+ const h=S.cars.map(x=>`<option value="${esc(x.id)}">${esc(x.name+(x.plate?', '+plateText(x.plate):''))}</option>`).join('');if(h!==thtml)$('t-car').innerHTML=thtml=h;$('t-car').value=dcar;$('t-car').disabled=dbusy;
+ const own=!c.owner||c.owner===myId(),x=c.owner&&own&&invOf(c.id),t=c.owner&&twin(c);
  $('tlist').innerHTML=(c.members||[]).map(m=>`<div><span><b style="color:var(--ink)">${esc(nameOf(c,m))}</b>${m===c.owner?' <small>'+_t('власник')+'</small>':''}</span>${own&&m!==c.owner?`<button type="button" data-kick="${esc(m)}">${_t('Прибрати')}</button>`:''}</div>`).join('');
  $('tmsg').textContent=!c.owner?_t('Запроси другого водія, і це авто з усією історією буде в обох. Кожен додає записи, і видно, хто що вніс.'):own?_t('Усі водії бачать історію та додають записи. Чужі записи може змінювати лише власник.'):_t('Ти бачиш усю історію й додаєш записи. Змінювати можна лише свої.');
  $('tbox').hidden=!x;if(x){$('tcode').textContent=x.code.slice(0,4)+'-'+x.code.slice(4);$('tend').textContent=_t('Діє 24 години, для одного водія');$('tshare').hidden=!navigator.share;$('tbtn').classList.toggle('one',!navigator.share)}
  $('tinv').hidden=!own||!!x||(c.members||[]).length>=5;$('tinv').disabled=$('tmerge').disabled=dbusy;$('tinv').textContent=dbusy?_t('Зачекай…'):_t('Запросити водія');
  $('tmerge').hidden=!t;if(t)$('tmerge').textContent=_L`Обʼєднати з моїм авто ${t.name}`}
-$('drv').onclick=e=>{if(!e.target.closest('[data-drv]'))return;if(mode!=='in')return toast(_t('Стане доступно, коли створиш акаунт'));dcar=car().id;say('terr','');drawDrv();$('dt').showModal()};
+$('s-drv').onclick=()=>{if(mode!=='in')return toast(_t('Стане доступно, коли створиш акаунт'));if(!car())return toast(_t(ready?'Спершу додай авто в гараж':'Завантажую…'));dcar=car().id;say('terr','');drawDrv();$('dt').showModal()};
+$('t-car').onchange=e=>{dcar=e.target.value;say('terr','');drawDrv()};
 const drvDo=async f=>{if(dbusy)return;dbusy=true;say('terr','');drawDrv();try{await f()}catch(e){say('terr',shWhy(e))}finally{dbusy=false;if($('dt').open)drawDrv()}};
 $('tinv').onclick=()=>drvDo(async()=>{const id=dcar;if(!shOf(id))await Cloud.share(id);const old=inv()[id];if(old)Cloud.dropInvite(old.code);const x=await Cloud.invite(id);inv({...inv(),[id]:{...x,n:shOf(id)?.members.length||1}})});
 $('tlist').onclick=e=>{const b=e.target.closest('[data-kick]'),c=shOf(dcar);if(!b||!c||!confirm(_L`Забрати доступ до авто? ${nameOf(c,b.dataset.kick)} більше не бачитиме історію, але внесені записи залишаться.`))return;
