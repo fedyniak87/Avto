@@ -870,8 +870,8 @@ $('ko').onclick=()=>{const i=$('ki'),nw=i.naturalWidth,nh=i.naturalHeight,sw=Mat
  const soon=ms=>{hold=Date.now()+ms;upd();clearTimeout(tm);tm=setTimeout(upd,ms+20)};
  if(V&&matchMedia('(pointer:coarse)').matches){upd();V.addEventListener('resize',upd);
   D.addEventListener('focusin',e=>{if(e.target.matches(TXT))soon(900)});D.addEventListener('focusout',()=>setTimeout(()=>{if(!D.activeElement?.matches(TXT))soon(600)}))}}
-// дотик до затемненої сторінки над цими вікнами (фото авто, страхування, водії, звіт у PDF, імʼя та пошта) = «Закрити»
-for(const d of [$('df'),$('di'),$('dt'),$('dpdf'),$('dm')])d.addEventListener('click',e=>{if(e.target!==d)return;const b=BOX(d),q=XY(e);if(q.y<b.top||q.y>b.top+b.height||q.x<b.left||q.x>b.left+b.width)d.close()});
+// дотик до затемненої сторінки над цими вікнами (фото авто, страхування, водії, звіт у PDF, імʼя та пошта, код авто) = «Закрити»
+for(const d of [$('df'),$('di'),$('dt'),$('dpdf'),$('dm'),$('dj')])d.addEventListener('click',e=>{if(e.target!==d)return;const b=BOX(d),q=XY(e);if(q.y<b.top||q.y>b.top+b.height||q.x<b.left||q.x>b.left+b.width)d.close()});
 $('f-new').onclick=()=>{choose();$('df').close()};
 $('f-del').onclick=()=>{const id=pcar,c=S.cars.find(c=>c.id===id),was=c?.photo;$('df').close();if(!was)return;delete c.photo;save();draw();toast(_t('Фото прибрано'),()=>{const c=S.cars.find(c=>c.id===id);if(c)c.photo=was})};
 $('cars').onclick=e=>{const b=e.target.closest('[data-c]');if(b){S.cur=b.dataset.c;$('q').value=$('ft').value='';keepCur();go('car')}};
