@@ -120,7 +120,7 @@ label .plin input{flex:1;min-height:0;border:0;border-radius:0;outline:0;backgro
 .empty{padding:20px 0}
 .seg{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-top:10px;padding:4px;border-radius:14px;background:var(--bg)}.seg button{display:flex;align-items:center;justify-content:center;gap:8px;background:none;color:var(--mut)}.seg svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.seg [aria-checked=true]{background:var(--fill);color:#fff}
 /* щоб свайп вправо не спрацьовував як «назад» у браузері */
-html,body{overscroll-behavior-x:none}
+html,body{overscroll-behavior-x:none}html{overscroll-behavior-y:contain}/* свайп вниз угорі сторінки розгортає технічні дані, а не перезавантажує її */
 /* крапки сторінок: під нижнім меню, вище за системну смужку iPhone */
 #dots{position:fixed;z-index:3;left:0;right:0;bottom:calc(max(5px,1px + var(--sb)*.6) + 66px);display:flex;justify-content:center;gap:7px;pointer-events:none;opacity:0;transition:opacity .8s ease}#dots.see{opacity:1;transition-duration:.15s}#dots[hidden]{display:none}#dots i{width:7px;height:7px;border-radius:50%;background:var(--dot);box-shadow:0 0 4px var(--bg)}#dots .on{background:var(--acc)}
 /* кнопка з назвою розтягнута на всю шапку, VIN лежить над нею */
@@ -855,9 +855,14 @@ $('now').onclick=async e=>{if(e.target.closest('.more')){spec=!spec;specY=PAGE.y
  const move=e=>{if(!q0)return;if(e.touches.length>1){q0=null;return}if(e.cancelable)e.preventDefault();if(q0.done)return;const q=XY(e.touches[0]),dx=Math.abs(q.x-q0.x),dy=Math.abs(q.y-q0.y);if(dx>24&&dx>dy)q0.done=true;else if(dy>16&&dy>dx){q0.done=true;shut()}};
  const arm=()=>{const o=spec||!!q0;if(o===on)return;on=o;D[o?'addEventListener':'removeEventListener']('touchmove',move,{capture:true,passive:false})};
  new MutationObserver(arm).observe($('now'),{attributes:true,attributeFilter:['class']});
- D.addEventListener('scroll',()=>{if(spec&&!q0&&view==='car'&&!D.querySelector('dialog[open]')&&Math.abs(PAGE.y-specY)>24)shut()},{capture:true,passive:true});
+ D.addEventListener('scroll',()=>{if(spec&&!q0&&view==='car'&&!D.querySelector('dialog[open]')&&Math.abs(Math.max(0,PAGE.y)-specY)>24)shut()},{capture:true,passive:true});
  D.addEventListener('touchstart',e=>{const t=e.target,l=t.closest('.spec');q0=spec&&e.touches.length===1&&t.closest('#now,[data-page=car]')&&!t.closest('dialog')&&!(l&&l.scrollHeight>l.clientHeight+1)?{...XY(e.touches[0])}:null},{passive:true});
- for(const n of ['touchend','touchcancel'])D.addEventListener(n,()=>{q0=null;arm()},{passive:true})}
+ // свайп вниз, коли сторінка вже вгорі, розгортає технічні дані. Нижче по сторінці він, як і завжди, просто гортає.
+ // q0.done: решта цього ж руху вже нічого не робить; відʼємну прокрутку (iPhone пружинить) вище рахуємо як 0
+ let p0=null;
+ D.addEventListener('touchstart',e=>{const a=D.activeElement;p0=!spec&&view==='car'&&!$('now').hidden&&e.touches.length===1&&PAGE.y<=0&&!e.target.closest('dialog,#nav,#toast,input,select,textarea')&&!a?.matches('input,textarea')?XY(e.touches[0]):null},{passive:true});
+ D.addEventListener('touchmove',e=>{if(!p0)return;if(e.touches.length>1){p0=null;return}const q=XY(e.touches[0]),dx=Math.abs(q.x-p0.x),dy=q.y-p0.y;if(dy<-12||dx>24&&dx>dy)p0=null;else if(dy>48&&dy>2*dx){p0=null;q0={done:true};spec=true;specY=0;draw()}},{passive:true});
+ for(const n of ['touchend','touchcancel'])D.addEventListener(n,()=>{q0=p0=null;arm()},{passive:true})}
 // тема: запам’ятовуємо на цьому пристрої, застосовує її скрипт на початку сторінки
 function theme(t){const h=document.documentElement;if(t){t==='light'?h.dataset.theme=t:delete h.dataset.theme;try{localStorage.setItem('svc-theme',t)}catch(e){}}
  const now=h.dataset.theme||'dark';document.querySelectorAll('[data-th]').forEach(b=>b.setAttribute('aria-checked',b.dataset.th===now));document.querySelector('meta[name=theme-color]').content=now==='light'?'#f1f3f7':'#262834'}
