@@ -118,7 +118,7 @@ label .plin input{flex:1;min-height:0;border:0;border-radius:0;outline:0;backgro
 /* щоб свайп вправо не спрацьовував як «назад» у браузері */
 html,body{overscroll-behavior-x:none}
 /* крапки сторінок: під нижнім меню, вище за системну смужку iPhone */
-#dots{position:fixed;z-index:3;left:0;right:0;bottom:calc(3px + var(--sb)*.5);display:flex;justify-content:center;gap:7px;pointer-events:none}#dots[hidden]{display:none}#dots i{width:7px;height:7px;border-radius:50%;background:var(--dot);box-shadow:0 0 4px var(--bg)}#dots .on{background:var(--acc)}
+#dots{position:fixed;z-index:3;left:0;right:0;bottom:calc(max(5px,1px + var(--sb)*.6) + 66px);display:flex;justify-content:center;gap:7px;pointer-events:none}#dots[hidden]{display:none}#dots i{width:7px;height:7px;border-radius:50%;background:var(--dot);box-shadow:0 0 4px var(--bg)}#dots .on{background:var(--acc)}
 /* кнопка з назвою розтягнута на всю шапку, VIN лежить над нею */
 #now[hidden]{display:none}#now .nm{display:block;min-height:0;padding:0;border-radius:0;background:none;color:inherit;text-align:left;font:inherit}#now .nm::after{content:"";position:absolute;inset:-14px -16px;border-radius:0 0 22px 22px}
 #now .vin{position:relative;z-index:1;display:flex;align-items:center;gap:8px;min-height:44px;margin:-3px 0 -11px;padding:0;background:none;border-radius:8px;color:var(--ink);font:600 17px/1 "Roboto Condensed","Arial Narrow",sans-serif;letter-spacing:.02em;white-space:nowrap}
@@ -136,12 +136,12 @@ html{scroll-padding-top:var(--nt,0px)}
 @media(max-width:339px),(orientation:landscape) and (max-height:339px){#now .vin{font-size:15px}}
 .car,.rec,.next,.note,.rows,.box{border:1px solid var(--edge)}
 .car.on::after{content:"";position:absolute;inset:0;border-radius:19px;box-shadow:inset 0 0 0 2px var(--acc);pointer-events:none}
-#nav{position:fixed;z-index:3;left:16px;right:16px;bottom:calc(14px + var(--sb)*.6);max-width:380px;margin:auto;padding:4px;border-radius:40px;background:var(--nav);-webkit-backdrop-filter:blur(18px) saturate(1.5);backdrop-filter:blur(18px) saturate(1.5);border:1px solid var(--edge2);box-shadow:0 8px 28px var(--sh2)}
+#nav{position:fixed;z-index:3;left:16px;right:16px;bottom:max(5px,calc(1px + var(--sb)*.6));max-width:380px;margin:auto;padding:4px;border-radius:40px;background:var(--nav);-webkit-backdrop-filter:blur(18px) saturate(1.5);backdrop-filter:blur(18px) saturate(1.5);border:1px solid var(--edge2);box-shadow:0 8px 28px var(--sh2)}
 #nav div{display:grid;grid-template-columns:1fr 72px 1fr;align-items:center;justify-items:center}
-#nav button{width:100%;background:none;border-radius:34px;padding:2px 4px;min-height:48px;display:grid;justify-items:center;align-content:center;gap:1px;color:var(--ink);font-size:12px;line-height:1.25}
-#nav svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#nav button{width:100%;background:none;border-radius:34px;padding:2px 4px;min-height:48px;display:grid;justify-items:center;align-content:center;color:var(--ink)}
+#nav svg{width:30px;height:30px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
 #nav [aria-current]{color:var(--acc);background:var(--navon)}
-#nav #add span{width:44px;height:44px;border-radius:50%;background:var(--fill);color:#fff;display:grid;place-items:center}#nav #add svg{stroke-width:2.8}#nav #add[disabled]{opacity:.4}
+#nav #add span{width:44px;height:44px;border-radius:50%;background:var(--fill);color:#fff;display:grid;place-items:center}#nav #add svg{width:24px;height:24px;stroke-width:2.8}#nav #add[disabled]{opacity:.4}
 .rows{background:var(--card);border-radius:16px;overflow:hidden;margin-bottom:16px}
 .rows>*{display:flex;width:100%;justify-content:space-between;align-items:center;gap:12px;padding:14px 16px;min-height:54px;background:none;border-radius:0;text-align:left}.rows>*+*{border-top:1px solid var(--line)}
 .rows:empty{display:none}.rows span{color:var(--mut)}.rows b{font-weight:700}
@@ -211,9 +211,9 @@ input,select.f,textarea{width:100%;min-height:46px;padding:9px 12px;border:1px s
 <button type="button" id="adm-re" style="width:100%">Оновити</button></section>
 </main>
 <nav id="nav" aria-label="Меню"><div>
-<button data-go="garage"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21V9l9-6 9 6v12M7 21v-9h10v9M7 16.500h10"/></svg>Гараж</button>
+<button data-go="garage" aria-label="Гараж"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.500 19.500V11.300q0-.8.6-1.400L6 8l1.700-3.300q.4-.7 1.200-.8 3.100-.4 6.200 0 .8.1 1.200.8L18 8l1.900 1.900q.6.6.6 1.400v8.200q0 .8-.8.800h-2.200q-.8 0-.8-.8v-1.700q0-.8-.8-.8H8.100q-.8 0-.8.8v1.700q0 .8-.8.800H4.300q-.8 0-.8-.8zM6.300 12.300h2.300M15.400 12.300h2.300M3.300 7.600h.6M20.100 7.600h.6"/></svg></button>
 <button id="add" aria-label="Новий сервісний запис"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></span></button>
-<button data-go="profile"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.500 3.500-7 8-7s8 2.500 8 7"/></svg>Профіль</button>
+<button data-go="profile" aria-label="Профіль"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="7" r="4"/><path d="M8.600 12.900q3.400 2.200 6.800 0l3.200 1.700q.9.5.9 1.500v2.900q0 2-2 2h-11q-2 0-2-2v-2.900q0-1 .9-1.500z"/></svg></button>
 </div></nav>
 <span id="dots" role="img" hidden></span>
 <div id="toast" role="status" hidden><span></span><button id="undo">Повернути</button></div>
