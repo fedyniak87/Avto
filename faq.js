@@ -30,7 +30,7 @@ window.FAQ={uk:[
 ['Як стежити за страхуванням?','На сторінці авто вкажіть, до якої дати діє поліс. За 10 днів до кінця Odo почне про це нагадувати.'],
 ['Чому Odo рахує не той пробіг?','Odo бере найбільше число з даних авто та всіх записів. Якщо воно завелике, шукайте помилку в одному із записів або в даних авто. Щоб нагадування були точними, час від часу оновлюйте пробіг у даних авто.']]],
 ['Спільний доступ',[
-['Як вести одне авто вдвох?','На сторінці авто натисніть кнопку праворуч від пробігу, потім «Запросити водія», і надішліть код. Інша людина у своєму Odo натискає «+» у гаражі, далі «У мене є код від власника» і вводить його.\nРазом із власником авто можуть вести до 5 людей.'],
+['Як вести одне авто вдвох?','На сторінці авто натисніть стрілку вгорі, у даних авто кнопку «Поділитися» біля значка свідоцтва, потім «Запросити водія», і надішліть код. Інша людина у своєму Odo натискає «+» у гаражі, далі «У мене є код від власника» і вводить його.\nРазом із власником авто можуть вести до 5 людей.'],
 ['Скільки діє код?','24 години і лише для однієї людини. Для наступної створіть новий.'],
 ['Що бачать інші водії?','Усю історію, витрати, нотатки, дані авто та прикріплені документи, зокрема фото свідоцтва про реєстрацію. Біля кожного запису видно, хто його додав. Інші ваші авто вони не бачать.'],
 ['Як забрати доступ?','Відкрийте «Спільний доступ» і натисніть «Прибрати» біля імені. Записи цієї людини залишаться в історії. Це може зробити лише власник.'],
@@ -86,7 +86,7 @@ window.FAQ={uk:[
 ['How do I keep track of insurance?','On the car’s page, enter the date the policy ends. Odo starts reminding you 10 days before.'],
 ['Why does Odo show the wrong mileage?','Odo takes the highest number from the car’s details and all records. If it’s too high, look for a typo in one of the records or in the car’s details. To keep reminders accurate, update the mileage in the car’s details from time to time.']]],
 ['Shared access',[
-['How can two people keep one car?','On the car’s page, tap the button to the right of the mileage, then “Invite a driver”, and send the code. The other person taps “+” in their garage, then “I have a code from the owner”, and enters it.\nUp to 5 people can share a car, including the owner.'],
+['How can two people keep one car?','On the car’s page, tap the arrow at the top, then the share button next to the certificate icon, then “Invite a driver”, and send the code. The other person taps “+” in their garage, then “I have a code from the owner”, and enters it.\nUp to 5 people can share a car, including the owner.'],
 ['How long does a code work?','24 hours, and for one person only. Create a new one for the next person.'],
 ['What do other drivers see?','The full history, costs, notes, car details and attached documents, including photos of the registration certificate. Each record shows who added it. They don’t see your other cars.'],
 ['How do I remove someone?','Open “Shared access” and tap the remove button next to their name. Their records stay in the history. Only the owner can do this.'],
