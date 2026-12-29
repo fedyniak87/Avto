@@ -127,7 +127,7 @@ window.Cloud={
  // своє авто from вливаємо у спільне to: записи, документи, нотатки й дані, яких у спільному немає
  async merge(from,to){await settled();const [a,b,recs,has]=await Promise.all([lim(getDocFromServer(doc(col('cars'),from))),lim(getDocFromServer(sref(to))),privRecs(from),lim(getDocsFromServer(scol(to,'recs')))]);
   if(!a.exists()||!b.exists())throw err('gone');const x=a.data(),y=b.data(),u={};
-  for(const k of ['brand','model','year','plate','vin','fuel','vol','tyre','tyre2','ins','oil','photo'])if(x[k]&&!y[k]&&!(k==='tyre2'&&y.tyre))u[k]=x[k];
+  for(const k of ['brand','model','year','plate','vin','fuel','vol','gear','drive','tyre','tyre2','ins','oil','photo'])if(x[k]&&!y[k]&&!(k==='tyre2'&&y.tyre))u[k]=x[k];
   if((x.km||0)>(y.km||0))u.km=x.km;const own=x.files?.length&&!y.files?.length?x.files:[];if(own.length)u.files=own;if(x.notes?.length)u.notes=arrayUnion(...x.notes.map(n=>({...n,by:me()})));
   // той самий запис, внесений обома, не подвоюємо
   const key=r=>str([r.date,r.km,String(r.title).trim().toLowerCase(),r.parts.reduce((s,p)=>s+p.price,0)+r.work]),dup=new Set(has.docs.map(d=>key(d.data())));
