@@ -1509,7 +1509,7 @@ let newer=async()=>{};
  const close=()=>{E.classList.remove('see','go');E.style.opacity='';E.removeAttribute('aria-label');shift(0);P.classList.remove('drag');setTimeout(()=>{if(!on&&!p)P.classList.remove('ptp')},320)};
  const run=async()=>{on=true;P.classList.remove('drag');P.classList.add('ptp');E.style.opacity='';E.classList.add('see','go');E.setAttribute('aria-label',_t('Оновлюю…'));shift(44);
   const cut=(f,ms)=>Promise.race([f,new Promise(r=>setTimeout(r,ms))]),L=await Promise.allSettled([mode==='in'?Cloud.pull(dbusy):newer(),cut(newer().catch(()=>{}),15000),new Promise(r=>setTimeout(r,700))]);
-  on=false;close();if(view!=='garage'||back)return;L[0].status==='fulfilled'?saved(_t('Оновлено')):toast(_t('Немає зв’язку. Перевірте інтернет'),null,false,4000)};
+  on=false;close();if(L[0].status==='rejected'&&view==='garage'&&!back)toast(_t('Немає зв’язку. Перевірте інтернет'),null,false,4000)};
  D.addEventListener('touchstart',e=>{p=null;if(on||moving||view!=='garage'||!['in','demo'].includes(mode)||e.touches.length!==1||PAGE.y>0||dlgOpen()||e.target.closest('#nav,#toast'))return;p={...XY(e.touches[0]),dy:0}},{passive:true});
  D.addEventListener('touchmove',e=>{if(!p)return;const q=XY(e.touches[0]),dx=Math.abs(q.x-p.x),dy=q.y-p.y;
   if(moving||e.touches.length>1||!p.go&&(dy<-8||dx>10&&dx>dy)||PAGE.y>0){if(p.go)close();p=null;return}
