@@ -181,7 +181,7 @@ html.kb :is(#nav,#dots){visibility:hidden!important;opacity:0!important;pointer-
 #ins{margin:0 0 18px}#ins .cal{grid-column:1/-1;margin-top:10px}
 #notes{margin:0 0 18px;background:var(--card);border:1px solid var(--edge);border-radius:20px;overflow:hidden}
 #notes button{display:block;width:100%;padding:14px 16px;border-radius:0;background:none;text-align:left;font-weight:400}#notes .cbox,#notes .na{border-top:1px solid var(--line)}#notes .cbox{overflow:hidden}#notes .nt{position:relative;background:var(--card)}#notes .del{display:grid;width:98px;padding:0;background:#d32f2f;font-weight:700}#notes button:focus-visible{outline-offset:-3px}
-#notes .nh{display:flex;align-items:center;gap:12px;min-height:58px;font-size:17px;font-weight:600}#notes .nh span{margin-left:auto;font-size:15px;font-weight:400}#notes svg{flex:none;width:24px;height:24px}#notes .nh .ch{width:20px;height:14px;stroke:var(--mut)}
+#notes .nl{overflow:hidden}#notes .nh{display:flex;align-items:center;gap:12px;min-height:58px;font-size:17px;font-weight:600}#notes .nh span{margin-left:auto;font-size:15px;font-weight:400}#notes svg{flex:none;width:24px;height:24px}#notes .nh .ch{width:20px;height:14px;stroke:var(--mut)}
 #notes b{display:block;font-weight:700;overflow-wrap:anywhere}#notes p{white-space:pre-wrap;overflow-wrap:anywhere;font-size:15px;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:4;overflow:hidden}#notes .na{color:var(--link);font-weight:700}
 #n-text{min-height:calc(var(--vh,100vh)*.38);line-height:1.5;resize:vertical}
 #find{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px}
@@ -251,7 +251,7 @@ input,select.f,textarea{width:100%;min-height:46px;padding:9px 12px;border:1px s
 /* contain: на краю вікна жест не переходить на сторінку позаду, інакше iPhone на мить «заморожує» прокрутку */
 dialog{overscroll-behavior:contain;border:0;padding:0;width:100%;max-width:560px;max-height:100%;height:100%;margin:auto;background:var(--bg);color:var(--ink)}
 @media(min-width:600px) and (min-height:501px){dialog{height:auto;max-height:92%;border-radius:16px}}
-dialog::backdrop{background:var(--dim)}
+dialog::backdrop{background:var(--dim)}dialog.bye{pointer-events:none}
 dialog.sheet{height:fit-content;margin:auto auto 0;border-radius:22px 22px 0 0;background:var(--card);padding:16px 16px calc(20px + var(--sb))}.sheet .top{background:none;border:0;padding:0 0 12px}.sheet form{padding:0}
 @media(min-width:600px) and (min-height:501px){dialog .top{padding-top:12px}dialog.sheet{margin:auto;border-radius:22px}}
 form{padding:0 16px 24px;display:grid;gap:18px}#fr,#fc,#fn{gap:26px}#fr,#fn,#fc{padding-bottom:calc(96px + var(--sb)*.6)}
@@ -316,7 +316,7 @@ input[type=date]{appearance:none;-webkit-appearance:none;text-align:left}
 .sheet input,.sheet select.f{background:var(--field2)}
 #c-ph{display:flex;align-items:center;gap:12px;width:100%;min-height:56px;padding:8px 16px;text-align:left;border-radius:16px;background:var(--card);border:1px solid var(--edge)}#c-ph svg{flex:none;width:28px;height:28px;stroke-width:1.8;color:var(--link)}#c-ph b{flex:1}#c-ph img{flex:none;width:64px;height:38px;border-radius:8px;object-fit:cover}
 .pickrows{margin:4px 0 0}.pickrows .sel{position:relative;font-size:16px;cursor:pointer}.pickrows .sel select{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}.pickrows .sel select option{color:#000;background:#fff}#c-volrow{font-size:16px;padding-top:4px;padding-bottom:4px}#c-volrow input{width:96px;min-height:44px;text-align:right}.pickrows .sel:focus-within{outline:3px solid var(--ring);outline-offset:-3px}.pickrows b{flex:none}.pickrows span{color:var(--link);text-align:right;overflow-wrap:anywhere}.pickrows span::after{content:" ›";color:var(--mut)}.pickrows .none span{color:var(--mut)}
-#dp{height:calc(100% - var(--st) - 20px);margin:auto auto 0;border-radius:28px 28px 0 0;overflow:hidden}#dp[open]{display:flex;flex-direction:column}
+#dp{height:calc(100% - var(--st) - 20px);margin:auto auto 0;border-radius:28px 28px 0 0;overflow:hidden}#dp:is([open],.bye){display:flex;flex-direction:column}
 @media(min-width:600px) and (min-height:501px){#dp{height:80%;margin:auto;border-radius:28px}}
 #dp::before{content:"";flex:none;width:54px;height:4px;border-radius:2px;background:var(--grab);margin:6px auto 0}
 .ptop{flex:none;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:10px 16px}.ptop h2{margin:0;font-size:18px}.sheet .ptop{padding:4px 0 14px}
@@ -690,7 +690,7 @@ function drawList(all){
 // нотатки: c.notes = [{id,text,t}], t = коли змінено; перший рядок показуємо як заголовок
 const notesOf=c=>[...c?.notes||[]].sort((a,b)=>b.t-a.t);
 function drawNotes(c){const L=notesOf(c),o=noteO&&L.length>0;
- put('notes',`<button type="button" class="nh" data-nt${L.length?` aria-expanded="${o}"`:''}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3.5h14v11l-6 6H5zM19 14.5h-6v6M8.5 8h7M8.5 11.5h5"/></svg>${_t('Нотатки')}<span class="mut">${L.length||_t('Додати')}</span>${L.length?`<svg class="ch" viewBox="0 0 24 16" aria-hidden="true"><path d="${o?'M4 12l8-8 8 8':'M4 4l8 8 8-8'}"/></svg>`:''}</button>`+(o?L.map(n=>{const [h,...t]=n.text.split('\n'),x=t.join('\n').trim();return `<div class="cbox"><button type="button" class="del" data-del="${esc(n.id)}" aria-label="${_t('Видалити нотатку: ')}${esc(h)}">${BIN}${_t('Видалити')}</button><button type="button" class="nt" data-n="${esc(n.id)}"><b>${esc(h)}</b>${x?`<p>${esc(x)}</p>`:''}<small>${dmon(iso(new Date(n.t)))}${c.owner&&n.by?', '+esc(nameOf(c,n.by)):''}</small></button></div>`}).join('')+'<button type="button" class="na" data-n="">'+_t('Додати нотатку')+'</button>':''))}
+ put('notes',`<button type="button" class="nh" data-nt${L.length?` aria-expanded="${o}"`:''}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3.5h14v11l-6 6H5zM19 14.5h-6v6M8.5 8h7M8.5 11.5h5"/></svg>${_t('Нотатки')}<span class="mut">${L.length||_t('Додати')}</span>${L.length?`<svg class="ch" viewBox="0 0 24 16" aria-hidden="true"><path d="${o?'M4 12l8-8 8 8':'M4 4l8 8 8-8'}"/></svg>`:''}</button>`+(o?'<div class="nl">'+L.map(n=>{const [h,...t]=n.text.split('\n'),x=t.join('\n').trim();return `<div class="cbox"><button type="button" class="del" data-del="${esc(n.id)}" aria-label="${_t('Видалити нотатку: ')}${esc(h)}">${BIN}${_t('Видалити')}</button><button type="button" class="nt" data-n="${esc(n.id)}"><b>${esc(h)}</b>${x?`<p>${esc(x)}</p>`:''}<small>${dmon(iso(new Date(n.t)))}${c.owner&&n.by?', '+esc(nameOf(c,n.by)):''}</small></button></div>`}).join('')+'<button type="button" class="na" data-n="">'+_t('Додати нотатку')+'</button></div>':''))}
 const F=['date','km','type','title','work','shop','nkm','ndate','note'];
 const partRow=(p={name:'',price:''})=>{const d=document.createElement('div');d.className='part';d.innerHTML='<input aria-label="'+_t('Назва запчастини')+'" placeholder="'+_t('Назва')+'"><input aria-label="'+_t('Ціна')+'" placeholder="'+_t('Ціна')+'" inputmode="decimal"><button type="button" aria-label="'+_t('Прибрати запчастину')+'">×</button>';const [a,b,x]=d.children;a.value=p.name;b.value=p.price||'';x.onclick=()=>{d.remove();total()};$('parts').append(d);return a};
 const parts=()=>[...$('parts').children].map(d=>({name:d.children[0].value.trim(),price:num(d.children[1].value)}));
@@ -891,7 +891,7 @@ $('pf').onchange=e=>{const f=e.target.files[0];if(!f){picking=false;return}
  i.onerror=()=>{picking=false;if(i.getAttribute('src'))toast(_t('Не вдалося відкрити це фото. Спробуйте інше'))};
  i.onload=()=>{picking=false;kr={x:0,y:0,z:1};fing.clear();if(!$('dk').open)$('dk').showModal();kdraw()};i.src=kurl};
 $('kx').onclick=()=>$('dk').close();
-$('dk').addEventListener('close',()=>{$('ki').removeAttribute('src');if(kurl)URL.revokeObjectURL(kurl);kurl=''});
+$('dk').addEventListener('close',()=>{const u=kurl;kurl='';setTimeout(()=>{if(u)URL.revokeObjectURL(u);if(!kurl)$('ki').removeAttribute('src')},350)});// фото лишається, доки вікно зʼїжджає
 $('ko').onclick=()=>{const i=$('ki'),nw=i.naturalWidth,nh=i.naturalHeight,sw=Math.min(nw,nh/.6)/kr.z,sh=sw*.6,sx=nw/2-kr.x*sw-sw/2,sy=nh/2-kr.y*sw-sh/2;let d,q=.82;
  try{const c=document.createElement('canvas');c.width=1000;c.height=600;const x=c.getContext('2d');x.fillStyle='#393b47';x.fillRect(0,0,1000,600);x.imageSmoothingQuality='high';
   const cx=Math.max(0,Math.min(nw-sw,sx)),cy=Math.max(0,Math.min(nh-sh,sy));x.drawImage(i,cx,cy,sw,sh,0,0,1000,600);do{d=c.toDataURL('image/jpeg',q);q-=.12}while(d.length>300000&&q>.2)}catch(x){$('dk').close();return toast(_t('Не вдалося зберегти це фото. Спробуйте інше'))}
@@ -1044,6 +1044,18 @@ $('r-car').onchange=e=>{if(!edit)$('r-km').value=kmOf(carBy(e.target.value))||''
  // такі слухачі змушують телефон чекати на скрипт перед кожним рухом прокрутки, тому вішаємо їх лише разом із вікном
  let on=false;const mo=new MutationObserver(()=>{const o=!!dlgOpen();if(o===on)return;on=o;const f=o?'addEventListener':'removeEventListener';document[f]('touchmove',move,{passive:false});document[f]('touchend',end,{passive:false})});
  document.querySelectorAll('dialog').forEach(x=>mo.observe(x,{attributes:true,attributeFilter:['open']}))}
+// нижні вікна плавно виїжджають і зʼїжджають. Закривається вікно одразу, тож уся логіка після close() працює як раніше,
+// а доки воно зʼїжджає, той самий елемент показуємо поверх сторінки як popover (у Safari немає overlay, самим CSS це не зробити)
+const EASE='cubic-bezier(.3,.7,.2,1)';
+for(const d of document.querySelectorAll('dialog.sheet,#dp')){
+ const show=d.showModal.bind(d),shut=d.close.bind(d),axis=y=>lie===1?y+'px 0px':lie===2?-y+'px 0px':'0px '+y+'px';
+ const far=()=>{const b=BOX(d);return Math.max(b.height,PAGE.h-b.top)},now=()=>[getComputedStyle(d).translate,getComputedStyle(d,'::backdrop').opacity];
+ const run=(a,b)=>{const o={duration:300,easing:EASE,fill:'both'},A=[d.animate({translate:[a[0],b[0]]},o)];try{A.push(d.animate({opacity:[a[1],b[1]]},{...o,pseudoElement:'::backdrop'}))}catch(e){}
+  const me=d.mv={A,stop(){d.mv=null;if(d.classList.contains('bye')){d.hidePopover();d.removeAttribute('popover');d.inert=false;d.classList.remove('bye')}A.forEach(a=>a.cancel())}};A[0].onfinish=()=>{if(d.mv===me)me.stop()}};
+ d.showModal=()=>{const p=d.mv&&now();d.mv?.stop();show();if(!calm())run(p||[axis(far()),0],['0px 0px',1])};
+ d.close=()=>{if(!d.open)return;const p=now(),y=axis(far()),still=calm()||d.style.translate||!d.showPopover;d.mv?.stop();shut();if(still)return;
+  d.popover='manual';d.inert=true;d.classList.add('bye');d.showPopover();run(p,[y,0])};
+ d.addEventListener('cancel',e=>{if(e.target===d&&!e.defaultPrevented){e.preventDefault();d.close()}})}
 // свайп донизу закриває нижнє вікно. Якщо вікно прокручене, жест спершу гортає його. Слухачі висять на самому елементі,
 // бо вікно може перемалюватися під пальцем, а подія від вилученого елемента до вікна вже не дійде
 const swipeDown=(d,shut)=>{let g=null,busy=null;
@@ -1058,7 +1070,7 @@ const swipeDown=(d,shut)=>{let g=null,busy=null;
  const up=e=>{if(!g||busy)return;if(!g.on)return clean();if(e.cancelable)e.preventDefault();const v=e.timeStamp-g.lt>80?0:g.v;
   if(e.type==='touchend'&&v>-.2&&(g.dy>Math.min(110,g.h*.3)||g.dy>24&&v>.35))slide(g.far,()=>{shut();clean()});else slide(0,clean)};
  const L=[['touchmove',move],['touchend',up],['touchcancel',up]];
- d.addEventListener('touchstart',e=>{if(busy)return;if(g)return g.on?slide(0,clean):clean();if(e.touches.length>1||SCR(d).scrollTop>0||e.target.closest('#nav,input,textarea,select'))return;
+ d.addEventListener('touchstart',e=>{if(busy||d.mv)return;if(g)return g.on?slide(0,clean):clean();if(e.touches.length>1||SCR(d).scrollTop>0||e.target.closest('#nav,input,textarea,select'))return;
   const b=BOX(d);g={...XY(e.touches[0]),el:e.target,dy:0,v:0,on:false,h:b.height,far:Math.max(b.height,PAGE.h-b.top)};for(const [n,f] of L)g.el.addEventListener(n,f,{passive:false})},{passive:true});
  d.addEventListener('touchmove',()=>{},{passive:false});d.addEventListener('close',clean)};
 swipeDown($('tpd'),()=>$('tpd').close());
@@ -1112,7 +1124,14 @@ const insCal=()=>{dl(new Blob([insIcs(car())],{type:'text/calendar;charset=utf-8
 $('ins').onclick=e=>{if(e.target.closest('[data-ins]'))openIns();else if(e.target.closest('[data-cal]'))insCal()};
 let nedit=null,ncar=null,nwas='';
 const openNote=(id,text)=>{const c=carBy(ncar);if(!c)return;const n=notesOf(c).find(n=>n.id===id);nedit=n?.id||null;nwas=n?.text||'';$('nh').textContent=n?_t('Нотатка'):_t('Нова нотатка');$('n-text').value=text??nwas;$('n-del').hidden=!n;$('nerr').hidden=true;$('dn').showModal();SCR($('dn')).scrollTop=0;(n?$('nh'):$('n-text')).focus()};
-$('notes').onclick=e=>{const b=e.target.closest('button');if(!b)return;ncar=car().id;if('n' in b.dataset)return openNote(b.dataset.n);if(!car().notes?.length)return openNote('');noteO=!noteO;draw();$('notes').querySelector('.nh').focus({preventScroll:true})};
+// список нотаток розгортається і згортається плавно, як панель авто. Дотик посеред руху повертає його назад
+let noteA=null;
+const noteTurn=()=>{if(noteA){noteA.to=!noteA.to;return noteA.A.forEach(a=>a.reverse())}
+ const to=!noteO,end=()=>{noteO=to;draw();$('notes').querySelector('.nh')?.focus({preventScroll:true})};if(to||calm())end();const l=$('notes').querySelector('.nl'),ch=$('notes').querySelector('.ch');if(!l||calm())return;
+ const K=[{height:0,opacity:0},{height:l.offsetHeight+'px',opacity:1}],R=[{rotate:'180deg'},{rotate:'0deg'}];if(!to){K.reverse();R.reverse()}
+ const o={duration:300,easing:EASE,fill:'both'},me=noteA={to,A:[l.animate(K,o),ch.animate(R,o)]};
+ me.A[0].onfinish=()=>{noteA=null;if(!me.to&&noteO){noteO=false;draw();$('notes').querySelector('.nh')?.focus({preventScroll:true})}me.A.forEach(a=>a.cancel())}};
+$('notes').onclick=e=>{const b=e.target.closest('button');if(!b)return;ncar=car().id;if('n' in b.dataset)return openNote(b.dataset.n);if(!car().notes?.length)return openNote('');noteTurn()};
 $('fn').onsubmit=e=>{e.preventDefault();const text=$('n-text').value.trim(),c=carBy(ncar);if(!text)return fail('nerr',_t('Напишіть щось у нотатці'),'n-text');
  if(c&&text!==nwas){const L=(c.notes||[]).filter(n=>n.id!==nedit);
   // авто з усіма нотатками лежить в одному документі бази, а він не більший за 1 МБ
