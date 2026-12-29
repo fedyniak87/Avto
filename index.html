@@ -61,7 +61,7 @@ html.lie{--sb:min(34px,env(safe-area-inset-right,0px));--st:env(safe-area-inset-
 html.lie.cw{--sb:min(34px,env(safe-area-inset-left,0px));--st:env(safe-area-inset-right,0px);--turn:translateX(var(--h)) rotate(90deg)}
 html.lie body{height:100%;overflow:hidden auto;overscroll-behavior:none}
 html.lie dialog{inset:0 auto auto 0;width:var(--w);max-width:none;height:var(--h);max-height:var(--h);margin:0;transform-origin:0 0;transform:var(--turn)}
-html.lie dialog.sheet{height:fit-content}html.lie #dp{height:calc(var(--h) - var(--st) - 20px)}
+html.lie dialog.sheet{height:fit-content;max-height:calc(var(--h) - var(--st) - 20px)}html.lie #dp{height:calc(var(--h) - var(--st) - 20px)}
 html.lie dialog.sheet,html.lie #dp{margin:0;transform:var(--turn) translateY(calc(var(--h) - 100%))}
 /* fixed усередині повернутого вікна гортався б разом із ним, тому у вікнах із меню гортається форма, а не саме вікно (SCR) */
 html.lie :is(#dr,#dn){overflow:hidden}html.lie :is(#fr,#fn){height:100%;overflow:hidden auto;align-content:start;overscroll-behavior:contain}
@@ -253,7 +253,8 @@ input,select.f,textarea{width:100%;min-height:46px;padding:9px 12px;border:1px s
 dialog{overscroll-behavior:contain;border:0;padding:0;width:100%;max-width:560px;max-height:100%;height:100%;margin:auto;background:var(--bg);color:var(--ink)}
 @media(min-width:600px) and (min-height:501px){dialog{height:auto;max-height:92%;border-radius:16px}}
 dialog::backdrop{background:var(--dim)}dialog.bye{pointer-events:none}
-dialog.sheet{height:fit-content;margin:auto auto 0;border-radius:22px 22px 0 0;background:var(--card);padding:16px 16px calc(20px + var(--sb))}.sheet .top{background:none;border:0;padding:0 0 12px}.sheet form{padding:0}
+/* високе вікно не заходить під годинник і батарею, а його заголовок лишається на місці, поки вміст гортається */
+dialog.sheet{height:fit-content;max-height:calc(100% - var(--st) - 20px);margin:auto auto 0;border-radius:22px 22px 0 0;background:var(--card);padding:16px 16px calc(20px + var(--sb))}.sheet .top{top:-16px;background:var(--card);border:0;margin:-16px 0 0;padding:16px 0 12px}.sheet form{padding:0}
 @media(min-width:600px) and (min-height:501px){dialog .top{padding-top:12px}dialog.sheet{margin:auto;border-radius:22px}}
 form{padding:0 16px 24px;display:grid;gap:18px}#fr,#fc,#fn{gap:26px}#fr,#fn,#fc{padding-bottom:calc(96px + var(--sb)*.6)}
 .top{position:sticky;top:0;z-index:1;background:var(--bg);display:flex;justify-content:space-between;align-items:center;padding:calc(12px + var(--st)) 0 14px;border-bottom:1px solid var(--line)}.top h2{margin:0}
@@ -1081,7 +1082,8 @@ const swipeDown=(d,shut)=>{let g=null,busy=null;
  const up=e=>{if(!g||busy)return;if(!g.on)return clean();if(e.cancelable)e.preventDefault();const v=e.timeStamp-g.lt>80?0:g.v;
   if(e.type==='touchend'&&v>-.2&&(g.dy>Math.min(110,g.h*.3)||g.dy>24&&v>.35))slide(g.far,()=>{shut();clean()});else slide(0,clean)};
  const L=[['touchmove',move],['touchend',up],['touchcancel',up]];
- d.addEventListener('touchstart',e=>{if(busy||d.mv)return;if(g)return g.on?slide(0,clean):clean();if(e.touches.length>1||SCR(d).scrollTop>0||e.target.closest('#nav,input,textarea,select'))return;
+ d.addEventListener('touchstart',e=>{if(busy||d.mv)return;if(g)return g.on?slide(0,clean):clean();if(e.touches.length>1||SCR(d).scrollTop>0||e.target.closest('#nav,textarea')||e.target.matches('input,select')&&e.target===document.activeElement)return;// у полі, де вже друкують, палець рухає курсор
+ 
   const b=BOX(d);g={...XY(e.touches[0]),el:e.target,dy:0,v:0,on:false,h:b.height,far:Math.max(b.height,PAGE.h-b.top)};for(const [n,f] of L)g.el.addEventListener(n,f,{passive:false})},{passive:true});
  d.addEventListener('touchmove',()=>{},{passive:false});d.addEventListener('close',clean)};
 swipeDown($('tpd'),()=>$('tpd').close());
