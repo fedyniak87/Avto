@@ -192,7 +192,7 @@ html.kb :is(#nav,#dots){visibility:hidden!important;opacity:0!important;pointer-
 input,select.f,textarea{width:100%;min-height:46px;padding:9px 12px;border:1px solid var(--line);border-radius:10px;background:var(--field)}
 .yr{display:flex;align-items:center;gap:12px;margin:22px 0 12px;font-weight:800;font-size:17px}.yr::before{content:"";order:1;flex:1;height:1px;background:var(--line)}.yr span+span{order:2;font-weight:600;font-size:15px;color:var(--mut)}
 .rec{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 14px;width:100%;text-align:left;background:var(--card);border-radius:20px;padding:16px;margin-bottom:12px;font-weight:400;font-size:15px}
-.rec b{font-weight:600;font-size:17px;line-height:1.3;overflow-wrap:anywhere}.rec i{font-style:normal;text-align:right;white-space:nowrap}.rec .c{font-weight:700;color:var(--acc)}
+.rec b{font-weight:600;font-size:17px;line-height:1.3;overflow-wrap:anywhere}.rec i{font-style:normal;text-align:right;white-space:nowrap}.rec .tx{grid-column:1/-1;white-space:pre-line;overflow-wrap:anywhere;line-height:1.35;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}#r-title{display:block;line-height:1.4;resize:none;overflow:hidden}.rec .c{font-weight:700;color:var(--acc)}
 .by{display:flex;align-items:center;gap:6px;color:var(--mut);font-size:14px;overflow-wrap:anywhere}.rec .by{grid-column:1/-1;margin-top:2px}.by svg{flex:none;width:16px;height:16px}
 /* лінія між історією й витратами, така сама, як між роками */
 #money{margin-top:26px;border-top:1px solid var(--line)}#money h2{margin-top:22px}
@@ -278,12 +278,11 @@ input[type=date]{appearance:none;-webkit-appearance:none;text-align:left}
 <label id="carpick">Авто<select id="r-car" class="f"></select></label>
 <div class="two"><label>Дата<input id="r-date" type="date"></label><label>Пробіг, км<input id="r-km" inputmode="numeric" autocomplete="off"></label></div>
 <label>Вид робіт<select id="r-type" class="f"></select></label>
-<label>Що зробили<input id="r-title" autocomplete="off" placeholder="Наприклад, заміна мастила"></label>
+<label>Що зробили<textarea id="r-title" rows="2" placeholder="Наприклад, заміна мастила"></textarea></label>
 <fieldset><legend>Запчастини та ціна, ₴</legend><div id="parts"></div><button type="button" id="addpart" class="txt">+ Ще запчастина</button></fieldset>
 <div class="two"><label>Робота, ₴<input id="r-work" inputmode="decimal" autocomplete="off"></label><label>СТО або майстер<input id="r-shop" autocomplete="off"></label></div>
 <div id="tot"><span>Разом</span><span id="totv"></span></div>
 <fieldset><legend>Коли повторити (за бажанням)</legend><div class="two"><label class="mut">На пробігу, км<input id="r-nkm" inputmode="numeric" autocomplete="off"></label><label class="mut">До дати<input id="r-ndate" type="date"></label></div></fieldset>
-<label>Нотатка<textarea id="r-note" rows="2"></textarea></label>
 <fieldset><legend>Документи: чек, накладна</legend><div id="rfiles"></div><button type="button" id="addfile"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11.5l-8 8a5 5 0 0 1-7-7l8.5-8.5a3.3 3.3 0 0 1 4.7 4.7L9.8 17a1.7 1.7 0 0 1-2.4-2.4L15 7"/></svg>Прикріпити фото або PDF</button><small id="fwait" class="mut" role="status" hidden>Готую файл…</small></fieldset>
 <button type="button" id="delrec" class="txt">Видалити запис</button>
 </form></dialog>
@@ -398,7 +397,7 @@ input[type=date]{appearance:none;-webkit-appearance:none;text-align:left}
 <p id="scar" style="font-weight:700;margin-bottom:12px;overflow-wrap:anywhere"></p>
 <div id="sopt"><p>Новий власник отримає копію: дані авто з фото, пробіг, історію робіт, оливи та шини. Що ще передати?</p>
 <label class="show"><span><input id="s-shop" type="checkbox"> Назви майстерень</span></label><label class="show"><span><input id="s-cost" type="checkbox"> Ціни</span></label><label class="show"><span><input id="s-files" type="checkbox"> Чеки та документи (у них видно ціни)</span></label>
-<p class="mut">Не передаються нотатки, коментарі до записів, фото техпаспорта, дата страхування і список водіїв.</p></div>
+<p class="mut">Не передаються нотатки, фото техпаспорта, дата страхування і список водіїв.</p></div>
 <div id="sbox" hidden><small>Код для нового власника</small><b id="scode"></b><small id="send"></small><div class="two" id="sbtn"><button type="button" id="scopy">Скопіювати</button><button type="button" class="main" id="sshare">Надіслати</button></div></div>
 <p id="ssay" class="mut" role="status" hidden></p><p id="serr" class="err" role="alert" hidden></p>
 <button type="button" class="main" id="sgo"></button><button type="button" id="soff" class="txt" style="color:var(--hot)">Скасувати передачу</button></dialog>
@@ -538,8 +537,8 @@ const dmy=s=>EN?dmon(s):s.split('-').reverse().join('.'),uid=()=>Date.now().toSt
 const cost=r=>r.parts.reduce((a,p)=>a+p.price,0)+r.work;
 const demo=()=>({demo:true,cur:'c1',cars:[{id:'c1',name:'Skoda Octavia',brand:'Skoda',model:'Octavia',year:2017,plate:'AA 1234 BB',km:148620,ins:shift(140),tyre:'205/55 R16',notes:[{id:'n1',text:_t('СТО на Київській\nМайстер Андрій, працюють без вихідних. Записуватися за 2 дні.'),t:Date.now()-864e5*3},{id:'n2',text:_t('Тиск у шинах\nСпереду 2,3, ззаду 2,1'),t:Date.now()-864e5*40}]},{id:'c2',name:'Renault Kangoo',brand:'Renault',model:'Kangoo',year:2012,plate:'BC 5678 CB',km:212300,ins:shift(8)}],recs:[
 {id:'a',car:'c1',date:shift(-38),km:147300,type:TYPES[0],title:_t('Заміна мастила і фільтрів'),parts:[{name:_t('Мастило 5W-30, 5 л'),price:1850},{name:_t('Масляний фільтр'),price:320},{name:_t('Повітряний фільтр'),price:410}],work:700,shop:_t('СТО на Київській'),nkm:157300,ndate:shift(327),note:''},
-{id:'b',car:'c1',date:shift(-120),km:143900,type:TYPES[2],title:_t('Передні гальмівні колодки'),parts:[{name:_t('Колодки, комплект'),price:1650}],work:600,shop:_t('СТО на Київській'),nkm:0,ndate:'',note:_t('Диски ще в нормі')},
-{id:'c',car:'c1',date:shift(-300),km:138200,type:TYPES[5],title:_t('Новий акумулятор'),parts:[{name:_t('Акумулятор 72 А·год'),price:4200}],work:0,shop:'',nkm:0,ndate:'',note:_t('Гарантія 2 роки')},
+{id:'b',car:'c1',date:shift(-120),km:143900,type:TYPES[2],title:_t('Передні гальмівні колодки')+'\n'+_t('Диски ще в нормі'),parts:[{name:_t('Колодки, комплект'),price:1650}],work:600,shop:_t('СТО на Київській'),nkm:0,ndate:'',note:''},
+{id:'c',car:'c1',date:shift(-300),km:138200,type:TYPES[5],title:_t('Новий акумулятор')+'\n'+_t('Гарантія 2 роки'),parts:[{name:_t('Акумулятор 72 А·год'),price:4200}],work:0,shop:'',nkm:0,ndate:'',note:''},
 {id:'d',car:'c1',date:shift(-420),km:133500,type:TYPES[3],title:_t('Стійки стабілізатора'),parts:[{name:_t('Стійка, 2 шт.'),price:980}],work:500,shop:'',nkm:148000,ndate:'',note:''},
 {id:'e',car:'c2',date:shift(-20),km:211800,type:TYPES[6],title:_t('Зимові шини'),parts:[{name:_t('Шини, 4 шт.'),price:9600}],work:800,shop:'',nkm:0,ndate:shift(95),note:''}]});
 let S={cars:[],recs:[]},edit=null,ecar=null,back=null,tm;
@@ -655,7 +654,7 @@ function draw(){
  navTo(tab);
  $('add').disabled=wait;$('add').classList.toggle('off',view!=='car');$('addcar').disabled=wait;$('addcar').classList.toggle('off',view!=='garage');$('demo').hidden=!S.demo||view!=='garage';
  if($('dc').open)showPh();
- if(view==='garage'&&!moving)put('cars',S.cars.map(x=>{const n=nexts(x)[0];return `<div class="cbox"><button class="del" data-del="${esc(x.id)}" aria-label="${_t('Видалити авто: ')}${esc(x.name)}">${BIN}${_t('Видалити')}</button><button class="car" data-c="${esc(x.id)}">${pic(x)}<span class="d"><span class="n"><b>${esc(x.name)}</b>${x.plate?plate(x.plate):''}</span><span class="w ${insDue(x)||n?.late?'late':'mut'}">${insDue(x)?_t('Страхування: ')+insText(x):n?esc(n.r.title)+': '+when(n):x.sold?_t('Продано ')+dmy(x.sold):_t('Нагадувань немає')}</span></span></button></div>`}).join('')||`<p class="mut empty">${wait?_t('Завантажую, потрібен інтернет…'):_t('Тут будуть ваші авто. Натисніть «+» внизу, щоб додати перше.')}</p>`);
+ if(view==='garage'&&!moving)put('cars',S.cars.map(x=>{const n=nexts(x)[0];return `<div class="cbox"><button class="del" data-del="${esc(x.id)}" aria-label="${_t('Видалити авто: ')}${esc(x.name)}">${BIN}${_t('Видалити')}</button><button class="car" data-c="${esc(x.id)}">${pic(x)}<span class="d"><span class="n"><b>${esc(x.name)}</b>${x.plate?plate(x.plate):''}</span><span class="w ${insDue(x)||n?.late?'late':'mut'}">${insDue(x)?_t('Страхування: ')+insText(x):n?esc(head(n.r))+': '+when(n):x.sold?_t('Продано ')+dmy(x.sold):_t('Нагадувань немає')}</span></span></button></div>`}).join('')||`<p class="mut empty">${wait?_t('Завантажую, потрібен інтернет…'):_t('Тут будуть ваші авто. Натисніть «+» внизу, щоб додати перше.')}</p>`);
  const u=mode==='in'?Cloud.user():null;
  for(const i of ['wholbl','s-name','s-pass','s-del'])$(i).hidden=!u;say('whoname',u?.displayName||'');$('who').textContent=u?u.email:_t('Акаунта ще немає. Створіть його, щоб записи зберігалися.');$('unver').hidden=!u||u.emailVerified;{const w=waitMail();say('newm',u&&w?.uid===u.uid&&w.mail!==u.email?_t('Нова пошта ')+w.mail+_t(' чекає підтвердження. Відкрийте лист і натисніть посилання, перевірте також «Спам».'):'');if(!$('newm').hidden)$('unver').hidden=true}$('p-out').textContent=u?_t('Вийти'):_t('Створити акаунт');
  drawNow(c);
@@ -678,7 +677,7 @@ function drawCar(c){const Y=iso(new Date()).slice(0,4);
  const all=byDate(recs());
  const nx=nexts(c);
  $('nextbox').hidden=!nx.length;
- put('next',nx.map(x=>`<div class="next"><div><b>${esc(x.r.title)}</b><span class="${x.late?'late':'mut'}">${when(x)}</span></div><button data-done="${esc(x.r.id)}">${_t('Зроблено')}</button></div>`).join(''));
+ put('next',nx.map(x=>`<div class="next"><div><b>${esc(head(x.r))}</b><span class="${x.late?'late':'mut'}">${when(x)}</span></div><button data-done="${esc(x.r.id)}">${_t('Зроблено')}</button></div>`).join(''));
  drawList(all);
  $('find').hidden=!all.length;$('money').hidden=!all.length;
  const T=sum(all);
@@ -691,13 +690,17 @@ function drawList(all){
  const c=car(),ys={};for(const r of L){const y=r.date.slice(0,4);ys[y]=(ys[y]||0)+cost(r)}
  let y='',h='';
  for(const r of L){const ry=r.date.slice(0,4);if(ry!==y){y=ry;h+=`<div class="yr"><span>${y}</span><span>${uahs(ys[y])}</span></div>`}
-  h+=`<button class="rec" data-r="${esc(r.id)}"><b>${esc(r.title)}${r.files?.length?`<span class="clip" role="img" aria-label="${_t('Документів: ')}${r.files.length}">${CLIP}${r.files.length>1?' '+r.files.length:''}</span>`:''}</b><i>${dmon(r.date)}</i><span class="mut">${esc(r.shop||_t(r.type))}</span><i>${fmt(r.km)}${_t(' км')}</i><span class="mut">${r.shop?esc(_t(r.type)):''}</span><i class="c">${r.by==='prev'&&!cost(r)?'':uah(cost(r))}</i>${byRow(c,r)}</button>`}
+  h+=`<button class="rec" data-r="${esc(r.id)}"><b>${esc(head(r))}${r.files?.length?`<span class="clip" role="img" aria-label="${_t('Документів: ')}${r.files.length}">${CLIP}${r.files.length>1?' '+r.files.length:''}</span>`:''}</b><i>${dmon(r.date)}</i>${more(r)?`<span class="tx">${esc(more(r))}</span>`:''}<span class="mut">${esc(r.shop||_t(r.type))}</span><i>${fmt(r.km)}${_t(' км')}</i><span class="mut">${r.shop?esc(_t(r.type)):''}</span><i class="c">${r.by==='prev'&&!cost(r)?'':uah(cost(r))}</i>${byRow(c,r)}</button>`}
  put('list',h||`<p class="mut">${all.length?_t('Нічого не знайдено.'):_t('Записів ще немає. Перший з’явиться тут, щойно ви його додасте.')}</p>`)}
 // нотатки: c.notes = [{id,text,t}], t = коли змінено; перший рядок показуємо як заголовок
 const notesOf=c=>[...c?.notes||[]].sort((a,b)=>b.t-a.t);
 function drawNotes(c){const L=notesOf(c),o=noteO&&L.length>0;
  put('notes',`<button type="button" class="nh" data-nt${L.length?` aria-expanded="${o}"`:''}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3.5h14v11l-6 6H5zM19 14.5h-6v6M8.5 8h7M8.5 11.5h5"/></svg>${_t('Нотатки')}<span class="mut">${L.length||_t('Додати')}</span>${L.length?`<svg class="ch" viewBox="0 0 24 16" aria-hidden="true"><path d="${o?'M4 12l8-8 8 8':'M4 4l8 8 8-8'}"/></svg>`:''}</button>`+(o?'<div class="nl">'+L.map(n=>{const [h,...t]=n.text.split('\n'),x=t.join('\n').trim();return `<div class="cbox"><button type="button" class="del" data-del="${esc(n.id)}" aria-label="${_t('Видалити нотатку: ')}${esc(h)}">${BIN}${_t('Видалити')}</button><button type="button" class="nt" data-n="${esc(n.id)}"><b>${esc(h)}</b>${x?`<p>${esc(x)}</p>`:''}<small>${dmon(iso(new Date(n.t)))}${c.owner&&n.by?', '+esc(nameOf(c,n.by)):''}</small></button></div>`}).join('')+'<button type="button" class="na" data-n="">'+_t('Додати нотатку')+'</button></div>':''))}
-const F=['date','km','type','title','work','shop','nkm','ndate','note'];
+const F=['date','km','type','title','work','shop','nkm','ndate'];
+// «Що зробили» може мати кілька рядків: перший показуємо як назву роботи, решту дрібніше під нею
+const head=r=>String(r.title).split('\n')[0],more=r=>String(r.title).split('\n').slice(1).join('\n').trim();
+// поле росте разом із текстом
+const growT=()=>{const e=$('r-title');e.style.height='auto';e.style.height=e.scrollHeight+2+'px'};
 const partRow=(p={name:'',price:''})=>{const d=document.createElement('div');d.className='part';d.innerHTML='<input aria-label="'+_t('Назва запчастини')+'" placeholder="'+_t('Назва')+'"><input aria-label="'+_t('Ціна')+'" placeholder="'+_t('Ціна')+'" inputmode="decimal"><button type="button" aria-label="'+_t('Прибрати запчастину')+'">×</button>';const [a,b,x]=d.children;a.value=p.name;b.value=p.price||'';x.onclick=()=>{d.remove();total()};$('parts').append(d);return a};
 const parts=()=>[...$('parts').children].map(d=>({name:d.children[0].value.trim(),price:num(d.children[1].value)}));
 const total=()=>$('totv').textContent=uah(parts().reduce((a,p)=>a+p.price,0)+num($('r-work').value));
@@ -708,7 +711,7 @@ let was0='';const recNow=()=>{const d=read();d.v.car=$('r-car').value;return d},
 function openRec(d){edit=d.edit;const was=edit&&S.recs.find(r=>r.id===edit),sc=was&&shOf(was.car),ro=!!was&&!canEdit(was),
  // запис спільного авто не переносимо в інше авто: у нього інша база
  L=!was?S.cars.filter(c=>!c.sold):sc?[sc]:S.cars.filter(c=>!c.owner&&(!c.sold||c.id===was.car));$('r-car').innerHTML=L.map(c=>`<option value="${esc(c.id)}">${esc(c.name)}</option>`).join('');$('r-car').value=d.v.car||car().id;$('carpick').hidden=L.length<2;$('frh').textContent=edit?_t('Запис'):_t('Сервісний запис');$('delrec').hidden=!edit||ro;$('fr').classList.toggle('ro',ro);$('rwho').hidden=!sc||!was.by;if(sc&&was.by)$('rwho').innerHTML=MAN+'<span>'+esc(_t('Додано: ')+nameOf(sc,was.by)+(ro?was.by==='prev'?_t('. Такий запис змінити не можна'):_t('. Змінити запис може лише той, хто його вніс, або власник авто'):''))+'</span>';$('rerr').hidden=true;att=(d.files||[]).slice();drawFiles();
- F.forEach(k=>$('r-'+k).value=d.v[k]||'');$('parts').innerHTML='';(d.parts.length?d.parts:[undefined]).forEach(p=>partRow(p));total();$('fr').querySelectorAll('input,select,textarea').forEach(e=>e.disabled=ro);if(!$('dr').open)$('dr').showModal();SCR($('dr')).scrollTop=0;was0=snap()}
+ F.forEach(k=>$('r-'+k).value=d.v[k]||'');/* окремої нотатки в записі вже немає: стару показуємо в цьому ж полі */if(d.v.note)$('r-title').value+='\n'+d.v.note;$('parts').innerHTML='';(d.parts.length?d.parts:[undefined]).forEach(p=>partRow(p));total();$('fr').querySelectorAll('input,select,textarea').forEach(e=>e.disabled=ro);if(!$('dr').open)$('dr').showModal();growT();SCR($('dr')).scrollTop=0;was0=snap()}
 // вибір марки, моделі й року зі списку
 const norm=s=>String(s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[\s-]+/g,' ').trim();
 let P={brand:'',model:'',year:''},pk='',pit=[];
@@ -1033,9 +1036,9 @@ const pdfLib=()=>glib||(glib=Promise.all([script('pdf/jspdf.min.js'),script('pdf
 const reportData=c=>{const all=byDate(recsOf(c)),Y=iso(new Date()).slice(0,4);
  return {name:c.name,plate:c.plate?plateText(c.plate):'',vin:c.vin||'',made:dmy(iso(new Date())),specs:baseSpecs(c),
   totals:[[_t('Записів'),fmt(all.length)],[_L`За ${Y} рік`,uah(sum(all.filter(r=>r.date.startsWith(Y))))],[_t('За весь час'),uah(sum(all))]],
-  next:nexts(c).map(x=>({title:x.r.title,when:when(x),late:x.late})),
+  next:nexts(c).map(x=>({title:head(x.r),when:when(x),late:x.late})),
   types:TYPES.map(t=>({name:_t(t),sum:sum(all.filter(r=>r.type===t))})).filter(x=>x.sum).sort((a,b)=>b.sum-a.sum).map(x=>({...x,text:uah(x.sum)})),
-  years:[...new Set(all.map(r=>r.date.slice(0,4)))].map(y=>{const g=all.filter(r=>r.date.startsWith(y));return {year:y,sum:uah(sum(g)),recs:g.map(r=>({title:r.title,sub:_t(r.type),by:r.shop||'',date:dmy(r.date),km:fmt(r.km)+_t(' км'),cost:uah(cost(r)),lines:[...r.parts.map(p=>[p.name,p.price?uah(p.price):'']),...(r.work?[[_t('Робота'),uah(r.work)]]:[])]}))}})}};
+  years:[...new Set(all.map(r=>r.date.slice(0,4)))].map(y=>{const g=all.filter(r=>r.date.startsWith(y));return {year:y,sum:uah(sum(g)),recs:g.map(r=>({title:head(r),text:more(r),sub:_t(r.type),by:r.shop||'',date:dmy(r.date),km:fmt(r.km)+_t(' км'),cost:uah(cost(r)),lines:[...r.parts.map(p=>[p.name,p.price?uah(p.price):'']),...(r.work?[[_t('Робота'),uah(r.work)]]:[])]}))}})}};
 async function report(){const c=car();if(!c)return;const me=++grun;gfile=null;$('gname').textContent=c.name;$('gmsg').textContent=_t('Готую звіт…');$('gbtn').hidden=$('gagain').hidden=true;if(!$('dpdf').open)$('dpdf').showModal();
  try{const f=await pdfLib();if(me!==grun)return;const {blob,pages}=carReport(reportData(c),f.fonts,f.logo);
   const n=[_t('Звіт'),c.name,c.plate?plateText(c.plate).replace(/ /g,''):'',iso(new Date())].join(' ').replace(/[^\p{L}\p{N} .-]+/gu,' ').replace(/\s+/g,' ').trim()+'.pdf';
@@ -1091,7 +1094,7 @@ const swipeDown=(d,shut)=>{let g=null,busy=null;
  d.addEventListener('touchmove',()=>{},{passive:false});d.addEventListener('close',clean)};
 swipeDown($('tpd'),()=>$('tpd').close());
 $('addpart').onclick=()=>partRow().focus();
-$('fr').oninput=()=>{total();$('rerr').hidden=true};
+$('fr').oninput=e=>{if(e.target.id==='r-title')growT();total();$('rerr').hidden=true};
 document.querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>{const d=b.closest('dialog');d===$('dr')?recQuit():d.close()});
 $('dr').addEventListener('cancel',e=>{if(e.target===$('dr')){e.preventDefault();recQuit()}});
 $('list').onclick=e=>{const b=e.target.closest('[data-r]');if(!b)return;const r=S.recs.find(x=>x.id===b.dataset.r);openRec({edit:r.id,parts:r.parts,v:r,files:r.files})};
@@ -1285,7 +1288,7 @@ $('cpgal').onclick=()=>{picking=true;$('cpin').value='';$('cpin').click()};$('cp
 $('cpin').onchange=e=>{const f=e.target.files[0];picking=false;if(!f)return;$('cpd').close();tpAdd(f)};
 $('fr').onsubmit=e=>{e.preventDefault();if($('fr').classList.contains('ro'))return;const {v}=read();
  if(!v.date)return fail('rerr',_t('Вкажіть дату'),'r-date');if(!int(v.km))return fail('rerr',_t('Вкажіть пробіг'),'r-km');if(!v.title.trim())return fail('rerr',_t('Вкажіть, що зроблено'),'r-title');
- const old=S.recs.find(r=>r.id===edit),n={id:edit||uid(),car:$('r-car').value,date:v.date,km:int(v.km),type:v.type,title:v.title.trim(),parts:parts().filter(p=>p.name||p.price).map(p=>({name:p.name||_t('Запчастина'),price:p.price})),work:num(v.work),shop:v.shop.trim(),nkm:int(v.nkm),ndate:v.ndate,note:v.note.trim()};
+ const old=S.recs.find(r=>r.id===edit),n={id:edit||uid(),car:$('r-car').value,date:v.date,km:int(v.km),type:v.type,title:v.title.trim(),parts:parts().filter(p=>p.name||p.price).map(p=>({name:p.name||_t('Запчастина'),price:p.price})),work:num(v.work),shop:v.shop.trim(),nkm:int(v.nkm),ndate:v.ndate,note:''};
  if(fbusy)return fail('rerr',_t('Зачекайте, файл ще готується'),'addfile');if(att.length)n.files=att.slice();
  if(shOf(n.car))n.by=old?.by||myId();
  if(old&&old.ndone&&old.nkm===n.nkm&&old.ndate===n.ndate)n.ndone=true;

@@ -406,7 +406,7 @@ window.DICT={uk:{"Підвіска і кермо":"Підвіска"},en:{
  "Назви майстерень": "Workshop names",
  "Ціни": "Prices",
  "Чеки та документи (у них видно ціни)": "Receipts and documents (they show prices)",
- "Не передаються нотатки, коментарі до записів, фото техпаспорта, дата страхування і список водіїв.": "Notes, record comments, registration certificate photos, the insurance date and the list of drivers are never included.",
+ "Не передаються нотатки, фото техпаспорта, дата страхування і список водіїв.": "Notes, registration certificate photos, the insurance date and the list of drivers are never included.",
  "Код для нового власника": "Code for the new owner",
  "Скасувати передачу": "Cancel the transfer",
  "Попередній власник": "Previous owner",

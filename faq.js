@@ -20,7 +20,7 @@ window.FAQ={uk:[
 ['Як змінити або видалити запис?','Натисніть на нього в історії. Відкриється та сама форма, а кнопка «Видалити запис» розташована внизу.'],
 ['Чи можна додати чек?','Так. До одного запису можна прикріпити до 10 фото або PDF. Один PDF може мати до 5 МБ.'],
 ['Я закрив вікно й не зберіг зміни. Що робити?','Унизу зʼявиться червоне повідомлення «Дані не збережено». Натисніть у ньому «Повернути», і вікно відкриється з усім, що ви ввели. Хрестик або дотик деінде закриває повідомлення, і введене зникає.'],
-['Як знайти потрібний запис?','Над історією є пошук і фільтр за видом робіт. Пошук бачить назву роботи, запчастини, СТО та нотатку до запису.'],
+['Як знайти потрібний запис?','Над історією є пошук і фільтр за видом робіт. Пошук бачить назву роботи, запчастини та СТО.'],
 ['Для чого нотатки авто?','Для всього, що не є ремонтом: телефон майстра, код фарби, тиск у шинах. Їх видно на сторінці авто над історією.'],
 ['Що є у звіті PDF?','Дані авто та вся сервісна історія з витратами. Нотаток і прикріплених документів у звіті немає. Кнопка «Звіт у PDF» розташована внизу сторінки авто, готовий файл можна завантажити або надіслати.']]],
 ['Нагадування і страхування',[
@@ -37,7 +37,7 @@ window.FAQ={uk:[
 ['Що буде, якщо власник прибере авто зі свого гаража?','Власником стане інший водій, і вся історія залишиться в нього.']]],
 ['Продаж авто',[
 ['Як передати історію новому власнику?','- Відкрийте «Спільний доступ» і натисніть «Передати новому власнику».\n- Позначте, чи передавати назви майстерень, ціни та чеки.\n- Натисніть «Створити код» і дайте його покупцеві.\nПокупець вводить код у своєму Odo і натискає «Прийняти авто».'],
-['Що отримає покупець?','Копію: дані авто з фото, пробіг, історію робіт, оливи та шини. Нотатки, коментарі до записів, фото свідоцтва, дата страхування і список водіїв не передаються ніколи.'],
+['Що отримає покупець?','Копію: дані авто з фото, пробіг, історію робіт, оливи та шини. Нотатки, фото свідоцтва, дата страхування і список водіїв не передаються ніколи.'],
 ['Що залишиться в продавця?','Уся його історія. Авто матиме позначку «Продано», а додавати нові записи до нього вже не можна. Нових записів покупця продавець не бачить.'],
 ['Чи можна скасувати передачу?','Так, поки покупець не прийняв авто. Після цього скасувати вже не можна.'],
 ['Чи може покупець змінити старі записи?','Ні. Вони підписані «Попередній власник» і відкриваються лише для перегляду.']]],
@@ -76,7 +76,7 @@ window.FAQ={uk:[
 ['How do I change or delete a record?','Tap it in the history. The same form opens, and the delete button is at the bottom.'],
 ['Can I add a receipt?','Yes. A record can have up to 10 photos or PDFs. One PDF can be up to 5 MB.'],
 ['I closed the window without saving. What now?','A red message appears at the bottom. Tap “Undo” in it and the window reopens with everything you entered. The cross or a tap elsewhere closes the message, and what you entered is gone.'],
-['How do I find a record?','Above the history there’s a search box and a filter by type of work. Search covers the title, parts, workshop and the record’s note.'],
+['How do I find a record?','Above the history there’s a search box and a filter by type of work. Search covers what was done, the parts and the workshop.'],
 ['What are car notes for?','For anything that isn’t a repair: the mechanic’s phone, paint code, tyre pressure. They’re on the car’s page above the history.'],
 ['What’s in the PDF report?','The car’s details and the full service history with costs. Notes and attached documents aren’t included. The “PDF report” button is at the bottom of the car’s page, and you can download or send the file.']]],
 ['Reminders and insurance',[
@@ -93,7 +93,7 @@ window.FAQ={uk:[
 ['What if the owner removes the car from their garage?','Another driver becomes the owner and keeps the whole history.']]],
 ['Selling a car',[
 ['How do I pass the history to the new owner?','- Open “Shared access” and tap “Transfer to a new owner”.\n- Choose whether to include workshop names, prices and receipts.\n- Tap “Create a code” and give it to the buyer.\nThe buyer enters the code in their Odo and taps “Accept the car”.'],
-['What does the buyer get?','A copy: car details and photo, mileage, service history, oils and tyres. Notes, record comments, certificate photos, the insurance date and the list of drivers are never included.'],
+['What does the buyer get?','A copy: car details and photo, mileage, service history, oils and tyres. Notes, certificate photos, the insurance date and the list of drivers are never included.'],
 ['What does the seller keep?','Their whole history. The car is marked as sold, and new records can’t be added to it. The seller doesn’t see the buyer’s new records.'],
 ['Can I cancel a transfer?','Yes, until the buyer accepts the car. After that it can’t be cancelled.'],
 ['Can the buyer change old records?','No. They’re marked “Previous owner” and are view-only.']]],
