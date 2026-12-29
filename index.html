@@ -985,9 +985,9 @@ let pull=null;
   if(pull)leave(ok);else if(ok)goCar(next(v<0?1:-1))};
  // слухаємо саме елемент під пальцем: сторінка може перемалюватися посеред жесту, і далі події приходять лише йому
  const L=[['touchmove',move],['touchend',up],['touchcancel',up]],off=()=>{if(t0)for(const [n,f] of L)t0.el.removeEventListener(n,f);t0=null};
- // від самого краю екрана не ловимо: там системний жест «назад»
+ // від самого краю екрана не ловимо: там системний жест «назад». Поле пошуку, поки в ньому друкують, теж: там палець рухає курсор
  document.addEventListener('touchstart',e=>{off();if(end)clean();if(fin)hide();if(pull){leave(false);return}const q=XY(e.touches[0]),el=e.target;
-  if(view!=='car'||S.cars.length<2||e.touches.length!==1||q.x<=20||q.x>=PAGE.w-20||el.closest?.('input,select,dialog,#nav,#toast,#notes .cbox'))return;
+  if(view!=='car'||S.cars.length<2||e.touches.length!==1||q.x<=20||q.x>=PAGE.w-20||el.closest?.('dialog,#nav,#toast,#notes .cbox')||el===$('q')&&el===document.activeElement)return;
   t0={...q,el,p:[[e.timeStamp,0]]};for(const [n,f] of L)el.addEventListener(n,f,{passive:false})},{passive:true});
  // iPhone дозволяє зупинити прокрутку, лише коли непасивний слухач висить ще до дотику
  for(const e of [N,P])e.addEventListener('touchmove',()=>{},{passive:false})}
