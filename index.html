@@ -109,6 +109,9 @@ label .plin input{flex:1;min-height:0;border:0;border-radius:0;outline:0;backgro
 .cbox{position:relative;touch-action:pan-y}.cbox>.car,.cbox>.nt{transform:translateX(var(--sx,0));transition:transform .22s ease-out}.cbox.drag>*{transition:none}
 .cbox>.del{position:absolute;top:0;right:0;bottom:0;width:88px;padding:0;border-radius:20px;background:#d32f2f;color:#fff;font-size:14px;display:grid;justify-items:center;align-content:center;gap:4px;visibility:hidden;transition:visibility 0s .22s}.cbox.sw>.del{visibility:visible;transition:none}.del svg{width:26px;height:26px}
 /* утримання картки піднімає її, далі її тягнуть вище або нижче; зсуви рахує скрипт */
+/* свайп униз у гаражі: кружечок оновлення */
+#ptr{position:absolute;z-index:1;top:-38px;left:0;right:0;height:32px;display:grid;place-items:center;color:var(--link);opacity:0;visibility:hidden;pointer-events:none;transition:opacity .25s,visibility .25s}#ptr.see{visibility:visible}#ptr.go{opacity:1}#ptr svg{width:28px;height:28px;stroke-width:2.4;rotate:var(--r,0deg)}#ptr.go svg{animation:ptr .9s linear infinite}#ptr.go .hd{display:none}@keyframes ptr{to{transform:rotate(360deg)}}
+.ptp{position:relative}.ptp>:is(.head,#cars,#ptr){translate:0 var(--ps,0px)}.ptp:not(.drag)>:is(.head,#cars){transition:translate .3s cubic-bezier(.3,.7,.2,1)}.ptp:not(.drag)>#ptr{transition:translate .3s cubic-bezier(.3,.7,.2,1),opacity .25s,visibility .25s}
 #cars.sort .cbox{transition:transform .2s ease-out}#cars.sort .lift{z-index:2;transition:none}#cars.sort .lift.drop{transition:transform .18s ease-out}.lift>.car{box-shadow:0 14px 34px #0009}
 /* фото займає праву частину картки або шапки, лівий край плавно зникає у фоні */
 .ph{position:absolute;object-fit:cover;-webkit-mask-image:linear-gradient(90deg,#0000,#0003 14%,#000b 32%,#000 48%);mask-image:linear-gradient(90deg,#0000,#0003 14%,#000b 32%,#000 48%)}.car .ph{top:0;right:0;width:54%;height:100%}
@@ -202,7 +205,7 @@ input,select.f,textarea{width:100%;min-height:46px;padding:9px 12px;border:1px s
 <div id="now" hidden></div>
 <div id="demo" class="note" hidden><small>Це приклад, щоб побачити, як усе працює.</small><button id="clear">Створити акаунт</button></div>
 <div id="move" class="note" hidden><small></small><button id="movego">Перенести</button></div>
-<section data-page="garage"><div class="head"><h1>Гараж</h1></div><div id="cars"></div></section>
+<section data-page="garage"><div id="ptr" role="status"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.6-5.9"/><path class="hd" d="M20.5 2.5v5h-5"/></svg></div><div class="head"><h1>Гараж</h1></div><div id="cars"></div></section>
 <section data-page="car" hidden>
 <div id="odorow"><div id="odo" role="img"></div></div>
 <div id="ins" class="next"></div>
@@ -1499,11 +1502,25 @@ else Cloud.onUser(u=>{const bk=backTo();
 // без масштабування пальцями: iOS не зважає на user-scalable, тому зупиняємо сам жест. Кадрування фото працює окремо, через pointer-події
 ['gesturestart','gesturechange'].forEach(n=>document.addEventListener(n,e=>e.preventDefault(),{passive:false}));
 try{screen.orientation.lock('portrait').catch(()=>{})}catch(e){}
+// свайп униз у гаражі, коли список уже вгорі: звіряємо дані з базою і шукаємо нову версію додатка (знайдеться, то додаток сам перезапуститься).
+// На iPhone сторінку відтягує сама система, тож ми лише показуємо кружечок; на Android відсуваємо вміст самі
+let newer=async()=>{};
+{const E=$('ptr'),P=E.parentNode,FAR=110;let p=null,on=false;const D=document,shift=y=>P.style.setProperty('--ps',y+'px');
+ const close=()=>{E.classList.remove('see','go');E.style.opacity='';E.removeAttribute('aria-label');shift(0);P.classList.remove('drag');setTimeout(()=>{if(!on&&!p)P.classList.remove('ptp')},320)};
+ const run=async()=>{on=true;P.classList.remove('drag');P.classList.add('ptp');E.style.opacity='';E.classList.add('see','go');E.setAttribute('aria-label',_t('Оновлюю…'));shift(44);
+  const cut=(f,ms)=>Promise.race([f,new Promise(r=>setTimeout(r,ms))]),L=await Promise.allSettled([mode==='in'?Cloud.pull(dbusy):newer(),cut(newer().catch(()=>{}),15000),new Promise(r=>setTimeout(r,700))]);
+  on=false;close();if(view!=='garage'||back)return;L[0].status==='fulfilled'?saved(_t('Оновлено')):toast(_t('Немає зв’язку. Перевірте інтернет'),null,false,4000)};
+ D.addEventListener('touchstart',e=>{p=null;if(on||moving||view!=='garage'||!['in','demo'].includes(mode)||e.touches.length!==1||PAGE.y>0||dlgOpen()||e.target.closest('#nav,#toast'))return;p={...XY(e.touches[0]),dy:0}},{passive:true});
+ D.addEventListener('touchmove',e=>{if(!p)return;const q=XY(e.touches[0]),dx=Math.abs(q.x-p.x),dy=q.y-p.y;
+  if(moving||e.touches.length>1||!p.go&&(dy<-8||dx>10&&dx>dy)||PAGE.y>0){if(p.go)close();p=null;return}
+  if(!p.go){if(dy<14)return;p.go=true;P.classList.add('ptp','drag');E.classList.add('see')}
+  if(PAGE.y<0)p.own=true;p.dy=dy;const k=Math.max(0,Math.min(1,(dy-14)/(FAR-14)));E.style.opacity=k*k;E.style.setProperty('--r',k*300+'deg');shift(p.own?0:Math.min(80,Math.max(0,dy-14)*.45))},{passive:true});
+ for(const n of ['touchend','touchcancel'])D.addEventListener(n,()=>{const s=p;p=null;if(!s?.go)return;n==='touchend'&&s.dy>=FAR&&view==='garage'?run():close()},{passive:true})}
 // нова версія: перевіряємо щоразу, як додаток відкривають, і перезапускаємо, коли нічого не заповнюють
 if('serviceWorker' in navigator){const w=navigator.serviceWorker;let had=!!w.controller,fresh2=false;
  const again=()=>{if(fresh2&&!picking&&!dlgOpen()&&!$('a-name').value&&!$('a-mail').value&&!$('a-pass').value){fresh2=false;location.reload()}};
  w.addEventListener('controllerchange',()=>{if(had){fresh2=true;again()}had=true});
  document.querySelectorAll('dialog').forEach(d=>d.addEventListener('close',()=>setTimeout(again,1500)));
- w.register('sw.js',{updateViaCache:'none'}).then(r=>document.addEventListener('visibilitychange',()=>{if(!document.hidden){again();r.update().catch(()=>{})}})).catch(()=>{})}
+ w.register('sw.js',{updateViaCache:'none'}).then(r=>{newer=async()=>{await r.update();const n=r.installing||r.waiting;if(!n||!w.controller)return;await new Promise(ok=>{const t=()=>{if(/activated|redundant/.test(n.state))ok()};n.addEventListener('statechange',t);t()})};document.addEventListener('visibilitychange',()=>{if(!document.hidden){again();r.update().catch(()=>{})}})}).catch(()=>{})}
 }
 </script></body></html>

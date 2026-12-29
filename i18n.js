@@ -5,6 +5,8 @@ window.LANG=document.documentElement.lang==='en'?'en':'uk';
 window.DICT={uk:{"Підвіска і кермо":"Підвіска"},en:{
  "Odo: сервісна книжка авто": "Odo: car service log",
  "Завантажую…": "Loading…",
+ "Оновлюю…": "Refreshing…",
+ "Оновлено": "Up to date",
  "Імʼя": "Name",
  "Пошта": "Email",
  "Пароль": "Password",

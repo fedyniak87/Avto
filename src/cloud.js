@@ -6,7 +6,7 @@ import {initializeApp} from 'firebase/app';
 import {initializeAuth,indexedDBLocalPersistence,browserLocalPersistence,onAuthStateChanged,createUserWithEmailAndPassword,updateProfile,
  signInWithEmailAndPassword,sendPasswordResetEmail,sendEmailVerification,signOut,deleteUser,reauthenticateWithCredential,EmailAuthProvider,verifyBeforeUpdateEmail,connectAuthEmulator} from 'firebase/auth';
 import {initializeFirestore,persistentLocalCache,persistentMultipleTabManager,collection,doc,onSnapshot,writeBatch,
- getDocsFromServer,getDoc,setDoc,Bytes,deleteDoc,serverTimestamp,query,limit,where,getDocFromServer,runTransaction,updateDoc,deleteField,arrayUnion,arrayRemove,Timestamp,waitForPendingWrites,terminate,clearIndexedDbPersistence} from 'firebase/firestore';
+ getDocsFromServer,getDoc,setDoc,Bytes,deleteDoc,serverTimestamp,query,limit,where,getDocFromServer,runTransaction,updateDoc,deleteField,arrayUnion,arrayRemove,Timestamp,waitForPendingWrites,disableNetwork,enableNetwork,terminate,clearIndexedDbPersistence} from 'firebase/firestore';
 
 const app=initializeApp({apiKey:'AIzaSyDzBCjCJPmhDk9pTEkz3gDBro75ABao-Is',authDomain:'avto-e3d1f.firebaseapp.com',projectId:'avto-e3d1f',
  storageBucket:'avto-e3d1f.firebasestorage.app',messagingSenderId:'677299899003',appId:'1:677299899003:web:861240367eec590e5d70de'});
@@ -81,6 +81,9 @@ window.Cloud={
  // пошта зміниться лише після натискання посилання в листі на нову адресу; тоді Firebase завершує сеанс і треба увійти знову
  async changeMail(mail,pass){const u=auth.currentUser;await reauthenticateWithCredential(u,EmailAuthProvider.credential(u.email,pass));await verifyBeforeUpdateEmail(u,mail)},
  refresh:()=>auth.currentUser?.reload(),
+ // оновити вручну: зʼєднуємося з базою наново (після сну телефона звʼязок буває мертвий) і чекаємо її відповіді; зміни приходять у watch.
+ // soft: лише перевірити звʼязок, бо триває дія, яку обрив зіпсував би
+ async pull(soft){if(!soft){disableNetwork(db).catch(()=>{});await lim(enableNetwork(db),12000)}await lim(getDocsFromServer(query(col('cars'),limit(1))),12000)},
  signIn:(mail,pass)=>signInWithEmailAndPassword(auth,mail,pass),
  reset:mail=>sendPasswordResetEmail(auth,mail),
  verify:()=>sendEmailVerification(auth.currentUser),
