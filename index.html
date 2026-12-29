@@ -372,7 +372,7 @@ input[type=date]{appearance:none;-webkit-appearance:none;text-align:left}
 #tcode{display:block;text-align:center;font-size:30px;letter-spacing:.08em;margin:6px 0}#tbox{margin-top:12px;padding:14px;border-radius:16px;background:var(--soft);text-align:center}#tbox .two{margin-top:12px}#tbox .two button:not(.main){background:var(--card)}#tbox .one{grid-template-columns:1fr}
 #j-code{text-align:center;font-size:24px;letter-spacing:.08em;text-transform:uppercase}#j-code::placeholder{text-transform:none}
 </style>
-<dialog id="dt" class="sheet" aria-labelledby="th"><div class="top"><h2 id="th">Водії</h2><button type="button" data-x>Закрити</button></div>
+<dialog id="dt" class="sheet" aria-labelledby="th"><div class="top"><h2 id="th">Спільний доступ</h2><button type="button" data-x>Закрити</button></div>
 <p id="tcar" style="font-weight:700;margin-bottom:12px;overflow-wrap:anywhere"></p>
 <div class="rows" id="tlist"></div><p id="tmsg" class="mut"></p>
 <div id="tbox" hidden><small>Код для другого водія</small><b id="tcode"></b><small id="tend"></small><div class="two" id="tbtn"><button type="button" id="tcopy">Скопіювати</button><button type="button" class="main" id="tshare">Надіслати</button></div></div>
@@ -1266,7 +1266,7 @@ let dcar=null,dbusy=false;
 const twin=c=>{const L=S.cars.filter(x=>!x.owner&&x.id!==c.id),p=x=>plateText(x.plate||'').replace(/ /g,''),no=(a,b)=>a&&b&&a!==b;
  return L.find(x=>x.vin&&x.vin===c.vin)||L.find(x=>p(x)&&p(x)===p(c)&&!no(x.vin,c.vin))||L.find(x=>norm(x.name)===norm(c.name)&&!no(x.vin,c.vin)&&!no(p(x),p(c))&&!no(String(x.year||''),String(c.year||'')))};
 function drawDrv(){const c=carBy(dcar);if(!c)return dbusy||$('dt').close();$('tcar').textContent=c.name+(c.plate?', '+plateText(c.plate):'');const own=!c.owner||c.owner===myId(),x=c.owner&&own&&invOf(c.id),t=c.owner&&twin(c);
- $('tlist').innerHTML=(c.members||[]).map(m=>`<div><span><b style="color:var(--ink)">${esc(nameOf(c,m))}</b>${m===c.owner?' <small>'+_t('власник')+'</small>':''}</span>${own&&m!==c.owner?`<button type="button" data-kick="${esc(m)}">${_t('Прибрати')}</button>`:''}</div>`).join('');
+ $('tlist').innerHTML=(c.members||[]).map(m=>`<div><span><b style="color:var(--ink)">${esc(nameOf(c,m))}</b><small> ${m===c.owner?_t('власник'):_t('користувач')}</small></span>${own&&m!==c.owner?`<button type="button" data-kick="${esc(m)}">${_t('Прибрати')}</button>`:''}</div>`).join('');
  $('tmsg').textContent=!c.owner?_t('Запросіть другого водія, і це авто з усією історією буде в обох. Кожен додає записи, і видно, хто що вніс.'):own?_t('Усі водії бачать історію та додають записи. Чужі записи може змінювати лише власник.'):_t('Ви бачите всю історію й можете додавати записи. Змінювати можна лише свої.');
  $('tbox').hidden=!x;if(x){$('tcode').textContent=x.code.slice(0,4)+'-'+x.code.slice(4);$('tend').textContent=_t('Діє 24 години, для одного водія');$('tshare').hidden=!navigator.share;$('tbtn').classList.toggle('one',!navigator.share)}
  $('tinv').hidden=!own||!!x||(c.members||[]).length>=5;$('tinv').disabled=$('tmerge').disabled=dbusy;$('tinv').textContent=dbusy?_t('Зачекайте…'):_t('Запросити водія');
