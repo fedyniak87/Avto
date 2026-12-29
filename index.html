@@ -1043,24 +1043,26 @@ $('list').onclick=e=>{const b=e.target.closest('[data-r]');if(!b)return;const r=
 const plusYear=s=>{const [y,m,d]=s.split('-').map(Number),x=new Date(y+1,m-1,d);if(x.getMonth()!==m-1)x.setDate(0);return iso(x)};
 // оливи: c.oil={вузол:{v: вʼязкість або тип, l: літри, s: допуск}}; порожніх вузлів не зберігаємо
 let ocar=null,oshow=[],owas='';
-const OIL={engine:['Двигун','5W-30','ACEA C3'],gear:['Коробка передач','75W-90','API GL-4'],front:['Передній міст','75W-90','API GL-5'],rear:['Задній міст','75W-90','API GL-5'],transfer:['Роздатка','75W-90','API GL-5']},OK=Object.keys(OIL);
-const oilName=(k,c)=>_t(k==='gear'&&c.fuel==='Електро'?'Редуктор':OIL[k][0]),oilSnap=()=>JSON.stringify([...$('orows').querySelectorAll('input')].map(e=>e.value.trim()).filter(Boolean));
+const OIL={engine:['Двигун','5W-30','ACEA C3'],gear:['Коробка передач','75W-90','API GL-4'],front:['Передній міст','75W-90','API GL-5'],rear:['Задній міст','75W-90','API GL-5'],transfer:['Роздатка','75W-90','API GL-5'],efront:['Передній редуктор','ATF',''],erear:['Задній редуктор','ATF','']};
+// в електромобіля оливу міняють лише в редукторах; решту вузлів, якщо їх уже вписали, не показуємо, але й не стираємо
+const oilKeys=c=>Object.keys(OIL).filter(k=>/^e(front|rear)$/.test(k)===(c.fuel==='Електро'));
+const oilName=k=>_t(OIL[k][0]),oilSnap=()=>JSON.stringify([...$('orows').querySelectorAll('input')].map(e=>e.value.trim()).filter(Boolean));
 function oilDraw(){const c=carBy(ocar);if(!c)return $('do').close();if($('oview').hidden)return;
- if(!OK.some(k=>c.oil?.[k]))return oilEdit();
- put('olist',OK.filter(k=>c.oil[k]).map(k=>{const o=c.oil[k];return `<div><dt>${oilName(k,c)}</dt><dd>${o.v||o.l?`<span class="ov"><span>${esc(o.v||'')}</span><span>${o.l?dec(String(o.l))+_t(' л'):''}</span></span>`:''}${o.s?esc(o.s):''}${k==='engine'&&o.l?`<small class="mut" style="display:block">${_t('Обʼєм разом із фільтром')}</small>`:''}</dd></div>`}).join(''))}
-const oilRow=(k,o,c)=>`<fieldset data-k="${k}"><legend>${oilName(k,c)}</legend><div class="two"><label class="mut">${_t('Вʼязкість або тип')}<input data-f="v" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" maxlength="40" placeholder="${_t('напр. ')+OIL[k][1]}" value="${esc(o.v)}"></label><label class="mut">${_t(k==='engine'?'Обʼєм із фільтром, л':'Обʼєм, л')}<input data-f="l" inputmode="decimal" autocomplete="off" maxlength="6" value="${o.l?dec(String(o.l)):''}"></label></div><label class="mut">${_t('Допуск виробника')}<input data-f="s" autocomplete="off" autocorrect="off" spellcheck="false" maxlength="80" placeholder="${_t('напр. ')+OIL[k][2]}" value="${esc(o.s)}"></label></fieldset>`;
-const oilAdds=c=>{$('oadd').innerHTML=OK.filter(k=>!oshow.includes(k)&&!(k==='engine'&&c.fuel==='Електро')).map(k=>`<button type="button" data-k="${k}">+ ${oilName(k,c)}</button>`).join('')};
-function oilEdit(d){const c=carBy(ocar);if(!c)return;const O=c.oil||{};oshow=OK.filter(k=>O[k]||d?.[k]||k==='gear'||k==='engine'&&c.fuel!=='Електро');
- $('orows').innerHTML=oshow.map(k=>oilRow(k,O[k]||{},c)).join('');owas=oilSnap();
- if(d)for(const k in d)for(const f in d[k])$('orows').querySelector(`[data-k=${k}] [data-f=${f}]`).value=d[k][f];
+ if(!oilKeys(c).some(k=>c.oil?.[k]))return oilEdit();
+ put('olist',oilKeys(c).filter(k=>c.oil[k]).map(k=>{const o=c.oil[k];return `<div><dt>${oilName(k)}</dt><dd>${o.v||o.l?`<span class="ov"><span>${esc(o.v||'')}</span><span>${o.l?dec(String(o.l))+_t(' л'):''}</span></span>`:''}${o.s?esc(o.s):''}${k==='engine'&&o.l?`<small class="mut" style="display:block">${_t('Обʼєм разом із фільтром')}</small>`:''}</dd></div>`}).join(''))}
+const oilRow=(k,o)=>`<fieldset data-k="${k}"><legend>${oilName(k)}</legend><div class="two"><label class="mut">${_t('Вʼязкість або тип')}<input data-f="v" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" maxlength="40" placeholder="${_t('напр. ')+OIL[k][1]}" value="${esc(o.v)}"></label><label class="mut">${_t(k==='engine'?'Обʼєм із фільтром, л':'Обʼєм, л')}<input data-f="l" inputmode="decimal" autocomplete="off" maxlength="6" value="${o.l?dec(String(o.l)):''}"></label></div><label class="mut">${_t('Допуск виробника')}<input data-f="s" autocomplete="off" autocorrect="off" spellcheck="false" maxlength="80" placeholder="${OIL[k][2]&&_t('напр. ')+OIL[k][2]}" value="${esc(o.s)}"></label></fieldset>`;
+const oilAdds=c=>{$('oadd').innerHTML=oilKeys(c).filter(k=>!oshow.includes(k)).map(k=>`<button type="button" data-k="${k}">+ ${oilName(k)}</button>`).join('')};
+function oilEdit(d){const c=carBy(ocar);if(!c)return;const O=c.oil||{};oshow=oilKeys(c).filter(k=>O[k]||d?.[k]||!/^(front|rear|transfer)$/.test(k));
+ $('orows').innerHTML=oshow.map(k=>oilRow(k,O[k]||{})).join('');owas=oilSnap();
+ if(d)for(const k of oshow)for(const f in d[k])$('orows').querySelector(`[data-k=${k}] [data-f=${f}]`).value=d[k][f];
  oilAdds(c);$('oerr').hidden=true;$('oview').hidden=true;$('fo').hidden=false;$('do').scrollTop=0}
 const oilOpen=(id=car()?.id,d)=>{if(!carBy(id))return;ocar=id;$('fo').hidden=true;$('oview').hidden=false;$('do').showModal();d?oilEdit(d):oilDraw()};
 const oilNow=()=>{const d={};for(const s of $('orows').children){d[s.dataset.k]={};for(const e of s.querySelectorAll('input'))d[s.dataset.k][e.dataset.f]=e.value}return d};
 $('oedit').onclick=()=>{oilEdit();$('orows').querySelector('input').focus({preventScroll:true})};
-$('oadd').onclick=e=>{const k=e.target.closest('[data-k]')?.dataset.k,c=carBy(ocar);if(!k||!c)return;oshow.push(k);$('orows').insertAdjacentHTML('beforeend',oilRow(k,{},c));oilAdds(c);$('orows').lastChild.querySelector('input').focus()};
+$('oadd').onclick=e=>{const k=e.target.closest('[data-k]')?.dataset.k,c=carBy(ocar);if(!k||!c)return;oshow.push(k);$('orows').insertAdjacentHTML('beforeend',oilRow(k,{}));oilAdds(c);$('orows').lastChild.querySelector('input').focus()};
 $('fo').oninput=()=>$('oerr').hidden=true;
-$('fo').onsubmit=e=>{e.preventDefault();const c=carBy(ocar),d=oilNow(),n={};if(!c)return $('do').close();
- for(const k of OK){if(!d[k])continue;const v=d[k].v.trim(),s=d[k].s.trim(),t=d[k].l.trim(),l=/^\d{1,2}([.,]\d{1,2})?$/.test(t)?+t.replace(',','.'):0;
+$('fo').onsubmit=e=>{e.preventDefault();const c=carBy(ocar),d=oilNow(),n={...c?.oil};if(!c)return $('do').close();
+ for(const k in d){delete n[k];const v=d[k].v.trim(),s=d[k].s.trim(),t=d[k].l.trim(),l=/^\d{1,2}([.,]\d{1,2})?$/.test(t)?+t.replace(',','.'):0;
   if(t&&!l){$('oerr').textContent=_t('Вкажіть обʼєм у літрах, наприклад 4,5');$('oerr').hidden=false;$('orows').querySelector(`[data-k=${k}] [data-f=l]`).focus();return}
   if(v||s||l)n[k]={...v&&{v},...s&&{s},...l&&{l}}}
  Object.keys(n).length?c.oil=n:delete c.oil;save();owas=oilSnap();$('do').close();draw();saved(_t('Збережено'))};
