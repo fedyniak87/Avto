@@ -148,7 +148,7 @@ html{scroll-padding-top:var(--nt,0px)}
 /* у центрі панелі: в гаражі «+» додає авто, на сторінці авто олівець додає запис, деінде порожньо; місце лишається, щоб сусідні іконки не стрибали */
 #nav .off,dialog #nav :is(#addcar,#add){visibility:hidden}
 /* у сервісному записі на тому самому місці «Зберегти»; чужий запис лише для перегляду, тож без неї */
-#nav :is(#addcar,#add,#save){grid-column:2}#nav [data-go=profile]{grid-column:3}#nav #save{visibility:hidden}#fr:not(.ro)~#nav #save,#fc:not(.vstep)~#nav #save{visibility:visible}
+#nav :is(#addcar,#add,#save){grid-column:2}#nav [data-go=profile]{grid-column:3}#nav #save{visibility:hidden}#fr:not(.ro)~#nav #save{visibility:visible}
 /* скляна лінза, що перекочується між вкладками: всередині збільшена копія іконок, а під нею в панелі отвір, щоб іконки не двоїлися */
 #nav.mv [aria-current]{color:var(--ink);background:none}
 html.kb :is(#nav,#dots){visibility:hidden!important;opacity:0!important;pointer-events:none!important;transition:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}html.kb #nav *{visibility:hidden!important;pointer-events:none!important;transition:none!important}/* відкрита клавіатура: панель лишається за нею */
@@ -157,7 +157,7 @@ html.kb :is(#nav,#dots){visibility:hidden!important;opacity:0!important;pointer-
 #nav .lens .gl{inset:0;border-radius:inherit;background:linear-gradient(#ffffff2e,#fff0 45%,#ffffff1a);box-shadow:inset 0 0 0 1px #ffffff59,inset 5px 0 7px -4px #4fc3ff99,inset -5px 0 7px -4px #ff8fb399,inset 0 -6px 9px -6px #ffffff8c}
 :root[data-theme=light] #nav .lens .gl{background:linear-gradient(#ffffffd9,#ffffff73);box-shadow:inset 0 0 0 1px #1b1d221f,inset 5px 0 7px -4px #2aa8ff80,inset -5px 0 7px -4px #ff6f9c80,inset 0 -6px 9px -6px #1b1d2226}
 /* помилка в шапці запису, щоб її було видно з будь-якого місця форми */
-#fr .top,#fc .top{flex-wrap:wrap}#rerr,#cerr{flex-basis:100%;margin-top:8px}:is(#fr,#fc) :is(input,select,.pickrows button){scroll-margin-top:calc(150px + var(--st))}
+#fr .top{flex-wrap:wrap}#rerr{flex-basis:100%;margin-top:8px}#fr :is(input,select){scroll-margin-top:calc(150px + var(--st))}
 .rows{background:var(--card);border-radius:16px;overflow:hidden;margin-bottom:16px}
 .rows>*{display:flex;width:100%;justify-content:space-between;align-items:center;gap:12px;padding:14px 16px;min-height:54px;background:none;border-radius:0;text-align:left}.rows>*+*{border-top:1px solid var(--line)}
 .rows:empty{display:none}.rows span{color:var(--mut)}.rows b{font-weight:700}
@@ -275,7 +275,7 @@ input[type=date]{appearance:none;-webkit-appearance:none;text-align:left}
 <div class="two" id="wbtn" hidden><button type="button" id="wsave">Завантажити</button><button type="button" class="main" id="wshare">Поширити</button></div></dialog>
 <input id="ff" type="file" accept="image/*,application/pdf" multiple hidden>
 <dialog id="dc"><form id="fc" novalidate>
-<div class="top"><h2 id="fch">Автомобіль</h2><button type="button" data-x>Закрити</button><p id="cerr" class="err" role="alert" hidden></p></div>
+<div class="top"><h2 id="fch">Автомобіль</h2><button type="button" data-x>Закрити</button></div>
 <p id="vintro" class="mut">Введіть VIN-код або відскануйте його камерою, і ми самі заповнимо все, що вдасться знайти.</p>
 <label for="c-vin">VIN-код</label>
 <div class="vinrow"><input id="c-vin" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" placeholder="17 символів"><button type="button" id="vscan" aria-label="Сканувати VIN камерою"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8V5a2 2 0 0 1 2-2h3M16 3h3a2 2 0 0 1 2 2v3M21 16v3a2 2 0 0 1-2 2h-3M8 21H5a2 2 0 0 1-2-2v-3M7 9v6M10.5 9v6M13.5 9v6M17 9v6"/></svg></button></div>
@@ -288,7 +288,8 @@ input[type=date]{appearance:none;-webkit-appearance:none;text-align:left}
 <label class="show"><span><input id="c-diff" type="checkbox"> Спереду і ззаду різні</span></label>
 <div id="thint" hidden><small id="tnote"></small><div id="topt"></div></div></fieldset>
 <button type="button" id="c-ph" class="r2"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 6.5h3.3l1.5-2.7h5.4l1.5 2.7h3.3a2 2 0 0 1 2 2v9.5a2 2 0 0 1-2 2h-15a2 2 0 0 1-2-2v-9.5a2 2 0 0 1 2-2z"/><circle cx="12" cy="13" r="3.9"/><path fill="currentColor" stroke="none" d="M17.2 8.5h2v1.6h-2z"/></svg><b>Фото вашого автомобіля</b><img alt="" hidden></button>
-<button type="button" id="delcar" class="txt">Видалити авто і всі його записи</button>
+<p id="cerr" class="err" role="alert" hidden></p>
+<button class="main r2">Зберегти</button><button type="button" id="delcar" class="txt">Видалити авто і всі його записи</button>
 </form></dialog>
 <style>
 #rfiles{display:grid;gap:12px}#rfiles:not(:empty){margin-bottom:12px}.fl{display:grid;grid-template-columns:minmax(0,1fr) 44px;gap:6px}.fl button{padding:0}.fl .o{display:flex;align-items:center;gap:12px;text-align:left;padding:6px 12px 6px 6px;min-height:56px;font-weight:600;background:var(--card);border:1px solid var(--edge2)}
@@ -1009,7 +1010,7 @@ const newRec=()=>{const c=car();openRec({edit:null,parts:[],v:{car:c.id,date:iso
 // новий сервісний запис; кнопку видно лише на сторінці авто
 $('add').onclick=()=>{tpQuit();if($('dn').open){const v=$('n-text').value;if(v.trim()&&v!==nwas&&!confirm(_t('Нотатку не збережено. Відкрити новий запис?')))return;$('n-text').value=nwas;$('dn').close()}if($('dr').open){if(!edit)return SCR($('dr')).scrollTo({top:0,behavior:'smooth'});if(snap()!==was0&&!confirm(_t('Зміни в цьому записі не збережено. Відкрити новий запис?')))return}car()?newRec():openCar()};
 // відкритий запис, нотатка або фото свідоцтва перекриває сторінку, тому на цей час переносимо меню всередину нього
-{const nav=$('nav'),home=nav.nextSibling;const mo=new MutationObserver(()=>{const d=[$('dr'),$('dn'),$('dc'),$('dw'),$('tpd')].find(d=>d.open&&(d.id!=='dw'||tv));if(d){if(nav.parentNode!==d)d.append(nav);$('save').setAttribute('form',d===$('dc')?'fc':'fr');nav.querySelectorAll('[aria-current]').forEach(b=>b.removeAttribute('aria-current'))}else if(nav.parentNode!==home.parentNode){home.parentNode.insertBefore(nav,home);draw()}});for(const i of ['dr','dn','dc','dw','tpd'])mo.observe($(i),{attributes:true,attributeFilter:['open']})}
+{const nav=$('nav'),home=nav.nextSibling;const mo=new MutationObserver(()=>{const d=[$('dr'),$('dn'),$('dc'),$('dw'),$('tpd')].find(d=>d.open&&(d.id!=='dw'||tv));if(d){if(nav.parentNode!==d)d.append(nav);nav.querySelectorAll('[aria-current]').forEach(b=>b.removeAttribute('aria-current'))}else if(nav.parentNode!==home.parentNode){home.parentNode.insertBefore(nav,home);draw()}});for(const i of ['dr','dn','dc','dw','tpd'])mo.observe($(i),{attributes:true,attributeFilter:['open']})}
 $('r-car').onchange=e=>{if(!edit)$('r-km').value=kmOf(carBy(e.target.value))||''};
 // поки відкрите вікно, сторінка позаду не рухається. Меню лежить поверх запису, тож жест, початий на ньому, гортає запис
 {let y=0,d=null,own=false,moved=false;const box=(t,d)=>{for(let e=t;e&&e!==d.parentNode;e=e.parentElement)if(e.scrollHeight>e.clientHeight+1&&/auto|scroll/.test(getComputedStyle(e).overflowY))return true;return false};
