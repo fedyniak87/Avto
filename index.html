@@ -195,7 +195,7 @@ input,select.f,textarea{width:100%;min-height:46px;padding:9px 12px;border:1px s
 #sum{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px}#sum b{display:block;font-size:clamp(20px,6.4vw,26px);line-height:1.2;white-space:nowrap}
 #report{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:54px;margin-top:28px;border-radius:16px}#report svg,#dpdf .two svg{flex:none;width:24px;height:24px}
 #dpdf .two button{display:flex;align-items:center;justify-content:center;gap:8px;min-height:52px;padding:8px}#dpdf .two.one{grid-template-columns:1fr}#gname{font-weight:700;overflow-wrap:anywhere}#dpdf .two{margin-top:16px}
-#toast{position:fixed;left:16px;right:16px;bottom:calc(86px + var(--sb));z-index:5;max-width:480px;margin:auto;background:#50535f;color:#fff;border-radius:12px;padding:8px 8px 8px 16px;display:flex;justify-content:space-between;align-items:center;box-shadow:0 4px 16px #0005}#toast button{background:#ffffff26;color:#fff}#toast.ok{justify-content:center;padding:12px 16px;text-align:center;color:#8ef0a0;font-weight:700}
+#toast{position:fixed;left:16px;right:16px;bottom:calc(86px + var(--sb));z-index:5;max-width:480px;margin:auto;background:#50535f;color:#fff;border-radius:12px;padding:8px 8px 8px 16px;display:flex;justify-content:space-between;align-items:center;box-shadow:0 4px 16px #0005}#toast button{background:#ffffff26;color:#fff}#toast.ok{justify-content:center;padding:12px 16px;text-align:center;color:#8ef0a0;font-weight:700}#toast.bad{background:#b3261e;font-weight:700}#toast.bad:has(#undo[hidden]){justify-content:center;padding:12px 16px;text-align:center}
 </style>
 <main class="in">
 <div id="now" hidden></div>
@@ -585,7 +585,9 @@ const when=({r,left})=>[r.nkm?(left>0?_L`через ${fmt(left)} км`:_L`пор
 // відкрите вікно авто лежить над сторінкою, тому повідомлення показуємо в ньому, інакше його не видно
 // ok: «Збережено» зеленим посередині й лише на 2 секунди; решта повідомлень, зокрема з «Повернути», видна 7 секунд
 const saved=t=>toast(t,null,true);
-function toast(t,u,ok,ms=ok?2000:7000){$('toast').classList.toggle('ok',!!ok);($('dc').open?$('dc'):document.body).append($('toast'));back=u||null;$('toast').firstChild.textContent=t;$('undo').hidden=!u;$('toast').hidden=false;clearTimeout(tm);tm=setTimeout(()=>$('toast').hidden=true,ms)}
+// закрили вікно, не зберігши змін: червоне повідомлення на 2 секунди
+const unsaved=u=>{toast(_t('Дані не збережено'),u,false,2000);$('toast').classList.add('bad')};
+function toast(t,u,ok,ms=ok?2000:7000){$('toast').classList.toggle('ok',!!ok);$('toast').classList.remove('bad');($('dc').open?$('dc'):document.body).append($('toast'));back=u||null;$('toast').firstChild.textContent=t;$('undo').hidden=!u;$('toast').hidden=false;clearTimeout(tm);tm=setTimeout(()=>$('toast').hidden=true,ms)}
 // лінза нижньої панелі: пружно їде до нової вкладки, дорогою піднімається й збільшує іконки під собою
 let navT=null,navL=null;
 function navTo(t){
@@ -787,7 +789,8 @@ for(const k of ['c-tyre','c-tyre2']){$(k).oninput=()=>{$('cerr').hidden=true;tyr
 // фото міняємо в даних авто; у нового авто його ще нікуди класти, тож кнопка зʼявиться після збереження
 const showPh=()=>{const c=carBy(ecar),i=$('c-ph').querySelector('img');$('c-ph').hidden=!c;i.hidden=!c?.photo;if(c?.photo){if(i.getAttribute('src')!==c.photo)i.src=c.photo}else i.removeAttribute('src')};
 $('c-ph').onclick=()=>{pcar=ecar;carBy(pcar)?.photo?$('df').showModal():choose()};
-function openCar(c){$('c-tyre').value=c?.tyre||'';$('c-tyre2').value=c?.tyre2||'';$('c-diff').checked=!!c?.tyre2;showDiff();vquit();vauto={};$('fc').classList.toggle('vstep',!c);$('c-fuel').value=c?.fuel||'';$('c-gear').value=c?.gear||'';$('c-drive').value=c?.drive||'';$('c-vol').value=volText(c?.vol);showFuel();ecar=c?.id||null;$('fch').textContent=c?_t('Автомобіль'):_t('Додати авто');$('delcar').hidden=!c;$('delcar').textContent=c?.owner&&c.members.length>1?_t('Прибрати авто зі свого гаража'):_t('Видалити авто і всі його записи');$('cerr').hidden=true;P=c?split(c):{brand:'',model:'',year:''};showP();$('c-plate').value=plateText(c?.plate||'');$('c-vin').value=c?.vin||'';vinCount();$('c-km').value=c?kmOf(c):'';showPh();$('dc').showModal()}
+let cwas=null;const carSnap=()=>JSON.stringify([P,...[...$('fc').querySelectorAll('input,select')].map(e=>e.type==='checkbox'?e.checked:e.value.trim())]);
+function openCar(c){$('c-tyre').value=c?.tyre||'';$('c-tyre2').value=c?.tyre2||'';$('c-diff').checked=!!c?.tyre2;showDiff();vquit();vauto={};$('fc').classList.toggle('vstep',!c);$('c-fuel').value=c?.fuel||'';$('c-gear').value=c?.gear||'';$('c-drive').value=c?.drive||'';$('c-vol').value=volText(c?.vol);showFuel();ecar=c?.id||null;$('fch').textContent=c?_t('Автомобіль'):_t('Додати авто');$('delcar').hidden=!c;$('delcar').textContent=c?.owner&&c.members.length>1?_t('Прибрати авто зі свого гаража'):_t('Видалити авто і всі його записи');$('cerr').hidden=true;P=c?split(c):{brand:'',model:'',year:''};showP();$('c-plate').value=plateText(c?.plate||'');$('c-vin').value=c?.vin||'';vinCount();$('c-km').value=c?kmOf(c):'';showPh();cwas=carSnap();$('dc').showModal()}
 // ---- дані за VIN: частину розшифровуємо самі, решту питаємо у відкритій базі NHTSA (добре знає авто для США, європейські погано)
 const WMI=`Audi:WAU WA1 WUA TRU|Volkswagen:WVW WVG WV1 WV2 WV3 1VW 3VW|Skoda:TMB|Seat:VSS|Porsche:WP0 WP1|BMW:WBA WBS WBY WBX 5UX 5YM 4US|Mini:WMW|Mercedes-Benz:WDB WDD WDC WDF W1K W1N W1V WMX 4JG 55S VSA|Smart:WME|Ford:WF0 NM0 X9F|Opel:W0L W0V|Renault:VF1 X7L|Dacia:UU1|Peugeot:VF3 VR3|Citroën:VF7 VR7|DS:VR1|Fiat:ZFA|Alfa Romeo:ZAR|Lancia:ZLA|Ferrari:ZFF|Lamborghini:ZHW|Maserati:ZAM|Volvo:YV1 YV4 LYV|Saab:YS3|Land Rover:SAL|Jaguar:SAJ|Nissan:SJN VSK JN1 JN8|Infiniti:JNK|Toyota:SB1 VNK NMT JTD JTE JTM JTN JTB|Lexus:JTH JTJ|Honda:SHH SHS JHM JHL|Hyundai:NLH TMA KMH|Kia:U5Y U6Y KNA KNE KNC KND|Chevrolet:KL1|SsangYong:KPT KPB|Mazda:JMZ JM1|Mitsubishi:JMB JA3 JA4|Subaru:JF1 JF2|Suzuki:JSA TSM|Tesla:5YJ 7SA XP7 LRW|MG:LSJ SDP|BYD:LGX LC0|Chery:LVV|ВАЗ / Lada:XTA`.split('|').map(x=>{const [b,w]=x.split(':');return [b,w.split(' ')]});
 // група VW: символи 7 і 8 це код моделі; де код спільний, пропонуємо варіанти
@@ -885,7 +888,7 @@ $('f-new').onclick=()=>{choose();$('df').close()};
 $('f-del').onclick=()=>{const id=pcar,c=carBy(id),was=c?.photo;$('df').close();if(!was)return;delete c.photo;save();draw();toast(_t('Фото прибрано'),()=>{const c=carBy(id);if(c)c.photo=was})};
 $('cars').onclick=e=>{const b=e.target.closest('[data-c]');if(b)goCar(b.dataset.c)};
 // закрити запис; якщо щось змінили, дати це повернути
-const recQuit=()=>{if($('dr').open){const d=snap()!==was0?recNow():null;$('dr').close();if(d)toast(_t('Запис не збережено'),()=>setTimeout(()=>{openRec(d);was0=''}))}};
+const recQuit=()=>{if($('dr').open){const d=snap()!==was0?recNow():null;$('dr').close();if(d)unsaved(()=>setTimeout(()=>{openRec(d);was0=''}))}};
 document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{tpQuit();if($('dc').open){vquit();$('dc').close()}if($('dn').open)$('dn').close();recQuit();say('perr','');say('pok','');go(b.dataset.go);if(view==='profile')admCheck();const u=mode==='in'&&Cloud.user();if(view==='profile'&&u&&!u.emailVerified)u.reload().then(draw).catch(()=>{})});
 $('now').onclick=async e=>{if(e.target.closest('.more')){spec=!spec;specY=PAGE.y;draw();$('now').querySelector('.more').focus({preventScroll:true});return}if(e.target.closest('.oib'))return oilOpen();if(e.target.closest('.tpb'))return tpOpen();if(e.target.closest('.edc'))return openCar(car());if(e.target.closest('.sw'))return;const b=e.target.closest('.vin');if(!b)return go('car');if(!b.dataset.vin)return openCar(car());await copy(b.dataset.vin)?toast(_t('VIN-код скопійовано'),null,false,2000):toast(_t('Не вдалося скопіювати VIN-код'))};
 // відкриті технічні дані згортає лише свайп угору (або стрілка). Свайп вниз вікна не чіпає, а сторінку гортає, як завжди.
@@ -1039,7 +1042,8 @@ const swipeDown=(d,shut)=>{let g=null,busy=null;
 swipeDown($('tpd'),()=>$('tpd').close());
 $('addpart').onclick=()=>partRow().focus();
 $('fr').oninput=()=>{total();$('rerr').hidden=true};
-document.querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>b.closest('dialog').close());
+document.querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>{const d=b.closest('dialog');d===$('dr')?recQuit():d.close()});
+$('dr').addEventListener('cancel',e=>{if(e.target===$('dr')){e.preventDefault();recQuit()}});
 $('list').onclick=e=>{const b=e.target.closest('[data-r]');if(!b)return;const r=S.recs.find(x=>x.id===b.dataset.r);openRec({edit:r.id,parts:r.parts,v:r,files:r.files})};
 // страхування: дата і подія для календаря телефона (сайт сам не може нагадати, коли він закритий)
 const plusYear=s=>{const [y,m,d]=s.split('-').map(Number),x=new Date(y+1,m-1,d);if(x.getMonth()!==m-1)x.setDate(0);return iso(x)};
@@ -1071,12 +1075,13 @@ $('fo').onsubmit=e=>{e.preventDefault();const c=carBy(ocar),d=oilNow(),n={...c?.
   if(v||s||l)n[k]={...v&&{v},...s&&{s},...l&&{l}}}
  Object.keys(n).length?c.oil=n:delete c.oil;save();owas=oilSnap();$('do').close();draw();saved(_t('Збережено'))};
 // закрили, не зберігши: даємо повернутися до введеного
-$('do').addEventListener('close',()=>{if($('fo').hidden||oilSnap()===owas)return;const d=oilNow(),id=ocar;toast(_t('Дані про оливи не збережено'),()=>setTimeout(()=>oilOpen(id,d)))});
+$('do').addEventListener('close',()=>{if($('fo').hidden||oilSnap()===owas)return;const d=oilNow(),id=ocar;unsaved(()=>setTimeout(()=>oilOpen(id,d)))});
 swipeDown($('do'),()=>$('do').close());
-let icar=null;
-const openIns=()=>{const c=car();if(!c)return;icar=c.id;const again=insDue(c);$('i-end').value=c.ins?(again?plusYear(c.ins):c.ins):'';$('ihint').textContent=again?_t('Дату поставлено на рік уперед. Звірте її з новим полісом.'):_t('Дату закінчення вказано в полісі. За 10 днів до неї додаток почне нагадувати.');$('i-del').hidden=!c.ins;$('ierr').hidden=true;$('di').showModal()};
-$('fi').onsubmit=e=>{e.preventDefault();const v=$('i-end').value,c=carBy(icar);if(!v)return fail('ierr',_t('Оберіть дату'),'i-end');if(c){c.ins=v;save()}$('di').close();draw();saved(_t('Дату страхування збережено'))};
-$('i-del').onclick=()=>{const id=icar,c=carBy(id),was=c?.ins;$('di').close();if(!was)return;delete c.ins;save();draw();toast(_t('Дату страхування прибрано'),()=>{const c=carBy(id);if(c)c.ins=was})};
+let icar=null,iwas=null;
+const openIns=()=>{const c=car();if(!c)return;icar=c.id;const again=insDue(c);$('i-end').value=c.ins?(again?plusYear(c.ins):c.ins):'';$('ihint').textContent=again?_t('Дату поставлено на рік уперед. Звірте її з новим полісом.'):_t('Дату закінчення вказано в полісі. За 10 днів до неї додаток почне нагадувати.');$('i-del').hidden=!c.ins;$('ierr').hidden=true;iwas=$('i-end').value;$('di').showModal()};
+$('di').addEventListener('close',()=>{if(iwas!==null&&$('i-end').value!==iwas)unsaved()});
+$('fi').onsubmit=e=>{e.preventDefault();const v=$('i-end').value,c=carBy(icar);if(!v)return fail('ierr',_t('Оберіть дату'),'i-end');if(c){c.ins=v;save()}iwas=null;$('di').close();draw();saved(_t('Дату страхування збережено'))};
+$('i-del').onclick=()=>{const id=icar,c=carBy(id),was=c?.ins;iwas=null;$('di').close();if(!was)return;delete c.ins;save();draw();toast(_t('Дату страхування прибрано'),()=>{const c=carBy(id);if(c)c.ins=was})};
 const insIcs=c=>{const [y,m,d]=c.ins.split('-').map(Number),day=iso(new Date(y,m-1,d-INS)).replace(/-/g,''),t=s=>s.replace(/[\\;,]/g,'\\$&').replace(/\s+/g,' '),name=c.name+(c.plate?', '+plateText(c.plate):'');
  return ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Odo//UK','METHOD:PUBLISH','BEGIN:VEVENT',`UID:ins-${c.id}-${c.ins}@odo`,'DTSTAMP:'+new Date().toISOString().replace(/[-:]|\.\d+/g,''),`DTSTART:${day}T100000`,`DTEND:${day}T103000`,
   'SUMMARY:'+t(_t('Поновити страхування: ')+name),'DESCRIPTION:'+t(_L`Поліс діє до ${dmy(c.ins)}. Після поновлення введіть нову дату в Odo.`),'BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+t(_t('Поновити страхування')),'TRIGGER:PT0M','END:VALARM','END:VEVENT','END:VCALENDAR']
@@ -1095,7 +1100,7 @@ $('fn').onsubmit=e=>{e.preventDefault();const text=$('n-text').value.trim(),c=ca
 $('n-del').onclick=()=>{$('n-text').value=nwas;$('dn').close();delNote(ncar,nedit)};
 const delNote=(id,nid)=>{const c=carBy(id),was=c?.notes?.find(n=>n.id===nid);if(!was)return;c.notes=c.notes.filter(n=>n.id!==was.id);save();draw();toast(_t('Нотатку видалено'),()=>{const c=carBy(id);if(c)c.notes=[...c.notes||[],was]})};
 // закрили, не зберігши: даємо повернутися до тексту
-$('dn').addEventListener('close',()=>{const v=$('n-text').value,id=nedit,cid=ncar;if(v.trim()&&v!==nwas)toast(_t('Нотатку не збережено'),()=>setTimeout(()=>{ncar=cid;openNote(id,v)}))});
+$('dn').addEventListener('close',()=>{const v=$('n-text').value,id=nedit,cid=ncar;if(v.trim()!==nwas.trim())unsaved(()=>setTimeout(()=>{ncar=cid;openNote(id,v)}))});
 $('next').onclick=e=>{const b=e.target.closest('[data-done]');if(!b)return;const r=S.recs.find(x=>x.id===b.dataset.done);r.ndone=true;save();draw();toast(_t('Нагадування прибрано'),()=>{const x=S.recs.find(x=>x.id===r.id);if(x)delete x.ndone})};
 // ---- документи до запису. att = список у відкритій формі, fmem = самі файли за цей сеанс, у запис іде лише опис
 const fmem=new Map(),FMAX=5e6,FCNT=10;let fbusy=0,recsOk=false;
@@ -1238,16 +1243,16 @@ $('fc').onsubmit=e=>{e.preventDefault();if($('fc').classList.contains('vstep'))r
  for(const [t,k] of [[tyre,'c-tyre'],[tyre2,'c-tyre2']])if(t===null)return fail('cerr',_t('Розмір шин має бути такого вигляду: 205/55 R16'),k);
  if(tyre2&&!tyre)return fail('cerr',_t('Введіть розмір передніх шин'),'c-tyre');if(diff&&tyre&&!tyre2)return fail('cerr',_t('Введіть розмір задніх шин або зніміть позначку'),'c-tyre2');if(tyre2===tyre)tyre2='';
  const n={name:(P.brand+' '+P.model).trim(),tyre,tyre2,...P,fuel:$('c-fuel').value,vol,gear:$('c-fuel').value==='Електро'?'':$('c-gear').value,drive:$('c-drive').value,plate:pt,vin,km:int($('c-km').value)};
- const ex=ecar&&carBy(ecar);if(ecar&&!ex){$('dc').close();draw();return toast(_t('Цього авто вже немає у вашому гаражі'))}
+ const ex=ecar&&carBy(ecar);if(ecar&&!ex){cwas=null;$('dc').close();draw();return toast(_t('Цього авто вже немає у вашому гаражі'))}
  if(ex)Object.assign(ex,n);else{n.id=uid();if(S.cars.length&&S.cars.every(c=>c.pos>=0))n.pos=Math.max(...S.cars.map(c=>c.pos))+1;S.cars.push(n);S.cur=n.id;view='car'}
- save();$('dc').close();draw();saved(_t('Збережено'))};
+ save();cwas=null;$('dc').close();draw();saved(_t('Збережено'))};
 const delCar=id=>{const oc=S.cars.filter(c=>c.id===id),or=S.recs.filter(r=>r.car===id),cur=S.cur;S.cars=S.cars.filter(c=>c.id!==id);S.recs=S.recs.filter(r=>r.car!==id);view='garage';save();dropFiles([...or,...oc].flatMap(r=>r.files||[]));draw();toast(_t('Авто видалено'),()=>{S.cars=S.cars.concat(oc).sort(byPos);S.recs=S.recs.concat(or);S.cur=cur})};
 // спільне авто: виходимо, а історія лишається іншим водіям. Останній водій стирає його зовсім
 async function leaveCar(id){const c=shOf(id);if(!c)return;const rest=c.members.filter(m=>m!==myId()),own=c.owner===myId();
  if(!confirm(!rest.length?_L`Видалити ${c.name} і всю історію назавжди?`:own?_L`Прибрати ${c.name} зі свого гаража? Уся історія залишиться іншому водієві. Новий власник: ${nameOf(c,rest[0])}`:_L`Прибрати ${c.name} зі свого гаража? Історія разом із вашими записами залишиться власнику.`))return;
  toast(_t('Прибираю…'));try{await Cloud.leave(id);view='garage';draw();toast(_t('Авто прибрано з гаража'))}catch(e){toast(shWhy(e))}}
-$('dc').addEventListener('close',()=>document.body.append($('toast')));
-$('delcar').onclick=()=>{$('dc').close();shOf(ecar)?leaveCar(ecar):delCar(ecar)};
+$('dc').addEventListener('close',()=>{document.body.append($('toast'));if(cwas!==null&&carSnap()!==cwas)unsaved()});
+$('delcar').onclick=()=>{cwas=null;$('dc').close();shOf(ecar)?leaveCar(ecar):delCar(ecar)};
 // ---- водії спільного авто
 const shWhy=e=>e?.code==='permission-denied'?_t('База ще не дозволяє спільні авто або доступ забрали. Оновіть додаток і спробуйте ще раз'):e?.code==='gone'?_t('Цього авто вже немає у вашому гаражі'):_t('Не вдалося. Перевірте інтернет і спробуйте ще раз');
 const inv=v=>{try{if(v)localStorage.setItem('svc-inv',JSON.stringify(v));return JSON.parse(localStorage.getItem('svc-inv'))||{}}catch(e){return {}}};
@@ -1273,7 +1278,7 @@ $('tcopy').onclick=async()=>say('tend',await copy($('tcode').textContent)?_t('К
 $('tshare').onclick=()=>navigator.share({text:_L`Приєднуйтеся до мого авто в Odo. Відкрийте ${location.origin+location.pathname}, натисніть «+» у гаражі, потім «У мене є код від іншого водія» і введіть код ${$('tcode').textContent}`}).catch(()=>{});
 const mergeAsk=t=>confirm(_L`У вас уже є ${t.name}. Обʼєднати його історію зі спільним авто? Ваші записи перейдуть туди, а друге таке авто зникне з гаража.`);
 $('tmerge').onclick=()=>{const c=shOf(dcar),t=c&&twin(c);if(t&&mergeAsk(t))drvDo(async()=>{await Cloud.merge(t.id,c.id);$('dt').close();toast(_t('Історію обʼєднано'))})};
-$('vcode').onclick=()=>{if(mode!=='in')return toast(_t('Стане доступно, коли створите акаунт'));vquit();$('dc').close();$('j-code').value='';say('jerr','');$('dj').showModal();$('j-code').focus()};
+$('vcode').onclick=()=>{if(mode!=='in')return toast(_t('Стане доступно, коли створите акаунт'));vquit();cwas=null;$('dc').close();$('j-code').value='';say('jerr','');$('dj').showModal();$('j-code').focus()};
 $('fj').onsubmit=e=>{e.preventDefault();say('jerr','');const code=latin($('j-code').value).replace(/[^A-Z0-9]/g,'');if(code.length!==8)return fail('jerr',_t('У коді має бути 8 символів'),'j-code');
  busy($('jgo'),async()=>{const id=await Cloud.join(code);
   for(let i=0;i<100&&!(shOf(id)&&Cloud.fresh(id));i++)await new Promise(r=>setTimeout(r,100));
@@ -1344,14 +1349,16 @@ $('pa').onsubmit=e=>e.preventDefault();
 $('p-ver').onclick=e=>{say('perr','');busy(e.target,()=>Cloud.verify()).then(()=>say('pok',_t('Лист надіслано')),x=>say('perr',why(x)))};
 const needAcc=f=>()=>mode==='in'?f():toast(_t('Стане доступно, коли створите акаунт'));
 const newMail=()=>{const m=$('m-mail').value.trim();return m.toLowerCase()===Cloud.user().email.toLowerCase()?'':m};
-$('s-name').onclick=needAcc(()=>{const u=Cloud.user();$('m-name').value=u.displayName||'';$('m-mail').value=u.email;$('m-pass').value='';$('m-more').hidden=true;say('merr','');$('dm').showModal()});
+let mwas=null;const mSnap=()=>$('m-name').value.trim()+'\n'+$('m-mail').value.trim();
+$('dm').addEventListener('close',()=>{if(mwas!==null&&mSnap()!==mwas)unsaved()});
+$('s-name').onclick=needAcc(()=>{const u=Cloud.user();$('m-name').value=u.displayName||'';$('m-mail').value=u.email;$('m-pass').value='';$('m-more').hidden=true;say('merr','');mwas=mSnap();$('dm').showModal()});
 $('m-mail').oninput=()=>$('m-more').hidden=!newMail();
 $('fm').onsubmit=e=>{e.preventDefault();say('merr','');const u=Cloud.user(),n=$('m-name').value.trim(),raw=$('m-mail').value.trim(),m=newMail(),p=$('m-pass').value;
  if(!n)return fail('merr',_t('Введіть імʼя'),'m-name');if(!raw)return fail('merr',_t('Введіть пошту'),'m-mail');if(!$('m-mail').validity.valid)return fail('merr',_t('Перевірте адресу пошти'),'m-mail');
  $('m-more').hidden=!m;if(m&&!p)return fail('merr',_t('Введіть пароль, щоб змінити пошту'),'m-pass');
  busy($('m-go'),async()=>{const ren=n!==(u.displayName||'');if(ren){await Cloud.rename(n);draw()}
   if(m){await Cloud.changeMail(m,p);try{localStorage.setItem('svc-mail',JSON.stringify({uid:u.uid,mail:m,t:Date.now()}))}catch(x){}}
-  $('m-pass').value='';$('dm').close();draw();if(m)toast(_t('Лист надіслано на ')+m);else if(ren)saved(_t('Імʼя збережено'))})
+  $('m-pass').value='';mwas=null;$('dm').close();draw();if(m)toast(_t('Лист надіслано на ')+m);else if(ren)saved(_t('Імʼя збережено'))})
  .catch(x=>say('merr',/invalid-credential|wrong-password/.test(x?.code)?_t('Неправильний пароль'):x?.code==='auth/email-already-in-use'?_t('Цю пошту вже має інший акаунт'):why(x)))};
 // після підтвердження нової пошти старий сеанс закінчується: перевіряємо, коли людина повертається з листа
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&mode==='in'&&waitMail()&&!dlgOpen())Cloud.refresh()?.then(draw,()=>{})});
