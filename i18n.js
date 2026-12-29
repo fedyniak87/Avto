@@ -88,7 +88,7 @@ window.DICT={uk:{"Підвіска і кермо":"Підвіска"},en:{
  "Збільшення": "Zoom",
  "Посуньте фото пальцем, збільште двома пальцями або повзунком": "Drag the photo with a finger, zoom with two fingers or the slider",
  "Спробувати ще раз": "Try again",
- "Оливи та обʼєми": "Oils and capacities",
+ "Оливи та обʼєми при заміні": "Oil change types and volumes",
  "Дані є в інструкції до авто, у розділі про рідини та обʼєми заправки. Порожні рядки можна пропустити.": "You’ll find these in the owner’s manual, in the section on fluids and capacities. You can leave any field empty.",
  "напр. ": "e.g. ",
  "Редуктор": "Reduction gear",
