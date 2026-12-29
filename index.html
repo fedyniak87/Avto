@@ -963,7 +963,14 @@ let pull=null;
  // після кожного перемальовування готуємо сусідів заново, коли телефон вільний
  const soon=()=>{clearTimeout(tm);tm=setTimeout(()=>{if(t0||pull||fin||dlgOpen())return soon();if(can())build();else drop()},250)};
  pages=()=>{if(kit)kit.cur=null;soon()};
- const at=(x,ms)=>{T.style.transition=ms?`transform ${ms}ms cubic-bezier(.22,.7,.25,1)`:'none';T.style.transform=`translate3d(${x}px,0,0)`};
+ let X=0,fly=null;const tr=x=>`translate3d(${x}px,0,0)`,at=x=>{fly?.cancel();fly=null;X=x;T.style.transform=tr(x)};
+ // доїзд, як у фотогалереї iPhone (заміряно з запису екрана): стрічка підхоплює швидкість пальця v (px/мс) і плавно згасає,
+ // відстань спадає як A·e^(-t/100)+B·e^(-t/30). Кадри рахуємо наперед, щоб рух ішов без участі скрипту. Повертає тривалість
+ const glide=(to,v)=>{const r=X-to,k=Math.sign(r),d=Math.abs(r),u=Math.min(d/30,Math.max(0,-v*k)),B=(u-d/100)/(1/30-1/100),A=d-B,K=[];let t=0,y=d;
+  for(;y>.4&&t<1200;t+=16){y=A*Math.exp(-t/100)+B*Math.exp(-t/30);K.push({transform:tr(to+k*y)})}
+  at(to);if(K.length<2)return 0;K.push({transform:tr(to)});const ms=(K.length-1)*16;fly=T.animate(K,{duration:ms});return ms};
+ // де стрічка зараз насправді, посеред доїзду
+ const here=()=>fly?new DOMMatrix(getComputedStyle(T).transform).m41:X;
  const side=d=>{pull.d=d;for(const k of [1,-1]){const e=kit[k].e;e.hidden=k!==d;e.style.transform=`translateX(${k*(PAGE.w+GAP)}px)`}};
  const start=d=>{if(kit?.cur!==car().id)build();const p=pull=pane();p.y=PAGE.y;p.was=N.was;
   p.k.querySelector('#q').value=$('q').value;p.k.querySelector('#ft').value=$('ft').value;p.e.style.setProperty('--nt',document.documentElement.style.getPropertyValue('--nt'));
@@ -976,21 +983,23 @@ let pull=null;
   goCar(kit[p.d].id);p.e.remove();
   // стрічку прибираємо, коли фото в новій шапці вже готове, щоб воно не блимнуло
   const done=()=>{if(fin)hide()};fin=setTimeout(done,300);const i=N.querySelector('img');(i?.decode?i.decode().catch(()=>{}):Promise.resolve()).then(()=>requestAnimationFrame(done))};
- const leave=ok=>{const p=pull;if(!p||end)return;p.ok=ok&&S.cars.some(c=>c.id===kit[p.d].id);T.offsetWidth;at(p.ok?-p.d*(PAGE.w+GAP):0,280);end=setTimeout(clean,290)};
+ const leave=(ok,v=0)=>{const p=pull;if(!p||end)return;p.ok=ok&&S.cars.some(c=>c.id===kit[p.d].id);if(p.ok){const n=S.cars.findIndex(c=>c.id===kit[p.d].id);[...$('dots').children].forEach((e,i)=>e.classList.toggle('on',i===n))}end=setTimeout(clean,glide(p.ok?-p.d*(PAGE.w+GAP):0,v)+10)};
  const move=e=>{if(!t0)return;if(e.touches.length>1){off();leave(false);return}
   const q=XY(e.touches[0]),x=q.x-t0.x,y=q.y-t0.y;
   if(!t0.on){if(Math.abs(y)>8&&Math.abs(y)>=Math.abs(x)){off();return}if(Math.abs(x)<8||Math.abs(x)<1.3*Math.abs(y))return;t0.on=true;t0.x+=Math.sign(x)*8;if(!calm())start(x<0?1:-1)}
   if(e.cancelable)e.preventDefault();const v=q.x-t0.x;t0.p.push([e.timeStamp,v]);if(t0.p.length>6)t0.p.shift();
   if(!pull)return;const d=v<0?1:-1;if(v&&d!==pull.d)side(d);at(v)};
  const up=e=>{const t=t0;off();if(!t?.on)return;const v=XY(e.changedTouches[0]).x-t.x,[a,b]=t.p[0],s=(v-b)/Math.max(1,e.timeStamp-a),w=PAGE.w;
-  const ok=e.type==='touchend'&&(Math.abs(v)>w/3&&s*v>=-.1*Math.abs(v)||Math.abs(v)>24&&s*Math.sign(v)>.25);
-  if(pull)leave(ok);else if(ok)goCar(next(v<0?1:-1))};
+  const ok=e.type==='touchend'&&(Math.abs(v)>w/(t.grab?2:3)&&s*v>=-.1*Math.abs(v)||Math.abs(v)>24&&s*Math.sign(v)>.25);
+  if(pull)leave(ok,s);else if(ok)goCar(next(v<0?1:-1))};
  // слухаємо саме елемент під пальцем: сторінка може перемалюватися посеред жесту, і далі події приходять лише йому
  const L=[['touchmove',move],['touchend',up],['touchcancel',up]],off=()=>{if(t0)for(const [n,f] of L)t0.el.removeEventListener(n,f);t0=null};
  // від самого краю екрана не ловимо: там системний жест «назад». Поле пошуку, поки в ньому друкують, теж: там палець рухає курсор
- document.addEventListener('touchstart',e=>{off();if(end)clean();if(fin)hide();if(pull){leave(false);return}const q=XY(e.touches[0]),el=e.target;
+ // дотик посеред доїзду ловить стрічку там, де вона є, і далі її веде палець
+ document.addEventListener('touchstart',e=>{off();let g=0;if(end){g=here()-X;clean()}if(fin)hide();if(pull){leave(false);return}const q=XY(e.touches[0]),el=e.target;
   if(view!=='car'||S.cars.length<2||e.touches.length!==1||q.x<=20||q.x>=PAGE.w-20||el.closest?.('dialog,#nav,#toast,#notes .cbox')||el===$('q')&&el===document.activeElement)return;
-  t0={...q,el,p:[[e.timeStamp,0]]};for(const [n,f] of L)el.addEventListener(n,f,{passive:false})},{passive:true});
+  t0={...q,el,p:[[e.timeStamp,0]]};for(const [n,f] of L)el.addEventListener(n,f,{passive:false});
+  if(Math.abs(g)>4&&can()){t0.on=t0.grab=true;t0.x-=g;t0.p[0][1]=g;start(g<0?1:-1);at(g)}},{passive:true});
  // iPhone дозволяє зупинити прокрутку, лише коли непасивний слухач висить ще до дотику
  for(const e of [N,P])e.addEventListener('touchmove',()=>{},{passive:false})}
 // свайп вправо = «Назад». on: де ловимо жест, box: що відʼїжджає, live: чи доречно зараз, back: сама дія,
