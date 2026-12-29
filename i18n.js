@@ -99,7 +99,6 @@ window.DICT={uk:{"Підвіска і кермо":"Підвіска"},en:{
  "Імʼя та пошта": "Name and email",
  "Пароль для підтвердження": "Password to confirm",
  "На нову пошту прийде лист. Натисніть у ньому посилання, а потім увійдіть з новою поштою. До того часу діє стара.": "We’ll send an email to the new address. Tap the link in it, then sign in with the new email. Until then the old one works.",
- "Зникнуть акаунт, усі авто й записи. Повернути їх буде неможливо.": "Your account, all cars and all records will be deleted. This can’t be undone.",
  "Видалити акаунт назавжди": "Delete account permanently",
  "Пошук": "Search",
  "Змінити імʼя або пошту": "Change name or email",
@@ -166,7 +165,6 @@ window.DICT={uk:{"Підвіска і кермо":"Підвіска"},en:{
  "Додати": "Add",
  "Видалити авто: ": "Delete car: ",
  "Видалити": "Delete",
- " фото: ": " photo: ",
  "Завантажую, потрібен інтернет…": "Loading, internet needed…",
  "Тут будуть ваші авто. Натисніть «+» внизу, щоб додати перше.": "Your cars will be here. Tap “+” below to add the first one.",
  "Акаунта ще немає. Створіть його, щоб записи зберігалися.": "No account yet. Create one so your records are saved.",
@@ -380,7 +378,6 @@ window.DICT={uk:{"Підвіска і кермо":"Підвіска"},en:{
  "Додано: ": "Added by: ",
  "Спільне авто, водії": "Shared car, drivers",
  "Поділитися авто з іншим водієм": "Share the car with another driver",
- "Відкрити": "Open",
  ". Змінити запис може лише той, хто його вніс, або власник авто": ". Only the person who added it or the car’s owner can change it",
  "Цього авто вже немає у вашому гаражі": "This car is no longer in your garage",
  "Прибрати авто зі свого гаража": "Remove the car from my garage",
@@ -446,5 +443,5 @@ window._L=(p,...v)=>_t(p.reduce((a,x,i)=>a+'{'+(i-1)+'}'+x)).replace(/\{(\d)\}/g
 // написи самої сторінки; викликається один раз, поки на ній ще немає записів людини
 if(LANG!=='uk'){const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);
  for(let n;n=w.nextNode();){const s=n.data.trim();if(s&&!/^(STYLE|SCRIPT)$/.test(n.parentNode.tagName))n.data=n.data.replace(s,()=>_t(s))}
- for(const a of ['placeholder','aria-label'])document.querySelectorAll('['+a+']').forEach(e=>e.setAttribute(a,_t(e.getAttribute(a))));
+ for(const a of ['placeholder','aria-label','alt'])document.querySelectorAll('['+a+']').forEach(e=>e.setAttribute(a,_t(e.getAttribute(a))));
  document.title=_t(document.title)}
