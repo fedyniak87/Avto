@@ -218,10 +218,21 @@ input,select.f,textarea{width:100%;min-height:46px;padding:9px 12px;border:1px s
 <div id="unver"><p class="mut">Пошту ще не підтверджено. Відкрийте лист від нас і натисніть посилання, перевірте також «Спам».</p><button type="button" id="p-ver" class="txt">Надіслати лист ще раз</button></div><button type="button" id="s-pass">Змінити пароль</button></div>
 <div class="box" id="theme" role="radiogroup" aria-labelledby="thl"><b id="thl">Тема</b><div class="seg"><button type="button" role="radio" data-th="dark"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg>Темна</button><button type="button" role="radio" data-th="light"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></svg>Світла</button></div></div>
 <div class="rows pickrows" id="langrow" style="margin-bottom:16px"><button type="button" id="s-lang" aria-haspopup="dialog"><b>Мова</b><span></span></button></div>
+<div class="rows" id="faqrow"><button type="button" id="s-faq"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.83 16.03A9.85 9.85 0 1 1 7.97 20.1L1.6 22.35ZM9.4 9a3.15 3.15 0 1 1 3.7 3.1h-.55V14"/><circle cx="12.55" cy="16.4" r="1" fill="currentColor" stroke="none"/></svg><b>Часті запитання і відповіді</b><span>›</span></button></div>
 <div class="rows" id="admrow" hidden><button id="s-adm"><b>Адмін-панель</b><span>›</span></button></div>
 <p id="perr" class="err" role="alert" hidden></p><p id="pok" class="ok" role="status" hidden></p>
 <button type="button" id="p-out" style="width:100%"></button>
 <button type="button" id="s-del" style="width:100%;margin-top:12px;color:var(--hot)">Видалити акаунт</button></section>
+<style>
+#s-faq svg{flex:none;width:28px;height:28px;stroke-width:1.6;color:var(--link)}#s-faq b{flex:1;line-height:1.3}#s-faq span{color:var(--mut)}
+[data-page=faq] .head{display:flex;justify-content:space-between;align-items:center;gap:12px}[data-page=faq] .head h1{font-size:28px}[data-page=faq] .head button{flex:none}
+#faq h2{margin:26px 0 12px}#faq h2:first-child{margin-top:4px}#faq .rows{margin:0}#faq details{display:block;padding:0;min-height:0}
+#faq summary{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 16px;min-height:54px;font-weight:600;line-height:1.35;cursor:pointer;list-style:none}#faq summary::-webkit-details-marker{display:none}#faq summary:focus-visible{outline-offset:-3px}
+#faq summary span{color:var(--ink)}#faq summary svg{flex:none;width:18px;height:12px;stroke:var(--mut);transition:transform .2s}#faq [open]>summary svg{transform:rotate(180deg)}
+#faq .an{padding:0 16px 16px;display:grid;gap:8px;line-height:1.5;color:var(--mut);overflow-wrap:anywhere}#faq ul{margin:0;padding-left:20px;display:grid;gap:6px}
+@media(prefers-reduced-motion:reduce){#faq summary svg{transition:none}}
+</style>
+<section data-page="faq" hidden><div class="head"><h1>Часті запитання</h1><button type="button" id="faqx">Назад</button></div><div id="faq"></div></section>
 <section data-page="admin" hidden><div class="head"><h1>Адмін-панель</h1></div>
 <p id="admerr" class="err" role="alert" hidden></p>
 <div class="rows" id="admsum"></div><h2 id="admh" style="font-size:18px;margin:4px 0 10px" hidden>Скільки авто в людей</h2><div class="rows" id="admcars"></div>
@@ -419,6 +430,7 @@ input[type=date]{appearance:none;-webkit-appearance:none;text-align:left}
 <p id="derr" class="err" role="alert" hidden></p>
 <button type="button" id="p-del" style="color:var(--hot)">Видалити акаунт назавжди</button></form></dialog>
 <script src="i18n.js"></script>
+<script src="faq.js"></script>
 <script src="tyres.js"></script>
 <script src="cloud.js"></script>
 <script>
@@ -633,7 +645,7 @@ function draw(){
  if(view==='car'&&!c)view='garage';
  const wait=mode==='in'&&!ready;
  document.querySelectorAll('[data-page]').forEach(x=>x.hidden=x.dataset.page!==view);
- const tab={car:'garage',admin:'profile'}[view]||view;
+ const tab={car:'garage',admin:'profile',faq:'profile'}[view]||view;
  document.querySelectorAll('[data-go]').forEach(b=>b.dataset.go===tab?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
  navTo(tab);
  $('add').disabled=wait;$('add').classList.toggle('off',view!=='car');$('addcar').disabled=wait;$('addcar').classList.toggle('off',view!=='garage');$('demo').hidden=!S.demo||view!=='garage';
@@ -995,7 +1007,7 @@ swipeBack($('dr'),()=>$('fr'),()=>$('dr').open,()=>recQuit());
 // нотатка: незбережений текст повертає кнопка в повідомленні, як і після «Закрити»
 swipeBack($('dn'),()=>$('fn'),()=>$('dn').open,()=>$('dn').close(),$('n-text'));
 // Профіль повертає туди, звідки прийшли, адмін-панель у Профіль
-swipeBack(document,()=>document.querySelector(`[data-page=${view}]`),()=>(view==='profile'||view==='admin')&&(mode==='in'||mode==='demo')&&!dlgOpen(),()=>{say('perr','');say('pok','');go(view==='admin'?'profile':fromV)});
+swipeBack(document,()=>document.querySelector(`[data-page=${view}]`),()=>['profile','admin','faq'].includes(view)&&(mode==='in'||mode==='demo')&&!dlgOpen(),()=>{say('perr','');say('pok','');go(view==='profile'?fromV:'profile')});
 $('q').oninput=$('ft').onchange=()=>drawList(byDate(recs()));
 // звіт у PDF: бібліотеку й шрифти вантажимо лише тоді, коли звіт справді потрібен. Поширення вимагає окремого натискання, тому спершу готуємо файл
 let gfile=null,grun=0,glib=null;
@@ -1419,6 +1431,11 @@ async function admLoad(){if(admBusy)return;admBusy=true;const btn=$('adm-re');bt
   $('admh').hidden=!L.length;$('admcars').innerHTML=[...by].sort((a,b)=>a[0]-b[0]).map(([n,k])=>row(n?n+_t(' авто'):_t('Без авто'),_t('Людей: ')+fmt(k))).join('')}
  catch(e){say('admerr',_t('Не вдалося завантажити. Перевірте інтернет і спробуйте ще раз'))}
  finally{admBusy=false;btn.disabled=false;btn.textContent=_t('Оновити')}}
+// часті запитання: тексти у faq.js, малюємо, коли сторінку відкрили вперше
+const faqA=t=>{let h='',u=0;for(const l of t.split('\n')){const li=l.startsWith('- ');if(li!==!!u){h+=li?'<ul>':'</ul>';u=li}h+=li?`<li>${esc(l.slice(2))}</li>`:`<p>${esc(l)}</p>`}return h+(u?'</ul>':'')};
+$('s-faq').onclick=()=>{if(!$('faq').firstChild)$('faq').innerHTML=FAQ.map(([c,L])=>`<h2>${esc(c)}</h2><div class="rows">${L.map(([q,a])=>`<details><summary><span>${esc(q)}</span><svg viewBox="0 0 24 16" aria-hidden="true"><path d="M4 4l8 8 8-8"/></svg></summary><div class="an">${faqA(a)}</div></details>`).join('')}</div>`).join('');
+ say('perr','');say('pok','');$('faq').querySelectorAll('[open]').forEach(d=>d.open=false);go('faq')};
+$('faqx').onclick=()=>go('profile');
 $('s-adm').onclick=()=>{go('admin');admLoad()};
 $('adm-re').onclick=admLoad;
 $('s-pass').onclick=needAcc(()=>busy($('s-pass'),()=>Cloud.reset(Cloud.user().email)).then(()=>toast(_t('Лист для зміни пароля надіслано на вашу пошту')),x=>toast(why(x))));
