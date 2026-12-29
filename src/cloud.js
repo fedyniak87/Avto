@@ -38,7 +38,12 @@ async function commit(ops,size=400){const all=[];
 let kc=new Map(),kr=new Map(),recStops=new Map(),fresh=new Set(),hide=new Set(),named=new Set(),shown=false,shOk=false,shDone=false,emit=()=>{},listen=()=>{},reopen=()=>{};
 const META=new Set(['id','pos','owner','members','names','ord','via']);
 // поки авто є і в users, і в shared, переїзд не завершено: показуємо старе
-const vis=id=>kc.has(id)&&!hide.has(id)&&!known.cars.has(id);
+const vis=id=>kc.has(id)&&!hide.has(id)&&!known.cars.has(id)&&!forSale(kc.get(id));
+// передача новому власнику: копія авто в shared/{новий id} з полем sale={from,code,exp}. У гаражі її не показуємо,
+// поки покупець не прийме за кодом: тоді він стає єдиним водієм і власником, а продавець доступу до копії вже не має.
+// Записи в копії мають by:'prev' (попередній власник), змінити їх не можна
+const forSale=v=>v.includes('"sale":{'),CARF=['name','brand','model','year','plate','vin','fuel','vol','gear','drive','tyre','tyre2','km','oil','photo'];
+const newCode=()=>{const A='ABCDEFGHJKMNPQRSTUVWXYZ23456789';return [...crypto.getRandomValues(new Uint32Array(8))].map(x=>A[x%A.length]).join('')};
 const mine=()=>query(collection(db,'shared'),where('members','array-contains',me()));
 const myName=()=>auth.currentUser.displayName||'';
 const err=code=>Object.assign(Error(code),{code});
@@ -117,8 +122,34 @@ window.Cloud={
    hide.delete(id);listen(id);for(let i=0;i<100&&!(kc.has(id)&&fresh.has(id));i++)await new Promise(r=>setTimeout(r,100));
    if(!fresh.has(id))throw err('net');await dropPriv(id,recs,d.files)}
   finally{hide.delete(id);listen(id);emit()}},
- async invite(cid){const A='ABCDEFGHJKMNPQRSTUVWXYZ23456789',b=crypto.getRandomValues(new Uint32Array(8)),code=[...b].map(x=>A[x%A.length]).join(''),exp=Date.now()+864e5;
+ async invite(cid){const code=newCode(),exp=Date.now()+864e5;
   await lim(runTransaction(db,async t=>{t.set(doc(db,'invites',code),{car:cid,by:me(),exp:Timestamp.fromMillis(exp)})}));return {code,exp}},
+ // o = що ще передати: cost ціни, files документи до записів, shop майстерні. Нотатки, техпаспорт і страхування не йдуть ніколи
+ async sell(id,o){await settled();const u=me(),own=vis(id)?id:null;
+  for(const [k,v] of kc)if(forSale(v)&&JSON.parse(v).sale.from===id)await this.unsell(k,()=>{});
+  const s=await lim(getDocFromServer(own?sref(id):doc(col('cars'),id)));if(!s.exists())throw err('gone');const x=s.data();if(own&&x.owner!==u)throw err('permission-denied');
+  const recs=own?(await lim(getDocsFromServer(scol(id,'recs')))).docs.map(d=>({...d.data(),id:d.id})):await privRecs(id);
+  const cid=doc(collection(db,'shared')).id,code=newCode(),exp=Date.now()+864e5;
+  try{await lim(setDoc(sref(cid),{...Object.fromEntries(CARF.filter(k=>x[k]!==undefined).map(k=>[k,x[k]])),owner:u,members:[u],names:{},ord:{},sale:{from:id}}));
+   const out=recs.map(r=>({id:r.id,car:cid,by:'prev',date:r.date,km:r.km||0,type:r.type||'',title:r.title||'',parts:(r.parts||[]).map(p=>({name:p.name,price:o.cost?p.price:0})),work:o.cost?r.work||0:0,shop:o.shop?r.shop||'':'',
+    nkm:r.nkm||0,ndate:r.ndate||'',note:'',...(r.ndone?{ndone:true}:{}),...(o.files&&r.files?.length?{files:r.files}:{})}));
+   for(const r of out)for(const f of r.files||[])for(let i=0;i<f.n;i++){const d=await lim(getDoc(part(f.id,i,own)));if(d.exists())await lim(setDoc(part(f.id,i,cid),{d:d.data().d,by:u}),90000)}
+   await lim(commit(out.map(r=>[sref(cid,'recs',r.id),r]),10),60000);
+   await lim(runTransaction(db,async t=>{t.set(doc(db,'invites',code),{car:cid,by:u,exp:Timestamp.fromMillis(exp),sale:true,name:x.name||'',plate:x.plate||''});t.update(sref(cid),{sale:{from:id,code,exp}})}))}
+  catch(e){destroy(cid).catch(()=>{});throw e}
+  return {id:cid,code,exp}},
+ // чинна передача цього авто: {id копії, code, exp}
+ sale(id){for(const [k,v] of kc)if(forSale(v)){const s=JSON.parse(v).sale;if(s.from===id&&s.code)return {id:k,...s}}return null},
+ // копії вже не бачимо: покупець її прийняв
+ sold:cid=>lim(getDocFromServer(sref(cid))).then(()=>false,e=>{if(e?.code==='permission-denied')return true;throw e}),
+ // спершу гасимо код, тоді done() прибирає позначку з авто продавця, і лише потім стираємо копію
+ async unsell(cid,done){await lim(runTransaction(db,async t=>{const s=(await t.get(sref(cid))).data().sale;if(s.code)t.delete(doc(db,'invites',s.code));t.update(sref(cid),{sale:{from:s.from}})})).catch(e=>{throw e?.code==='permission-denied'?err('sold'):e});
+  done();await settled().catch(()=>{});await destroy(cid)},
+ // що це за код; null, якщо не діє
+ async peek(code){const x=(await lim(getDocFromServer(doc(db,'invites',code)))).data();return !x||x.exp.toMillis()<Date.now()?null:{sale:!!x.sale,name:x.name,plate:x.plate,mine:x.by===me()}},
+ async take(code){if(!shOk)reopen();const ref=doc(db,'invites',code),u=me();
+  return lim(runTransaction(db,async t=>{const i=await t.get(ref);if(!i.exists())throw err('code');const x=i.data();if(x.by===u)throw err('mine');if(x.exp.toMillis()<Date.now())throw err('code');
+   t.update(sref(x.car),{members:[u],owner:u,names:{[u]:myName()},ord:{},sale:deleteField(),via:code});t.delete(ref);return x.car}))},
  dropInvite:code=>deleteDoc(doc(db,'invites',code)).catch(()=>{}),
  async join(code){if(!shOk)reopen();const ref=doc(db,'invites',code),u=me();
   return lim(runTransaction(db,async t=>{const i=await t.get(ref);if(!i.exists())throw err('code');const x=i.data();

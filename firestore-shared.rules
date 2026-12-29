@@ -21,17 +21,26 @@
         && get(/databases/$(database)/documents/invites/$(now().via)).data.car == cid
         && get(/databases/$(database)/documents/invites/$(now().via)).data.exp > request.time; }
 
+      // новий власник приймає копію авто за кодом передачі: стає єдиним водієм, продавець доступу до неї більше не має
+      function takes() { return old().get('sale', null) != null && now().members == [me()] && now().owner == me() && !('sale' in now())
+        && now().names.keys().hasOnly([me()]) && now().diff(old()).affectedKeys().hasOnly(['members', 'names', 'owner', 'ord', 'sale', 'via'])
+        && get(/databases/$(database)/documents/invites/$(now().via)).data.car == cid
+        && get(/databases/$(database)/documents/invites/$(now().via)).data.sale == true
+        && get(/databases/$(database)/documents/invites/$(now().via)).data.exp > request.time; }
+
       allow read: if request.auth != null && me() in resource.data.members;
       allow create: if request.auth != null && now().owner == me() && now().members == [me()];
-      allow update: if request.auth != null && (edits() || removes() || leaves() || joins());
+      allow update: if request.auth != null && (edits() || removes() || leaves() || joins() || takes());
       allow delete: if request.auth != null && old().owner == me() && old().members == [me()];
 
       // запис змінює і стирає той, хто його вніс, або власник авто; «Зроблено» може натиснути будь-який водій
+      // by 'prev' = запис попереднього власника: створити його можна лише в копії для передачі, а змінити вже ніяк, крім «Зроблено»
       match /recs/{rid} {
         allow read: if driver();
-        allow create: if driver() && (now().by == me() || car().owner == me());
+        allow create: if driver() && (now().by == me() || car().owner == me())
+          && (now().by != 'prev' || car().get('sale', null) != null);
         allow update: if driver() && now().by == old().by
-          && (old().by == me() || car().owner == me() || now().diff(old()).affectedKeys().hasOnly(['ndone']));
+          && (old().by == me() || (car().owner == me() && old().by != 'prev') || now().diff(old()).affectedKeys().hasOnly(['ndone']));
         allow delete: if driver() && (old().by == me() || car().owner == me());
       }
       match /files/{fid} {
