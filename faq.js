@@ -29,7 +29,7 @@ window.FAQ={uk:[
 ['Що робить кнопка «Зроблено»?','Прибирає нагадування. Сам запис лишається в історії. Нову роботу внесіть окремим записом, щоб нагадування рахувалося від неї.'],
 ['Чи надсилає Odo сповіщення на телефон?','Ні, нагадування видно лише в самому Odo. Для страхування можна додати подію в календар телефона, і тоді нагадає календар.'],
 ['Як стежити за страхуванням?','На сторінці авто вкажіть, до якої дати діє поліс. За 10 днів до кінця Odo почне про це нагадувати.'],
-['Чому Odo рахує не той пробіг?','Odo бере найбільше число з даних авто та всіх записів. Якщо воно завелике, шукайте помилку в одному із записів або в даних авто. Щоб нагадування були точними, час від часу оновлюйте пробіг у даних авто.']]],
+['Чому Odo рахує не той пробіг?','Odo бере найбільше число з даних авто та всіх записів. Якщо воно завелике, шукайте помилку в одному із записів або в даних авто. Щоб нагадування були точними, час від часу оновлюйте пробіг: торкніться одометра на сторінці авто й прокрутіть барабан.']]],
 ['Спільний доступ',[
 ['Як вести одне авто вдвох?','На сторінці авто натисніть стрілку вгорі, у даних авто кнопку «Поділитися» біля значка свідоцтва, потім «Запросити водія», і надішліть код. Інша людина у своєму Odo натискає «+» у гаражі, далі «У мене є код від власника» і вводить його.\nРазом із власником авто можуть вести до 5 людей.'],
 ['Скільки діє код?','24 години і лише для однієї людини. Для наступної створіть новий.'],
@@ -86,7 +86,7 @@ window.FAQ={uk:[
 ['What does “Done” do?','It removes the reminder. The record stays in the history. Add the new work as a separate record so that the next reminder counts from it.'],
 ['Does Odo send notifications to my phone?','No, reminders only show inside Odo. For insurance, you can add an event to your phone’s calendar, and the calendar will remind you.'],
 ['How do I keep track of insurance?','On the car’s page, enter the date the policy ends. Odo starts reminding you 10 days before.'],
-['Why does Odo show the wrong mileage?','Odo takes the highest number from the car’s details and all records. If it’s too high, look for a typo in one of the records or in the car’s details. To keep reminders accurate, update the mileage in the car’s details from time to time.']]],
+['Why does Odo show the wrong mileage?','Odo takes the highest number from the car’s details and all records. If it’s too high, look for a typo in one of the records or in the car’s details. To keep reminders accurate, update the mileage from time to time: tap the odometer on the car’s page and spin the wheel.']]],
 ['Shared access',[
 ['How can two people keep one car?','On the car’s page, tap the arrow at the top, then the share button next to the certificate icon, then “Invite a driver”, and send the code. The other person taps “+” in their garage, then “I have a code from the owner”, and enters it.\nUp to 5 people can share a car, including the owner.'],
 ['How long does a code work?','24 hours, and for one person only. Create a new one for the next person.'],
