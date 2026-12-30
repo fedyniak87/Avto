@@ -1199,10 +1199,17 @@ const insCal=()=>{dl(new Blob([insIcs(car())],{type:'text/calendar;charset=utf-8
 // одометр у вікні. Крок 0 = теперішній пробіг, далі круглі десятки. Менше за найбільший пробіг у записах не поставити:
 // kmOf однаково взяв би число із запису
 let qcar=null,qwas=null;
+// тихе клацання механічного одометра. Звук дозволено лише після дотику, тож вмикаємо його, коли відкривають вікно.
+// ambient: не перебиває музику й мовчить, коли iPhone у беззвучному режимі
+const clack=(()=>{let x=null,b=null;const AC=window.AudioContext||window.webkitAudioContext;
+ return {on(){try{if(!x){if(!AC)return;if(navigator.audioSession)navigator.audioSession.type='ambient';x=new AC();const n=Math.round(x.sampleRate*.018),r=x.sampleRate;b=x.createBuffer(1,n,r);const d=b.getChannelData(0);
+   for(let i=0;i<n;i++){const t=i/r;d[i]=(Math.random()*2-1)*Math.exp(-t*900)*.6+Math.sin(2*Math.PI*1900*t)*Math.exp(-t*380)*.4}}if(x.state!=='running')x.resume()?.catch?.(()=>{})}catch(e){}},
+  off(){if(x?.state==='running')x.suspend().catch(()=>{})},
+  hit(){if(x?.state!=='running')return;const s=x.createBufferSource(),g=x.createGain();s.buffer=b;s.playbackRate.value=.94+Math.random()*.12;g.gain.value=.22;s.connect(g).connect(x.destination);s.start()}}})();
 // легкий поштовх під пальцем. Android: звичайна вібрація. iPhone її вебдодаткам не дає, а обхід через перемикач
 // діє лише на iOS 17.4–26.4: з 26.5 Apple лишила поштовх тільки для справжнього дотику до самого перемикача
 const tick=(()=>{let t=0,l=null;const sw='switch' in HTMLInputElement.prototype;
- return ()=>{const n=performance.now();if(n-t<40)return;t=n;if(navigator.vibrate)return void navigator.vibrate(12);if(!sw)return;
+ return ()=>{const n=performance.now();if(n-t<40)return;t=n;clack.hit();if(navigator.vibrate)return void navigator.vibrate(12);if(!sw)return;
   if(!l){l=document.createElement('label');l.innerHTML='<input type="checkbox" switch>';l.style.display='none';l.onclick=e=>e.stopPropagation();document.head.append(l)}l.click()}})();
 const KW=(()=>{const el=$('kwh'),H=60;let cur=0,min=0,lo=0,hi=0,pos=0,to=0,raf=0,last=0,g=null,wt=0,low=false,C=[],tk=0;
  const at=i=>i?Math.max(min,((i>0?Math.floor:Math.ceil)(cur/10)+i)*10):cur,lim=x=>Math.min(hi,Math.max(lo,x)),val=()=>at(lim(Math.round(pos)));
@@ -1218,10 +1225,10 @@ const KW=(()=>{const el=$('kwh'),H=60;let cur=0,min=0,lo=0,hi=0,pos=0,to=0,raf=0
  const step=n=>{let dt=Math.min(50,n-last);last=n;for(;dt>0;dt-=4){const r=to-pos;pos+=r*(1-Math.exp(-Math.min(4,dt)/(110+Math.min(1,Math.abs(r)/4)*390)))}
   if(Math.abs(to-pos)<.004){pos=to;raf=0}else raf=requestAnimationFrame(step);draw()};
  const roll=t=>{to=lim(Math.round(t));stop();if(calm()){pos=to;return draw()}last=performance.now();raf=requestAnimationFrame(step)};
- el.onpointerdown=e=>{if(g||e.button)return;const left=raf?to-pos:0;stop();el.setPointerCapture(e.pointerId);const y=XY(e).y;g={id:e.pointerId,y,p:pos,left,m:[[e.timeStamp,y]],on:false}};
+ el.onpointerdown=e=>{if(g||e.button)return;clack.on();const left=raf?to-pos:0;stop();el.setPointerCapture(e.pointerId);const y=XY(e).y;g={id:e.pointerId,y,p:pos,left,m:[[e.timeStamp,y]],on:false}};
  el.onpointermove=e=>{if(e.pointerId!==g?.id)return;const y=XY(e).y;if(!g.on){if(Math.abs(y-g.y)<4)return;g.on=true;g.y=y}
   const x=g.p-(y-g.y)/H;pos=lim(x);if(x!==pos){low=x<lo;g.p=pos;g.y=y}else if(pos>lo)low=false;g.m.push([e.timeStamp,y]);while(g.m.length>2&&e.timeStamp-g.m[0][0]>90)g.m.shift();draw()};
- el.onpointerup=el.onpointercancel=e=>{if(e.pointerId!==g?.id)return;const q=g;g=null;
+ el.onpointerup=el.onpointercancel=e=>{if(e.pointerId!==g?.id)return;clack.on();const q=g;g=null;
   if(!q.on)return roll(pos);// дотик без руху лише зупиняє цифри
   const [t0,y0]=q.m[0],[t1,y1]=q.m[q.m.length-1],v=e.type!=='pointerup'||t1<=t0||e.timeStamp-t1>80?0:-(y1-y0)/(t1-t0)/H;let far=v*600*(1+Math.abs(v)*80);// швидший змах розганяє цифри більше, ніж пропорційно
   // кілька змахів поспіль розганяють цифри ще дужче, щоб швидко дійти до далекого числа
@@ -1230,8 +1237,8 @@ const KW=(()=>{const el=$('kwh'),H=60;let cur=0,min=0,lo=0,hi=0,pos=0,to=0,raf=0
  el.onkeydown=e=>{const n={ArrowUp:-1,ArrowLeft:-1,ArrowDown:1,ArrowRight:1,PageUp:-10,PageDown:10}[e.key];if(!n)return;e.preventDefault();roll((raf?to:Math.round(pos))+n)};
  return {val,stop,set(c){stop();clearTimeout(wt);g=null;cur=kmOf(c);min=Math.min(cur,Math.max(0,...recsOf(c).map(r=>okKm(r.km))));lo=cur===min?0:Math.floor(min/10)-Math.ceil(cur/10);low=false;pos=tk=0;
   const n=Math.min(7,Math.max(6,String(cur+5e3).length));hi=Math.floor((10**n-1)/10)-Math.floor(cur/10);el.innerHTML='<b><i></i><i></i></b>'.repeat(n)+`<u>${_t('км')}</u>`;C=[...el.querySelectorAll('b')].map(b=>({e:b.children}));el.setAttribute('aria-valuemin',min);el.setAttribute('aria-valuemax',at(hi));draw()}}})();
-$('odo').onclick=()=>{const c=car();if(!c||c.sold)return;qcar=c.id;KW.set(c);qwas=KW.val();noToast();$('dq').showModal()};
-$('dq').addEventListener('close',()=>{KW.stop();if(qwas!==null&&KW.val()!==qwas)reopen('dq',()=>carBy(qcar))});
+$('odo').onclick=()=>{const c=car();if(!c||c.sold)return;qcar=c.id;KW.set(c);qwas=KW.val();noToast();clack.on();$('dq').showModal()};
+$('dq').addEventListener('close',()=>{KW.stop();clack.off();if(qwas!==null&&KW.val()!==qwas)reopen('dq',()=>carBy(qcar))});
 $('fq').onsubmit=e=>{e.preventDefault();const v=KW.val(),c=carBy(qcar),ch=v!==qwas;qwas=null;$('dq').close();if(!c||!ch)return;c.km=v;save();draw();saved(_t('Пробіг оновлено'))};
 $('ins').onclick=e=>{if(e.target.closest('[data-ins]'))openIns();else if(e.target.closest('[data-cal]'))insCal()};
 let nedit=null,ncar=null,nwas='';
