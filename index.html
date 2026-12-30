@@ -444,7 +444,7 @@ input[type=date]{appearance:none;-webkit-appearance:none;text-align:left}
 #kwh{display:flex;justify-content:center;align-items:center;gap:4px;height:148px;touch-action:none;cursor:grab;border-radius:14px}
 #kwh b{position:relative;flex:0 1 44px;height:60px;overflow:hidden;border-radius:8px;font-size:34px;line-height:60px;text-align:center;color:#fff;background:linear-gradient(#05080c,#343c46 48%,#1a2028 52%,#05080c)}
 #kwh b::after{content:"";position:absolute;inset:0;border-radius:8px;background:linear-gradient(#05080ce6,#05080c00 30%,#05080c00 70%,#05080ce6);box-shadow:inset 0 0 0 1px #0008}
-#kwh i{position:absolute;inset:0;font-style:normal;will-change:transform}#kwh u{margin-left:7px;text-decoration:none;font-weight:700;font-size:18px}#dq form{gap:14px}#khint{text-align:center;min-height:42px}
+#kwh>*{pointer-events:none}#kwh i{position:absolute;inset:0;font-style:normal;will-change:transform}#kwh u{margin-left:7px;text-decoration:none;font-weight:700;font-size:18px}#dq form{gap:14px}#khint{text-align:center;min-height:42px}
 </style>
 <dialog id="dq" class="sheet" aria-labelledby="qh"><form id="fq" novalidate><div class="top"><h2 id="qh">Актуальний пробіг</h2><button type="button" data-x>Закрити</button></div>
 <div id="kwh" role="slider" tabindex="0" aria-labelledby="qh"></div><p id="khint" class="mut"></p>
@@ -1225,14 +1225,18 @@ const KW=(()=>{const el=$('kwh'),H=60;let cur=0,min=0,lo=0,hi=0,pos=0,to=0,raf=0
  const step=n=>{let dt=Math.min(50,n-last);last=n;for(;dt>0;dt-=4){const r=to-pos;pos+=r*(1-Math.exp(-Math.min(4,dt)/(110+Math.min(1,Math.abs(r)/4)*390)))}
   if(Math.abs(to-pos)<.004){pos=to;raf=0}else raf=requestAnimationFrame(step);draw()};
  const roll=t=>{to=lim(Math.round(t));stop();if(calm()){pos=to;return draw()}last=performance.now();raf=requestAnimationFrame(step)};
- el.onpointerdown=e=>{if(g||e.button)return;clack.on();const left=raf?to-pos:0;stop();el.setPointerCapture(e.pointerId);const y=XY(e).y;g={id:e.pointerId,y,p:pos,left,m:[[e.timeStamp,y]],on:false}};
+ // iPhone часом не повідомляє, що палець відпустили. Тому новий дотик завжди перехоплює барабан, а кінець жесту ловимо й запасними подіями нижче
+ el.onpointerdown=e=>{if(g&&!e.isPrimary||e.button)return;clack.on();const left=raf?to-pos:0;stop();try{el.setPointerCapture(e.pointerId)}catch(_){}const y=XY(e).y;g={id:e.pointerId,y,p:pos,left,m:[[e.timeStamp,y]],on:false}};
  el.onpointermove=e=>{if(e.pointerId!==g?.id)return;const y=XY(e).y;if(!g.on){if(Math.abs(y-g.y)<4)return;g.on=true;g.y=y}
   const x=g.p-(y-g.y)/H;pos=lim(x);if(x!==pos){low=x<lo;g.p=pos;g.y=y}else if(pos>lo)low=false;g.m.push([e.timeStamp,y]);while(g.m.length>2&&e.timeStamp-g.m[0][0]>90)g.m.shift();draw()};
- el.onpointerup=el.onpointercancel=e=>{if(e.pointerId!==g?.id)return;clack.on();const q=g;g=null;
+ const fin=e=>{if(!g)return;clack.on();const q=g;g=null;
   if(!q.on)return roll(pos);// дотик без руху лише зупиняє цифри
-  const [t0,y0]=q.m[0],[t1,y1]=q.m[q.m.length-1],v=e.type!=='pointerup'||t1<=t0||e.timeStamp-t1>80?0:-(y1-y0)/(t1-t0)/H;let far=v*600*(1+Math.abs(v)*80);// швидший змах розганяє цифри більше, ніж пропорційно
+  const [t0,y0]=q.m[0],[t1,y1]=q.m[q.m.length-1],v=/cancel|vis/.test(e.type)||t1<=t0||e.timeStamp-t1>80?0:-(y1-y0)/(t1-t0)/H;let far=v*600*(1+Math.abs(v)*80);// швидший змах розганяє цифри більше, ніж пропорційно
   // кілька змахів поспіль розганяють цифри ще дужче, щоб швидко дійти до далекого числа
   if(far*q.left>0&&Math.abs(far)>2)far+=Math.sign(far)*Math.abs(q.left);far=Math.max(-2500,Math.min(2500,far));roll(pos+far)};
+ el.onpointerup=el.onpointercancel=el.onlostpointercapture=e=>{if(e.pointerId===g?.id)fin(e)};
+ for(const n of ['touchend','touchcancel'])document.addEventListener(n,e=>{if(g&&!e.touches.length)fin(e)},{passive:true});
+ document.addEventListener('visibilitychange',e=>{if(document.hidden)fin(e)});
  el.addEventListener('wheel',e=>{e.preventDefault();stop();pos=lim(pos+(e.deltaMode?e.deltaY:e.deltaY/H));draw();clearTimeout(wt);wt=setTimeout(()=>{if(!g&&!raf)roll(pos)},120)},{passive:false});
  el.onkeydown=e=>{const n={ArrowUp:-1,ArrowLeft:-1,ArrowDown:1,ArrowRight:1,PageUp:-10,PageDown:10}[e.key];if(!n)return;e.preventDefault();roll((raf?to:Math.round(pos))+n)};
  return {val,stop,set(c){stop();clearTimeout(wt);g=null;cur=kmOf(c);min=Math.min(cur,Math.max(0,...recsOf(c).map(r=>okKm(r.km))));lo=cur===min?0:Math.floor(min/10)-Math.ceil(cur/10);low=false;pos=tk=0;
