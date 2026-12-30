@@ -1210,6 +1210,7 @@ $('fy').onsubmit=e=>{e.preventDefault();const c=carBy(ycar);if(!c)return $('dy')
 $('dy').addEventListener('close',()=>{if($('fy').hidden||tySnap()===ywas)return;const d=[$('c-tyre').value,$('c-tyre2').value,$('c-diff').checked],id=ycar;unsaved(()=>setTimeout(()=>tyOpen(id,d)))});
 swipeDown($('dy'),()=>$('dy').close());
 swipeDown($('dq'),()=>$('dq').close());
+swipeDown($('dt'),()=>$('dt').close());
 let icar=null,iwas=null;
 const openIns=()=>{const c=car();if(!c)return;icar=c.id;const again=insDue(c);$('i-end').value=c.ins?(again?plusYear(c.ins):c.ins):'';$('ihint').textContent=again?_t('Дату поставлено на рік уперед. Звірте її з новим полісом.'):_t('Дату закінчення вказано в полісі. За 10 днів до неї додаток почне нагадувати.');$('i-del').hidden=!c.ins;$('ierr').hidden=true;iwas=$('i-end').value;noToast();$('di').showModal()};
 $('di').addEventListener('close',()=>{if(iwas!==null&&$('i-end').value!==iwas)reopen('di',()=>carBy(icar))});
