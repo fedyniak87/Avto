@@ -112,9 +112,9 @@ label .plin input{flex:1;min-height:0;border:0;border-radius:0;outline:0;backgro
 /* свайп униз у гаражі: кружечок оновлення */
 #ptr{position:absolute;z-index:1;top:-38px;left:0;right:0;height:32px;display:grid;place-items:center;color:var(--link);opacity:0;visibility:hidden;pointer-events:none;transition:opacity .25s,visibility .25s}#ptr.see{visibility:visible}#ptr.go{opacity:1}#ptr svg{width:28px;height:28px;stroke-width:2.4;rotate:var(--r,0deg)}#ptr.go svg{animation:ptr .9s linear infinite}#ptr.go .hd{display:none}@keyframes ptr{to{transform:rotate(360deg)}}
 .ptp{position:relative}.ptp>:is(.head,#cars,#ptr){translate:0 var(--ps,0px)}.ptp:not(.drag)>:is(.head,#cars){transition:translate .3s cubic-bezier(.3,.7,.2,1)}.ptp:not(.drag)>#ptr{transition:translate .3s cubic-bezier(.3,.7,.2,1),opacity .25s,visibility .25s}
-#cars.sort .cbox{transition:transform .2s ease-out}#cars.sort .lift{z-index:2;transition:none}#cars.sort .lift.drop{transition:transform .18s ease-out}.lift>.car{box-shadow:0 14px 34px #0009}
+html.hold{overflow:hidden;overscroll-behavior:none}#cars.sort .cbox{transition:transform .2s ease-out;will-change:transform}#cars.sort .lift{z-index:2;transition:none}#cars.sort .lift.drop{transition:transform .18s ease-out}.lift>.car{box-shadow:0 14px 34px #0009}
 /* фото займає праву частину картки або шапки, лівий край плавно зникає у фоні */
-.ph{position:absolute;object-fit:cover;-webkit-mask-image:linear-gradient(90deg,#0000,#0003 14%,#000b 32%,#000 48%);mask-image:linear-gradient(90deg,#0000,#0003 14%,#000b 32%,#000 48%)}.car .ph{top:0;right:0;width:54%;height:100%}
+.ph{position:absolute;object-fit:cover;-webkit-mask-image:linear-gradient(90deg,#0000,#0003 14%,#000b 32%,#000 48%);mask-image:linear-gradient(90deg,#0000,#0003 14%,#000b 32%,#000 48%)}.car .ph{top:0;right:0;width:54%;height:100%;pointer-events:none;-webkit-user-drag:none}
 .car .d{position:relative;display:grid;align-content:center;width:58%;min-height:156px;padding:16px 0 16px 16px}.car .n{display:grid;justify-items:start;gap:8px;margin-bottom:10px}
 .car .n b{font-size:21px;line-height:1.2;font-weight:800;overflow-wrap:anywhere;color:var(--link)}.car .w{display:block;margin-top:4px;font-size:15px}
 .empty{padding:20px 0}
@@ -647,7 +647,7 @@ const dl=(b,name)=>{const u=URL.createObjectURL(b),a=document.createElement('a')
 // чи телефон уміє поширити саме ці файли
 const canShare=F=>{try{return !!navigator.share&&navigator.canShare({files:F})}catch(e){return false}};
 async function copy(t){try{await navigator.clipboard.writeText(t);return true}catch(e){const i=document.createElement('textarea');i.value=t;i.readOnly=true;i.style.cssText='position:fixed;top:0;opacity:0';document.body.append(i);i.select();let ok=false;try{ok=document.execCommand('copy')}catch(e){}i.remove();return ok}}
-const pic=c=>c.photo?`<img class="ph" src="${esc(c.photo)}" alt="">`:'';
+const pic=c=>c.photo?`<img class="ph" src="${esc(c.photo)}" alt="" draggable="false">`:'';
 const when=({r,left})=>[r.nkm?(left>0?_L`через ${fmt(left)} км`:_L`пора: пробіг ${fmt(r.nkm)} км уже минув`):'',r.ndate?(r.ndate<=iso(new Date())?_t('термін минув '):_t('до '))+dmy(r.ndate):''].filter(Boolean).join(', ');
 // відкрите вікно авто лежить над сторінкою, тому повідомлення показуємо в ньому, інакше його не видно
 // ok: «Збережено» зеленим посередині й лише на 2 секунди; решта повідомлень, зокрема з «Повернути», видна 7 секунд
@@ -1478,24 +1478,30 @@ $('fj').onsubmit=e=>{e.preventDefault();say('jerr','');const code=latin($('j-cod
 // порядок авто: c.pos; авто без нього стоять у кінці
 const byPos=(a,b)=>(a.pos??1e9)-(b.pos??1e9);
 // утримання картки в гаражі 0,4 с, далі тягнемо вище або нижче. Поки moving, draw не чіпає картки
-{const G=$('cars');let p=null,tm=0,raf=0,mute=0;
+// На Android браузер під час утримання може забрати жест собі (прокрутка, меню або перетягування фото) і надіслати pointercancel,
+// хоча палець ще на екрані. Тому за пальцем ідемо через touch-події, а pointercancel піднятої картки не зупиняє
+{const G=$('cars'),AND=/Android/.test(navigator.userAgent);let p=null,tm=0,raf=0,mute=0,fr=0;
+ const soon=()=>{if(!fr)fr=requestAnimationFrame(()=>{fr=0;if(p?.on)place()})},mine=e=>[...e.touches].find(t=>t.identifier===p.t)||e.touches[0];
  const place=()=>{const {b,i,R,gap}=p,d=p.y-p.y0+PAGE.y-p.s0,top=R[i].top+d,bot=R[i].bottom+d,h=R[i].height+gap;let to=i;
   p.L.forEach((x,j)=>{if(j===i)return;const m=(R[j].top+R[j].bottom)/2,up=j>i&&bot>m,dn=j<i&&top<m;if(up)to=Math.max(to,j);if(dn)to=Math.min(to,j);x.style.transform=up?`translateY(${-h}px)`:dn?`translateY(${h}px)`:''});
   p.to=to;b.style.transform=`translateY(${d}px) scale(1.03)`};
  // біля верхнього або нижнього краю екрана сторінка гортається сама
  const auto=()=>{if(!p?.on)return;const a=90-p.y,z=p.y-(PAGE.h-130),v=a>0?-a:z>0?z:0;if(v){const was=PAGE.y;PAGE.y=was+Math.max(-14,Math.min(14,v/6));if(PAGE.y!==was)place()}raf=requestAnimationFrame(auto)};
  const lift=()=>{const L=[...G.querySelectorAll('.cbox')],i=L.indexOf(p.b);if(i<0||L.length<2||G.querySelector('.sw')){p=null;return}
-  const R=L.map(BOX);Object.assign(p,{on:true,L,i,to:i,R,gap:R[1].top-R[0].bottom,y0:p.y,s0:PAGE.y});moving=true;G.classList.add('sort');p.b.classList.add('lift');try{p.b.setPointerCapture(p.id)}catch(x){}navigator.vibrate?.(15);place();auto()};
+  const R=L.map(BOX);Object.assign(p,{on:true,L,i,to:i,R,gap:R[1].top-R[0].bottom,y0:p.y,s0:PAGE.y});moving=true;if(AND)document.documentElement.classList.add('hold');G.classList.add('sort');p.b.classList.add('lift');try{p.b.setPointerCapture(p.id)}catch(x){}navigator.vibrate?.(15);place();auto()};
  G.addEventListener('pointerdown',e=>{mute=0;if(p||moving||e.button||!e.isPrimary)return;const b=e.target.closest('.cbox');if(!b||e.target.closest('.del'))return;p={b,id:e.pointerId,...XY(e)};clearTimeout(tm);tm=setTimeout(lift,400)});
- G.addEventListener('pointermove',e=>{if(!p||e.pointerId!==p.id)return;if(!p.on){if(Math.hypot(XY(e).x-p.x,XY(e).y-p.y)>8){clearTimeout(tm);p=null}return}e.stopPropagation();p.y=XY(e).y;place()},true);
- const end=e=>{if(!p||e.pointerId!==p.id)return;clearTimeout(tm);const q=p;p=null;if(!q.on)return;cancelAnimationFrame(raf);mute=Date.now()+500;
-  const {b,i,R,L}=q,to=e.type==='pointercancel'?i:q.to;if(to===i)L.forEach(x=>{if(x!==b)x.style.transform=''});
+ G.addEventListener('touchstart',e=>{if(p&&p.t===undefined)p.t=e.changedTouches[0].identifier},{passive:true});
+ G.addEventListener('pointermove',e=>{if(!p||e.pointerId!==p.id)return;if(!p.on){if(Math.hypot(XY(e).x-p.x,XY(e).y-p.y)>8){clearTimeout(tm);p=null}return}e.stopPropagation();p.y=XY(e).y;soon()},true);
+ const end=e=>{if(!p||e.pointerId!==p.id||p.on&&e.type==='pointercancel'&&e.pointerType==='touch')return;fin()};
+ const fin=()=>{clearTimeout(tm);if(p.on)place();const q=p;p=null;if(!q.on)return;cancelAnimationFrame(raf);document.documentElement.classList.remove('hold');mute=Date.now()+500;
+  const {b,i,R,L}=q,to=q.to;if(to===i)L.forEach(x=>{if(x!==b)x.style.transform=''});
   b.classList.add('drop');b.style.transform=`translateY(${to>i?R[to].bottom-R[i].bottom:R[to].top-R[i].top}px)`;
   setTimeout(()=>{moving=false;G.was='';G.classList.remove('sort');if(to!==i){const ids=L.map(x=>x.querySelector('[data-c]').dataset.c);ids.splice(to,0,ids.splice(i,1)[0]);
    S.cars.forEach(c=>{const n=ids.indexOf(c.id);c.pos=n<0?ids.length:n});S.cars.sort(byPos);save()}draw()},190)};
  addEventListener('pointerup',end);addEventListener('pointercancel',end);
  // без цього телефон гортав би сторінку або відкривав меню картинки замість перетягування
- G.addEventListener('touchmove',e=>{if(moving&&e.cancelable)e.preventDefault()},{passive:false});
+ G.addEventListener('touchmove',e=>{if(!moving)return;if(e.cancelable)e.preventDefault();if(p?.on){p.y=XY(mine(e)).y;soon()}},{passive:false});
+ for(const n of ['touchend','touchcancel'])G.addEventListener(n,e=>{if(p?.on&&![...e.touches].some(t=>t.identifier===p.t))fin()},{passive:true});
  G.addEventListener('contextmenu',e=>{if(p||moving)e.preventDefault()});G.addEventListener('dragstart',e=>e.preventDefault());
  addEventListener('click',e=>{if(Date.now()<mute){mute=0;e.stopImmediatePropagation();e.preventDefault()}},true)}
 // свайп картки в гаражі або нотатки: вліво показує «Видалити», вправо або дотик деінде ховає
