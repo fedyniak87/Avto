@@ -601,7 +601,8 @@ let recO='',auto=true;// recO: розгорнутий в історії запи
 const put=(id,html)=>{const e=$(id);if(e.was!==html)e.innerHTML=e.was=html};
 const MAN='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.5 3.5-7 8-7s8 2.5 8 7"/></svg>';
 const byRow=(c,x)=>c?.owner&&x.by?`<span class="by">${MAN}<span>${esc(_t('Додано: ')+nameOf(c,x.by))}</span></span>`:'';
-const kmOf=c=>Math.max(c?.km||0,...recsOf(c).map(r=>r.km)),kmNow=()=>kmOf(car());
+// пробіг має щонайбільше 7 цифр; більше число могло зберегтися помилково ще до обмеження, і його не враховуємо
+const KMAX=9999999,okKm=n=>n<=KMAX?n:0,kmOf=c=>Math.max(okKm(c?.km),...recsOf(c).map(r=>okKm(r.km))),kmNow=()=>kmOf(car());
 // нові зверху; дати у вигляді 2026-12-28 можна порівнювати як звичайні рядки
 const byDate=a=>a.sort((a,b)=>a.date<b.date?1:a.date>b.date?-1:b.km-a.km);
 const sum=a=>a.reduce((s,r)=>s+cost(r),0),cnt=(n,a,b,c)=>n+' '+(n%10===1&&n%100!==11?a:n%10>1&&n%10<5&&(n%100<12||n%100>14)?b:c);
@@ -1143,6 +1144,8 @@ const swipeDown=(d,shut)=>{let g=null,busy=null;
  d.addEventListener('touchmove',()=>{},{passive:false});d.addEventListener('close',clean)};
 swipeDown($('tpd'),()=>$('tpd').close());
 $('addpart').onclick=()=>partRow().focus();
+// у полях пробігу лише цифри, не більше семи
+for(const i of ['r-km','r-nkm','c-km'])$(i).addEventListener('input',e=>{const t=e.target,v=t.value.replace(/\D/g,'').slice(0,7);if(v!==t.value)t.value=v});
 $('fr').oninput=e=>{if(e.target.id==='r-title')growT();total();$('rerr').hidden=true};
 document.querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>{const d=b.closest('dialog');d===$('dr')?recQuit():d.close()});
 $('dr').addEventListener('cancel',e=>{if(e.target===$('dr')){e.preventDefault();recQuit()}});
@@ -1220,8 +1223,8 @@ const KW=(()=>{const el=$('kwh'),H=60;let cur=0,min=0,lo=0,hi=0,pos=0,to=0,raf=0
   if(far*q.left>0&&Math.abs(far)>2)far+=Math.sign(far)*Math.abs(q.left);far=Math.max(-2500,Math.min(2500,far));roll(pos+far)};
  el.addEventListener('wheel',e=>{e.preventDefault();stop();pos=lim(pos+(e.deltaMode?e.deltaY:e.deltaY/H));draw();clearTimeout(wt);wt=setTimeout(()=>{if(!g&&!raf)roll(pos)},120)},{passive:false});
  el.onkeydown=e=>{const n={ArrowUp:-1,ArrowLeft:-1,ArrowDown:1,ArrowRight:1,PageUp:-10,PageDown:10}[e.key];if(!n)return;e.preventDefault();roll((raf?to:Math.round(pos))+n)};
- return {val,stop,set(c){stop();clearTimeout(wt);g=null;cur=kmOf(c);min=Math.min(cur,Math.max(0,...recsOf(c).map(r=>r.km||0)));lo=cur===min?0:Math.floor(min/10)-Math.ceil(cur/10);low=false;pos=0;
-  const n=Math.max(6,String(cur+5e3).length);hi=Math.floor((10**n-1)/10)-Math.floor(cur/10);el.innerHTML='<b><i></i><i></i></b>'.repeat(n)+`<u>${_t('км')}</u>`;C=[...el.querySelectorAll('b')].map(b=>({e:b.children}));el.setAttribute('aria-valuemin',min);el.setAttribute('aria-valuemax',at(hi));draw()}}})();
+ return {val,stop,set(c){stop();clearTimeout(wt);g=null;cur=kmOf(c);min=Math.min(cur,Math.max(0,...recsOf(c).map(r=>okKm(r.km))));lo=cur===min?0:Math.floor(min/10)-Math.ceil(cur/10);low=false;pos=0;
+  const n=Math.min(7,Math.max(6,String(cur+5e3).length));hi=Math.floor((10**n-1)/10)-Math.floor(cur/10);el.innerHTML='<b><i></i><i></i></b>'.repeat(n)+`<u>${_t('км')}</u>`;C=[...el.querySelectorAll('b')].map(b=>({e:b.children}));el.setAttribute('aria-valuemin',min);el.setAttribute('aria-valuemax',at(hi));draw()}}})();
 $('odo').onclick=()=>{const c=car();if(!c||c.sold)return;qcar=c.id;KW.set(c);qwas=KW.val();noToast();$('dq').showModal()};
 $('dq').addEventListener('close',()=>{KW.stop();if(qwas!==null&&KW.val()!==qwas)reopen('dq',()=>carBy(qcar))});
 $('fq').onsubmit=e=>{e.preventDefault();const v=KW.val(),c=carBy(qcar),ch=v!==qwas;qwas=null;$('dq').close();if(!c||!ch)return;c.km=v;save();draw();saved(_t('Пробіг оновлено'))};
