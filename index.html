@@ -1199,10 +1199,15 @@ const insCal=()=>{dl(new Blob([insIcs(car())],{type:'text/calendar;charset=utf-8
 // одометр у вікні. Крок 0 = теперішній пробіг, далі круглі десятки. Менше за найбільший пробіг у записах не поставити:
 // kmOf однаково взяв би число із запису
 let qcar=null,qwas=null;
-const KW=(()=>{const el=$('kwh'),H=60;let cur=0,min=0,lo=0,hi=0,pos=0,to=0,raf=0,last=0,g=null,wt=0,low=false,C=[];
+// легкий поштовх під пальцем. Android: звичайна вібрація. iPhone її вебдодаткам не дає, а обхід через перемикач
+// діє лише на iOS 17.4–26.4: з 26.5 Apple лишила поштовх тільки для справжнього дотику до самого перемикача
+const tick=(()=>{let t=0,l=null;const sw='switch' in HTMLInputElement.prototype;
+ return ()=>{const n=performance.now();if(n-t<40)return;t=n;if(navigator.vibrate)return void navigator.vibrate(12);if(!sw)return;
+  if(!l){l=document.createElement('label');l.innerHTML='<input type="checkbox" switch>';l.style.display='none';l.onclick=e=>e.stopPropagation();document.head.append(l)}l.click()}})();
+const KW=(()=>{const el=$('kwh'),H=60;let cur=0,min=0,lo=0,hi=0,pos=0,to=0,raf=0,last=0,g=null,wt=0,low=false,C=[],tk=0;
  const at=i=>i?Math.max(min,((i>0?Math.floor:Math.ceil)(cur/10)+i)*10):cur,lim=x=>Math.min(hi,Math.max(lo,x)),val=()=>at(lim(Math.round(pos)));
  // десятки їдуть за пальцем, а старша цифра зрушує разом із ними лише на переході з 9 на 0, як у механічному одометрі
- const draw=()=>{const p=Math.floor(pos),f=pos-p,a=at(p),b=f?at(p+1):a;
+ const draw=()=>{const m=Math.round(pos);if(m!==tk){tk=m;tick()}const p=Math.floor(pos),f=pos-p,a=at(p),b=f?at(p+1):a;
   C.forEach((c,k)=>{const j=10**(C.length-1-k),x=Math.floor(a/j),d=Math.floor(b/j)-x,w=x+(j===1&&d===10?0:d*f),n=Math.floor(w),q=w-n;
    if(c.n!==n%10){c.n=n%10;c.e[0].textContent=c.n;c.e[1].textContent=(c.n+1)%10}
    if(c.q!==q){c.q=q;c.e[0].style.transform=`translateY(${-q*100}%)`;c.e[1].style.transform=`translateY(${(1-q)*100}%)`}});
@@ -1223,7 +1228,7 @@ const KW=(()=>{const el=$('kwh'),H=60;let cur=0,min=0,lo=0,hi=0,pos=0,to=0,raf=0
   if(far*q.left>0&&Math.abs(far)>2)far+=Math.sign(far)*Math.abs(q.left);far=Math.max(-2500,Math.min(2500,far));roll(pos+far)};
  el.addEventListener('wheel',e=>{e.preventDefault();stop();pos=lim(pos+(e.deltaMode?e.deltaY:e.deltaY/H));draw();clearTimeout(wt);wt=setTimeout(()=>{if(!g&&!raf)roll(pos)},120)},{passive:false});
  el.onkeydown=e=>{const n={ArrowUp:-1,ArrowLeft:-1,ArrowDown:1,ArrowRight:1,PageUp:-10,PageDown:10}[e.key];if(!n)return;e.preventDefault();roll((raf?to:Math.round(pos))+n)};
- return {val,stop,set(c){stop();clearTimeout(wt);g=null;cur=kmOf(c);min=Math.min(cur,Math.max(0,...recsOf(c).map(r=>okKm(r.km))));lo=cur===min?0:Math.floor(min/10)-Math.ceil(cur/10);low=false;pos=0;
+ return {val,stop,set(c){stop();clearTimeout(wt);g=null;cur=kmOf(c);min=Math.min(cur,Math.max(0,...recsOf(c).map(r=>okKm(r.km))));lo=cur===min?0:Math.floor(min/10)-Math.ceil(cur/10);low=false;pos=tk=0;
   const n=Math.min(7,Math.max(6,String(cur+5e3).length));hi=Math.floor((10**n-1)/10)-Math.floor(cur/10);el.innerHTML='<b><i></i><i></i></b>'.repeat(n)+`<u>${_t('км')}</u>`;C=[...el.querySelectorAll('b')].map(b=>({e:b.children}));el.setAttribute('aria-valuemin',min);el.setAttribute('aria-valuemax',at(hi));draw()}}})();
 $('odo').onclick=()=>{const c=car();if(!c||c.sold)return;qcar=c.id;KW.set(c);qwas=KW.val();noToast();$('dq').showModal()};
 $('dq').addEventListener('close',()=>{KW.stop();if(qwas!==null&&KW.val()!==qwas)reopen('dq',()=>carBy(qcar))});
