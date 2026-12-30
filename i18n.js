@@ -289,7 +289,7 @@ window.DICT={uk:{"Підвіска і кермо":"Підвіска"},en:{
  "Оберіть дату": "Choose a date",
  "Дату страхування збережено": "Insurance date saved",
  "Актуальний пробіг": "Current mileage",
- "Ведіть пальцем по цифрах угору або вниз, крок 10 км": "Swipe the digits up or down, 10 km per step",
+ "Ведіть пальцем по цифрах угору або вниз": "Swipe the digits up or down",
  "Було {0} км": "Was {0} km",
  "Менше не можна: у записах уже є пробіг {0} км": "Can’t go lower: a record already has {0} km",
  "Пробіг оновлено": "Mileage updated",

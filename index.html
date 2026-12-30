@@ -1196,7 +1196,7 @@ const insIcs=c=>{const [y,m,d]=c.ins.split('-').map(Number),day=iso(new Date(y,m
   'SUMMARY:'+t(_t('Поновити страхування: ')+name),'DESCRIPTION:'+t(_L`Поліс діє до ${dmy(c.ins)}. Після поновлення введіть нову дату в Odo.`),'BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+t(_t('Поновити страхування')),'TRIGGER:PT0M','END:VALARM','END:VEVENT','END:VCALENDAR']
   .map(l=>[...l].reduce((a,ch)=>{if(a[a.length-1].length>=35)a.push('');a[a.length-1]+=ch;return a},['']).join('\r\n ')).join('\r\n')+'\r\n'};
 const insCal=()=>{dl(new Blob([insIcs(car())],{type:'text/calendar;charset=utf-8'}),'strahuvannia.ics');toast(_t('Відкрийте файл і додайте подію в календар'))};
-// одометр у вікні. Крок 0 = теперішній пробіг, далі круглі десятки. Менше за найбільший пробіг у записах не поставити:
+// одометр у вікні. Крок 0 = теперішній пробіг, кожен крок 1 км. Менше за найбільший пробіг у записах не поставити:
 // kmOf однаково взяв би число із запису
 let qcar=null,qwas=null;
 // тихе клацання механічного одометра. Звук дозволено лише після дотику, тож вмикаємо його, коли відкривають вікно.
@@ -1212,14 +1212,14 @@ const tick=(()=>{let t=0,l=null;const sw='switch' in HTMLInputElement.prototype;
  return ()=>{const n=performance.now();if(n-t<40)return;t=n;clack.hit();if(navigator.vibrate)return void navigator.vibrate(12);if(!sw)return;
   if(!l){l=document.createElement('label');l.innerHTML='<input type="checkbox" switch>';l.style.display='none';l.onclick=e=>e.stopPropagation();document.head.append(l)}l.click()}})();
 const KW=(()=>{const el=$('kwh'),H=60;let cur=0,min=0,lo=0,hi=0,pos=0,to=0,raf=0,last=0,g=null,wt=0,low=false,C=[],tk=0;
- const at=i=>i?Math.max(min,((i>0?Math.floor:Math.ceil)(cur/10)+i)*10):cur,lim=x=>Math.min(hi,Math.max(lo,x)),val=()=>at(lim(Math.round(pos)));
- // десятки їдуть за пальцем, а старша цифра зрушує разом із ними лише на переході з 9 на 0, як у механічному одометрі
+ const at=i=>Math.max(min,cur+i),lim=x=>Math.min(hi,Math.max(lo,x)),val=()=>at(lim(Math.round(pos)));
+ // одиниці їдуть за пальцем, а старша цифра зрушує разом із ними лише на переході з 9 на 0, як у механічному одометрі
  const draw=()=>{const m=Math.round(pos);if(m!==tk){tk=m;tick()}const p=Math.floor(pos),f=pos-p,a=at(p),b=f?at(p+1):a;
-  C.forEach((c,k)=>{const j=10**(C.length-1-k),x=Math.floor(a/j),d=Math.floor(b/j)-x,w=x+(j===1&&d===10?0:d*f),n=Math.floor(w),q=w-n;
+  C.forEach((c,k)=>{const j=10**(C.length-1-k),x=Math.floor(a/j),d=Math.floor(b/j)-x,w=x+d*f,n=Math.floor(w),q=w-n;
    if(c.n!==n%10){c.n=n%10;c.e[0].textContent=c.n;c.e[1].textContent=(c.n+1)%10}
    if(c.q!==q){c.q=q;c.e[0].style.transform=`translateY(${-q*100}%)`;c.e[1].style.transform=`translateY(${(1-q)*100}%)`}});
   const v=val();if(+el.getAttribute('aria-valuenow')!==v){el.setAttribute('aria-valuenow',v);el.setAttribute('aria-valuetext',fmt(v)+_t(' км'))}
-  const h=v===min&&(min<cur||low)?_L`Менше не можна: у записах уже є пробіг ${fmt(min)} км`:v===cur?_t('Ведіть пальцем по цифрах угору або вниз, крок 10 км'):_L`Було ${fmt(cur)} км`;if($('khint').textContent!==h)$('khint').textContent=h};
+  const h=v===min&&(min<cur||low)?_L`Менше не можна: у записах уже є пробіг ${fmt(min)} км`:v===cur?_t('Ведіть пальцем по цифрах угору або вниз'):_L`Було ${fmt(cur)} км`;if($('khint').textContent!==h)$('khint').textContent=h};
  const stop=()=>{cancelAnimationFrame(raf);raf=0};
  // що ближче до потрібного рядка, то швидше доводимо, інакше останній рядок «доповзає»
  const step=n=>{let dt=Math.min(50,n-last);last=n;for(;dt>0;dt-=4){const r=to-pos;pos+=r*(1-Math.exp(-Math.min(4,dt)/(110+Math.min(1,Math.abs(r)/4)*390)))}
@@ -1231,16 +1231,16 @@ const KW=(()=>{const el=$('kwh'),H=60;let cur=0,min=0,lo=0,hi=0,pos=0,to=0,raf=0
   const x=g.p-(y-g.y)/H;pos=lim(x);if(x!==pos){low=x<lo;g.p=pos;g.y=y}else if(pos>lo)low=false;g.m.push([e.timeStamp,y]);while(g.m.length>2&&e.timeStamp-g.m[0][0]>90)g.m.shift();draw()};
  const fin=e=>{if(!g)return;clack.on();const q=g;g=null;
   if(!q.on)return roll(pos);// дотик без руху лише зупиняє цифри
-  const [t0,y0]=q.m[0],[t1,y1]=q.m[q.m.length-1],v=/cancel|vis/.test(e.type)||t1<=t0||e.timeStamp-t1>80?0:-(y1-y0)/(t1-t0)/H;let far=v*600*(1+Math.abs(v)*80);// швидший змах розганяє цифри більше, ніж пропорційно
+  const [t0,y0]=q.m[0],[t1,y1]=q.m[q.m.length-1],v=/cancel|vis/.test(e.type)||t1<=t0||e.timeStamp-t1>80?0:-(y1-y0)/(t1-t0)/H;let far=v*600*(1+Math.abs(v)*80+(v*103)**2);// повільний рух точний до кілометра, а різкий змах накручує тисячі
   // кілька змахів поспіль розганяють цифри ще дужче, щоб швидко дійти до далекого числа
-  if(far*q.left>0&&Math.abs(far)>2)far+=Math.sign(far)*Math.abs(q.left);far=Math.max(-2500,Math.min(2500,far));roll(pos+far)};
+  if(far*q.left>0&&Math.abs(far)>2)far+=Math.sign(far)*Math.abs(q.left);far=Math.max(-1e4,Math.min(1e4,far));roll(pos+far)};
  el.onpointerup=el.onpointercancel=el.onlostpointercapture=e=>{if(e.pointerId===g?.id)fin(e)};
  for(const n of ['touchend','touchcancel'])document.addEventListener(n,e=>{if(g&&!e.touches.length)fin(e)},{passive:true});
  document.addEventListener('visibilitychange',e=>{if(document.hidden)fin(e)});
- el.addEventListener('wheel',e=>{e.preventDefault();stop();pos=lim(pos+(e.deltaMode?e.deltaY:e.deltaY/H));draw();clearTimeout(wt);wt=setTimeout(()=>{if(!g&&!raf)roll(pos)},120)},{passive:false});
+ el.addEventListener('wheel',e=>{e.preventDefault();stop();{const y=e.deltaMode?e.deltaY*20:e.deltaY;pos=lim(pos+y/H*(1+Math.abs(y)/20))}draw();clearTimeout(wt);wt=setTimeout(()=>{if(!g&&!raf)roll(pos)},120)},{passive:false});
  el.onkeydown=e=>{const n={ArrowUp:-1,ArrowLeft:-1,ArrowDown:1,ArrowRight:1,PageUp:-10,PageDown:10}[e.key];if(!n)return;e.preventDefault();roll((raf?to:Math.round(pos))+n)};
- return {val,stop,set(c){stop();clearTimeout(wt);g=null;cur=kmOf(c);min=Math.min(cur,Math.max(0,...recsOf(c).map(r=>okKm(r.km))));lo=cur===min?0:Math.floor(min/10)-Math.ceil(cur/10);low=false;pos=tk=0;
-  const n=Math.min(7,Math.max(6,String(cur+5e3).length));hi=Math.floor((10**n-1)/10)-Math.floor(cur/10);el.innerHTML='<b><i></i><i></i></b>'.repeat(n)+`<u>${_t('км')}</u>`;C=[...el.querySelectorAll('b')].map(b=>({e:b.children}));el.setAttribute('aria-valuemin',min);el.setAttribute('aria-valuemax',at(hi));draw()}}})();
+ return {val,stop,set(c){stop();clearTimeout(wt);g=null;cur=kmOf(c);min=Math.min(cur,Math.max(0,...recsOf(c).map(r=>okKm(r.km))));lo=min-cur;low=false;pos=tk=0;
+  const n=Math.min(7,Math.max(6,String(cur+5e3).length));hi=10**n-1-cur;el.innerHTML='<b><i></i><i></i></b>'.repeat(n)+`<u>${_t('км')}</u>`;C=[...el.querySelectorAll('b')].map(b=>({e:b.children}));el.setAttribute('aria-valuemin',min);el.setAttribute('aria-valuemax',at(hi));draw()}}})();
 $('odo').onclick=()=>{const c=car();if(!c||c.sold)return;qcar=c.id;KW.set(c);qwas=KW.val();noToast();clack.on();$('dq').showModal()};
 $('dq').addEventListener('close',()=>{KW.stop();clack.off();if(qwas!==null&&KW.val()!==qwas)reopen('dq',()=>carBy(qcar))});
 $('fq').onsubmit=e=>{e.preventDefault();const v=KW.val(),c=carBy(qcar),ch=v!==qwas;qwas=null;$('dq').close();if(!c||!ch)return;c.km=v;save();draw();saved(_t('Пробіг оновлено'))};
